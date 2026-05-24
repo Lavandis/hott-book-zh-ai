@@ -1,0 +1,37 @@
+# LaTeX build artifacts
+*.aux
+*.bbl
+*.blg
+*.brf
+*.fdb_latexmk
+*.fls
+*.idx
+*.ilg
+*.ind
+*.log
+*.out
+*.synctex.gz
+*.toc
+*.xdv
+*.dvi
+*.ps
+
+# Generated PDFs are ignored by default, but keep the released Chinese PDF.
+*.pdf
+!zh/hott-online-zh.pdf
+
+# Editor / OS
+*~
+.DS_Store
+.vscode/
+.idea/
+
+# Python/tool caches
+__pycache__/
+*.pyc
+.pytest_cache/
+
+# Temporary AI/task logs
+SIDNAVAL_*.md
+*.log
+zh/reports/*.log

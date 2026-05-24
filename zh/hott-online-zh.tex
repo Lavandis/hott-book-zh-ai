@@ -1,0 +1,16 @@
+% -*- mode: LaTeX -*-
+% Chinese entry point for the AI-assisted HoTT Book translation.
+% Compile from this directory with:
+%   TEXINPUTS=..: xelatex -interaction=nonstopmode hott-online-zh.tex
+
+\input{../opt-no-cover}
+\input{../opt-no-bastard}
+\input{../opt-color}
+\input{../opt-letter}
+
+\def\OPThalftorus{torus-lores-bw}
+\let\OPTfrontimage=\OPTlofrontimage
+\let\OPTbackimage=\OPTlobackimage
+
+% Prefer translated files in zh/, and fall back to the original project root.
+\input{main-zh}

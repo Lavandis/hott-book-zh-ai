@@ -1,0 +1,888 @@
+\chapter{归纳}
+\label{cha:induction}
+
+在 \cref{cha:typetheory} 中，我们介绍了许多由旧类型形成新类型的方法。除了（依赖）函数类型和宇宙之外，所有这些规则都是\emph{归纳定义}这一一般概念的特例。\index{definition!inductive}\index{inductive!definition}
+本章中，我们更一般地研究归纳定义。
+\section{归纳类型导论}
+\label{sec:bool-nat}
+
+\index{type!inductive|(}%
+\index{generation!of a type, inductive|(}
+一个\emph{归纳类型} $X$ 可以直观地理解为由某个有限的\emph{构造子}集合“自由生成”的类型，其中每个构造子都是一个（带有若干参数的）函数，其陪域为 $X$。这也包括没有参数的函数；它们不过就是 $X$ 的元素。描述一个具体的归纳类型时，我们用项目符号列出其构造子。例如，\cref{sec:type-booleans} 中的类型 \bool 由下列构造子归纳生成：
+\begin{itemize}
+\item $\bfalse:\bool$
+\item $\btrue:\bool$
+\end{itemize}
+类似地，$\unit$ 由构造子
+\begin{itemize}
+\item $\ttt:\unit$
+\end{itemize}
+归纳生成，而 $\emptyt$ 完全没有构造子。构造子函数带参数的一个例子是余积 $A+B$，它由两个构造子生成：
+\begin{itemize}
+\item $\inl:A\to A+B$
+\item $\inr:B\to A+B$。\end{itemize}
+带有多重参数的构造子的一个例子是笛卡尔积 $A\times B$，它由一个构造子生成：
+\begin{itemize}
+\item $\pairr{\blank, \blank} : A\to B \to A\times B$。\end{itemize}
+关键的是，我们还允许归纳类型的构造子从正在定义的归纳类型本身取得参数。例如，自然数类型 $\nat$ 有构造子
+\begin{itemize}
+\item $0:\nat$
+\item $\suc:\nat\to\nat$。\end{itemize}
+\symlabel{lst}
+\index{type!of lists}%
+\indexsee{list}{type of lists}%
+另一个有用的例子是某个类型 $A$ 的元素所成的有限列表类型 $\lst A$，它有构造子
+\begin{itemize}\label{list_constructors}
+\item $\nil:\lst A$
+\item $\cons:A\to \lst A \to \lst A$。\end{itemize}
+
+\index{free!generation of an inductive type}%
+直观地说，我们应当把归纳类型理解为由其构造子\emph{自由生成}。也就是说，归纳类型的元素恰好是从无开始反复应用构造子可以得到的东西。（我们将在 \cref{sec:identity-systems,cha:hits} 中看到，对更一般的归纳定义来说，这种想法必须稍作修正；但目前它已经足够。）
+例如，对于 \bool，我们应当预期其唯一的元素是 $\bfalse$ 和 $\btrue$。类似地，对于 $\nat$，我们应当预期每个元素要么是 $0$，要么是对某个“先前构造出的”自然数应用 $\suc$ 得到的。\index{induction principle}%
+不过，我们并不直接断言这些性质，而是借助\emph{归纳原理}来表达；归纳原理也称为\emph{（依赖）消去规则}。这些原理我们已经在 \cref{cha:typetheory} 中见过。例如，\bool 的归纳原理是：
+%
+\begin{itemize}
+\item 要证明一个关于 \bool 的\emph{所有}居民的陈述 $E : \bool \to \type$，只需对 $\bfalse$ 和 $\btrue$ 分别证明它，也就是说给出证明 $e_0 : E(\bfalse)$ 和 $e_1 : E(\btrue)$。\end{itemize}
+
+此外，由此得到的证明 $\ind\bool(E,e_0,e_1): \prd{b : \bool}E(b)$ 在作用于构造子 $\bfalse$ 和 $\btrue$ 时具有预期行为；这一原理由\emph{计算规则}\index{computation rule!for type of booleans}表达：
+\begin{itemize}
+\item 我们有 $\ind\bool(E,e_0,e_1,\bfalse) \jdeq e_0$。\item 我们有 $\ind\bool(E,e_0,e_1,\btrue) \jdeq e_1$。\end{itemize}
+
+\index{case analysis}%
+因此，布尔类型 $\bool$ 的归纳原理允许我们通过\emph{分情形分析}来推理。由于两个构造子都不带参数，这就是布尔值所需的全部内容。\index{natural numbers}%
+然而，对于自然数，分情形分析通常并不足够：在对应于归纳步骤 $\suc(n)$ 的情形中，我们还希望假定要证明的陈述已经对 $n$ 成立。这给出如下归纳原理：
+\begin{itemize}
+\item 要证明一个关于\emph{所有}自然数的陈述 $E : \nat \to \type$，只需证明它对 $0$ 成立，并在假定它对 $n$ 成立时证明它对 $\suc(n)$ 成立；也就是说，我们构造 $e_z : E(0)$ 和 $e_s : \prd{n : \nat} E(n) \to E(\suc(n))$。\end{itemize}
+与布尔值的情形一样，对于函数 $\ind\nat(E,e_z,e_s) : \prd{x:\nat} E(x)$，我们还有相应的计算规则：
+\index{computation rule!for natural numbers}%
+\begin{itemize}
+\item $\ind\nat(E,e_z,e_s,0) \jdeq e_z$。\item 对任意 $n : \nat$，$\ind\nat(E,e_z,e_s,\suc(n)) \jdeq e_s(n,\ind\nat(E,e_z,e_s,n))$。\end{itemize}
+因此，依赖函数 $\ind\nat(E,e_z,e_s)$ 可以理解为通过我们称为\define{递推式}\indexdef{recurrence}的函数 $e_z$ 和 $e_s$，在参数 $x : \nat$ 上递归定义而成。当 $x$ 为零\index{zero}时，该函数直接返回 $e_z$。当 $x$ 是另一个自然数 $n$ 的后继\index{successor}时，其结果通过取递推式 $e_s$，并代入具体前驱\index{predecessor} $n$ 以及递归调用值 $\ind\nat(E,e_z,e_s,n)$ 而得到。上面所有例子的归纳原理都具有这种家族相似性。在 \cref{sec:strictly-positive} 中，我们会讨论“归纳定义”的一般概念，以及如何从中导出合适的\emph{归纳原理}；但在此之前，我们先考察归纳定义之间的各种共性。\index{recursion principle}%
+例如，我们在 \cref{cha:typetheory} 的每个情形中都指出过，从归纳原理可以导出\emph{递归原理}，其中陪域是一个普通类型（而不是一个族）。归纳原理和递归原理也许看起来有些奇怪，因为它们似乎只给出一个函数的\emph{存在性}，而没有唯一地刻画它。然而，事实上归纳原理足够强，足以证明它自己的\emph{唯一性原理}\index{uniqueness!principle, propositional!for functions on N@for functions on }，如下定理所示。\begin{thm}\label{thm:nat-uniq}
+设 $f,g : \prd{x:\nat} E(x)$ 是两个函数，它们在命题相等意义下满足递推式
+%
+\begin{equation*}
+  e_z : E(0)
+  \qquad\text{and}\qquad
+  e_s : \prd{n : \nat} E(n) \to E(\suc(n))
+\end{equation*}
+%
+也就是说，使得
+\begin{equation*}
+  \id{f(0)}{e_z}
+  \qquad\text{and}\qquad
+  \id{g(0)}{e_z}
+\end{equation*}
+以及
+\begin{gather*}
+  \prd{n : \nat} \id{f(\suc(n))}{e_s(n, f(n))},\\
+  \prd{n : \nat} \id{g(\suc(n))}{e_s(n, g(n))}.
+\end{gather*}
+则 $f$ 与 $g$ 相等。\end{thm}
+
+\begin{proof}
+我们对类型族 $D(x) \defeq \id{f(x)}{g(x)}$ 使用归纳。对于基例，我们有
+\[ f(0) = e_z = g(0). \]
+对于归纳情形，假设 $n : \nat$ 且 $f(n) = g(n)$。于是
+\[ f(\suc(n)) = e_s(n, f(n)) = e_s(n, g(n)) = g(\suc(n)). \]
+第一个和最后一个等式来自关于 $f$ 与 $g$ 的假设。中间的等式来自归纳假设以及应用保持相等这一事实。这给出了 $f$ 与 $g$ 之间的逐点相等；调用函数外延性即可完成证明。\end{proof}
+
+注意，即便函数只是在\emph{命题相等意义下}，即在一条路径意义下，满足递推式，唯一性原理仍然适用。当然，由归纳原理得到的那个具体函数在判定意义上\index{judgmental equality}满足这些递推式；我们将在 \cref{sec:htpy-inductive} 中回到这一点。另一方面，该定理本身只断言函数之间的命题相等（亦见 \cref{ex:same-recurrence-not-defeq}）。从同伦的观点看，自然要问这条路径是否是\emph{相干的}，即等式 $f=g$ 是否在高阶路径意义下唯一；在 \cref{sec:initial-alg} 中我们将看到事实确实如此。当然，对于其他归纳类型，一般也可以表述并证明类似的函数唯一性定理。在下一节中，我们说明这种唯一性性质如何与单价性一起推出：诸如自然数这样的归纳类型完全由其引入、消去和计算规则刻画。\index{type!inductive|)}%
+\index{generation!of a type, inductive|)}%
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+\section{归纳类型的唯一性}
+\label{sec:appetizer-univalence}
+
+\index{uniqueness!of identity types}%
+我们已经把“这个”自然数定义为一个特定类型 \nat，带有特定的归纳生成元 $0$ 和 $\suc$。然而，根据上一节描述的类型论中归纳定义的一般原则，没有什么阻止我们以完全相同的方式定义\emph{另一个}类型。\index{natural numbers!isomorphic definition of}
+也就是说，假设我们令 $\natp$ 为由下列构造子生成的归纳类型：
+\begin{itemize}
+\item $\zerop:\natp$
+\item $\sucp:\natp\to\natp$。\end{itemize}
+那么 $\natp$ 将具有与 $\nat$ 看起来相同的归纳和递归原理。要对所有这些“新”自然数证明陈述 $E : \natp \to \type$，只需给出证明 $e_z : E(\zerop)$ 和 \narrowequation{e_s : \prd{n : \natp} E(n) \to E(\sucp(n)).}
+函数 $\rec\natp(E,e_z,e_s) : \prd{n:\natp} E(n)$ 具有如下计算规则：
+\begin{itemize}
+\item $\rec\natp(E,e_z,e_s,\zerop) \jdeq e_z$，\item 对任意 $n : \natp$，$\rec\natp(E,e_z,e_s,\sucp(n)) \jdeq e_s(n,\rec\natp(E,e_z,e_s,n))$。\end{itemize}
+但是 $\nat$ 与 $\natp$ 之间究竟是什么关系？
+
+这不只是一个学院式问题，因为许多地方都能找到“看起来像”自然数的结构。\index{type!of lists}%
+例如，我们可以把自然数识别为一元素类型上的列表（这大概是最古老的出现形式，见于洞穴墙壁\index{caves, walls of}），也可以识别为非负整数、有理数和实数的某些子集，等等。从编程\index{programming}的角度看，我们自然数的这种“一元”表示非常低效，所以有时也许更愿意使用二进制表示。我们希望能够把所有这些“自然数”的版本彼此识别起来，以便把构造和结果从一个版本转移到另一个版本。当然，如果两个自然数版本满足相同的归纳原理，那么它们有相同的诱导结构。例如，回忆，\cref{sec:inductive-types} 中定义的函数 $\dbl$。对我们的新自然数，可以很容易通过复制并加撇来定义类似函数：
+\[ \dblp \defeq \rec\natp(\natp, \; \zerop, \;  \lamu{n:\natp}{m:\natp} \sucp(\sucp(m))). \]
+这看似简单，却有一个明显缺点：会导致副本大量增殖。不仅函数必须复制，所有引理及其证明也必须复制。例如，像 $\prd{n : \nat} \dbl(\suc(n))=\suc(\suc(\dbl(n)))$ 这样简单的结果，以及其归纳证明，也必须“加撇”重写。在传统数学中，人们只是宣称 $\nat$ 和 $\natp$ 显然是“相同的”，并且在需要时可相互替换。这通常不会造成问题，但它掩盖了相当多的细节，扩大了非形式数学与其精确描述之间的距离。在同伦类型论中，我们可以做得更好。首先观察到我们有如下可定义映射：
+\begin{itemize}
+\item $f \defeq \rec\nat(\natp, \; \zerop, \;  \lamu{n:\nat} \sucp)
+       : \nat \to\natp$,
+\item $g \defeq \rec\natp(\nat, \; 0, \;  \lamu{n:\natp} \suc)
+       : \natp \to\nat$。
+\end{itemize}
+由于 $g$ 与 $f$ 的复合满足与 $\nat$ 上恒等函数相同的递推式，\cref{thm:nat-uniq} 给出 $\prd{n : \nat} \id{g(f(n))}{n}$；而同一定理的“加撇”版本给出 $\prd{n : \natp} \id{f(g(n))}{n}$。因此，$f$ 与 $g$ 是拟逆，所以 $\eqv{\nat}{\natp}$。现在我们可以沿这个等价把 $\nat$ 上的函数直接转移为 $\natp$ 上的函数（反之亦然），例如
+\[ \dblp \defeq \lamu{n:\natp} f(\dbl(g(n))). \]
+容易练习可知，这个版本的 $\dblp$ 等于前面那个版本。当然，这并不令人意外；这样的同构正是数学家想象中把 $\nat$ 与 $\natp$ “识别”起来的方式。然而，跨同构“转移”的机制依赖于被转移的对象；它并不总是像用 $f$ 和 $g$ 对单个函数作前后复合那么简单。例如，考虑一个简单引理：
+\[\prd{n : \natp} \dblp(\sucp(n))=\sucp(\sucp(\dblp(n))).\]
+插入正确的 $f$ 和 $g$ 只比直接对 $n:\natp$ 重新归纳证明稍微容易一点。\index{isomorphism!transfer across}%
+
+\index{univalence axiom}%
+这正是单价性公理登场的地方：由于 $\eqv{\nat}{\natp}$，我们也有 $\id[\type]{\nat}{\natp}$，即 $\nat$ 和 $\natp$ 作为类型\emph{相等}。现在，恒等的归纳原理保证任何关于 $\nat$ 的构造或证明都能以同样方式自动转移到 $\natp$。我们只需把函数或定理的类型看成由类型索引的类型族 $P:\type\to\type$，把给定对象看成 $P(\nat)$ 的元素，然后沿路径 $\id \nat\natp$ 传输即可。这带来的额外负担要小得多。为简单起见，我们在两个具有\emph{相同}外观定义的类型 $\nat$ 和 $\natp$ 的情形下描述了这个方法。不过，在实践中更常见的情况是定义并不字面相同，但一个归纳原理仍能推出另一个。\index{type!unit}%
+\index{natural numbers!encoded as list(unit)@encoded as $\lst\unit$}%
+例如，考虑一元素类型上的列表类型 $\lst\unit$，它由
+\begin{itemize}
+\item 一个元素 $\nil:\lst\unit$，以及
+\item 一个函数 $\cons:\unit \times \lst\unit \to\lst\unit$
+\end{itemize}
+生成。这与 \nat 的定义并不相同，也不会产生相同的归纳原理。$\lst\unit$ 的归纳原理说：对任意 $E:\lst\unit\to\type$，连同递推数据 $e_\nil:E(\nil)$ 和 $e_\cons : \prd{u:\unit}{\ell:\lst\unit} E(\ell) \to E(\cons(u,\ell))$，存在 $f:\prd{\ell:\lst\unit} E(\ell)$，使得 $f(\nil)\jdeq e_\nil$ 且 $f(\cons(u,\ell))\jdeq e_\cons(u,\ell,f(\ell))$。（我们将在 \cref{sec:strictly-positive} 中看到如何从归纳定义导出其归纳原理。）
+
+现在假设定义 $0'' \defeq \nil: \lst\unit$，并定义 $\suc'':\lst\unit\to\lst\unit$ 为 $\suc''(\ell) \defeq \cons(\ttt,\ell)$。那么对任意 $E:\lst\unit\to\type$，连同 $e_0:E(0'')$ 和 $e_s:\prd{\ell:\lst\unit} E(\ell) \to E(\suc''(\ell))$，我们可以定义
+\begin{align*}
+  e_\nil &\defeq e_0\\
+  e_\cons(\ttt,\ell,x) &\defeq e_s(\ell,x).
+\end{align*}
+（在 $e_\cons$ 的定义中，我们使用 \unit 的归纳原理来假定 $u$ 是 $\ttt$。）
+现在可应用 $\lst\unit$ 的归纳原理，得到 $f:\prd{\ell:\lst\unit} E(\ell)$，使得
+\begin{gather*}
+  f(0'') \jdeq f(\nil) \jdeq e_\nil \jdeq e_0\\
+  f(\suc''(\ell)) \jdeq f(\cons(\ttt,\ell)) \jdeq e_\cons(\ttt,\ell,f(\ell)) \jdeq e_s(\ell,f(\ell)).
+\end{gather*}
+因此，$\lst\unit$ 满足与 $\nat$ 相同的归纳原理，因而（由上面相同的论证）等于它。最后，这些结论并不局限于自然数：它们适用于任何归纳类型。如果我们有一个归纳定义的类型，比如 $W$，以及另一个满足与 $W$ 相同归纳原理的类型 $W'$，那么可推出 $\eqv{W}{W'}$，因而 $W=W'$。我们用 $W$ 和 $W'$ 的导出递归原理分别构造映射 $W\to W'$ 和 $W'\to W$，然后用各自的归纳原理证明两个复合都等于恒等。例如，在 \cref{cha:typetheory} 中我们看到，余积 $A+B$ 也可以定义为 $\sm{x:\bool} \rec{\bool}(\UU,A,B,x)$。后一类型满足与前一类型相同的归纳原理；因此二者典范等价。这当然非常类似于范畴论中熟知的事实：如果两个对象有相同的\emph{泛性质}，那么它们等价。在 \cref{sec:initial-alg} 中我们将看到，归纳类型实际上确实有一个泛性质，因此这是那一一般原理的一个体现。\index{universal property}
+
+
+\section{\texorpdfstring{$\w$}{W}-类型}
+\label{sec:w-types}
+
+归纳类型非常一般，这对其实用性和适用性极好，但也使得整体研究它们变得困难。幸运的是，它们都可以形式化地归约到少数特殊情形。讨论这种归约超出了本书范围，而且对实践中使用类型论的数学家而言也无关紧要；但我们会花一点时间讨论一个尚未遇到的基本特殊情形。这就是 Martin-L{\"o}f 的\emph{$\w$-类型}，也称为\emph{良基树}类型。\index{tree, well-founded}%
+$\w$-类型推广了自然数、列表和二叉树等类型，足够一般，可以囊括\emph{任意}归纳类型的“递归”方面。一个具体的 $\w$-类型由给出两个参数 $A : \type$ 和 $B : A \to \type$ 指定；此时所得 $\w$-类型记作 $\wtype{a:A} B(a)$。类型 $A$ 表示 $\wtype{a :A} B(a)$ 的\emph{标签}类型，这些标签起构造子的作用（不过我们把“构造子”一词保留给归纳定义中实际出现的函数）。例如，在把自然数定义为一个 $\w$-类型时，%
+\index{natural numbers!encoded as a W-type@encoded as a $\w$-type}
+类型 $A$ 会是由两个元素 $\bfalse$ 和 $\btrue$ 居住的类型 $\bool$，因为获得一个自然数恰有两种方式：它要么是零，要么是另一个自然数的后继。类型族 $B : A \to \type$ 用来记录标签的元数\index{arity}：标签 $a : A$ 将取得一族由 $B(a)$ 索引的归纳参数。因此，我们可以把 $a$ 的参数想成“$B(a)$ 个”。这些参数由函数 $f : B(a) \to \wtype{a :A} B(a)$ 表示，其中对任意 $b : B(a)$，$f(b)$ 是标签 $a$ 的“第 $b$ 个”参数。于是 $\w$-类型 $\wtype{a :A} B(a)$ 可以看作良基树的类型，其中结点由 $A$ 的元素标记，且每个由 $a : A$ 标记的结点有 $B(a)$ 条分支。在自然数的情形中，标签 $\bfalse$ 的元数为 0，因为它构造常量零\index{zero}；标签 $\btrue$ 的元数为 1，因为它构造其参数的后继\index{successor}。我们可以通过对 $\bool$ 作简单消去，定义一个进入类型宇宙的函数 $\rec\bool(\bbU,\emptyt,\unit)$ 来捕捉这一点；该函数在 $\bfalse$ 处返回空类型 $\emptyt$，在 $\btrue$ 处返回单位\index{type!unit}类型 $\unit$。因此可定义
+\symlabel{natw}
+\index{type!unit}%
+\index{type!empty}%
+\[ \natw \defeq \wtype{b:\bool} \rec\bool(\bbU,\emptyt,\unit,b) \]
+其中上标 $\mathbf{w}$ 用来把这个自然数版本与先前使用的版本区分开。类似地，我们可把 $A$ 上的列表\index{type!of lists}类型定义为一个 $\w$-类型，它有 $\unit + A$ 个标签：一个用于空列表的零元标签，再加上对每个 $a : A$ 一个一元标签，对应于把 $a$ 添加到列表头部：
+\[ \lst A \defeq \wtype{x: \unit + A} \rec{\unit + A}(\bbU, \; \emptyt, \; \lamu{a:A} \unit,\; x). \]
+%
+\index{W-type@$\w$-type}%
+\indexsee{type!W-@$\w$-}{$\w$-type}%
+一般地，由 $A : \type$ 和 $B : A \to \type$ 指定的 $\w$-类型 $\wtype{x:A} B(x)$ 是由下列构造子生成的归纳类型：
+\begin{itemize}
+\item \label{defn:supp}
+  $\supp : \prd{a:A} \Big(B(a) \to \wtype{x:A} B(x)\Big) \to \wtype{x:A} B(x)$。\end{itemize}
+%
+构造子 $\supp$（supremum 的缩写\index{supremum!constructor of a W-type@constructor of a $\w$-type}）取得一个标签 $a : A$ 和一个表示 $a$ 的参数的函数 $f : B(a) \to \wtype{x:A} B(x)$，并构造出 $\wtype{x:A} B(x)$ 的一个新元素。利用前面对自然数作为 $\w$-类型的编码，例如我们可以定义
+\begin{equation*}
+\zerow \defeq \supp(\bfalse, \; \lamu{x:\emptyt} \rec\emptyt(\natw,x)).
+\end{equation*}
+换言之，我们用标签 $\bfalse$ 构造 $\zerow$。于是，$\rec\bool(\bbU,\emptyt,\unit, \bfalse)$ 如应有的那样计算为 $\emptyt$，因为 $\bfalse$ 是零元标签。因此，我们需要构造函数 $f : \emptyt \to \natw$，它表示提供给 $\bfalse$ 的（零个）参数。这当然是平凡的，如上所示对 $\emptyt$ 作简单消去即可。类似地，我们可以定义 $1^{\mathbf{w}}$ 和后继函数 $\sucw$：
+\begin{align*}
+1^{\mathbf{w}} &\defeq \supp(\btrue, \; \lamu{x:\unit} 0^{\mathbf{w}}) \\
+\sucw&\defeq \lamu{n:\natw} \supp(\btrue, \; \lamu{x:\unit} n).
+\end{align*}
+
+
+\index{induction principle!for W-types@for $\w$-types}%
+$\w$-类型具有如下归纳原理：
+\begin{itemize}
+\item 要证明一个关于 $\w$-类型 $\wtype{x:A} B(x)$ 的\emph{所有}元素的陈述 $E : \big(\wtype{x:A} B(x)\big) \to \type$，只需对 $\supp(a,f)$ 证明它，并假设它对所有 $b : B(a)$ 的 $f(b)$ 成立。换言之，只需给出一个证明
+\begin{equation*}
+e : \prd{a:A}{f : B(a) \to \wtype{x:A} B(x)}{g : \prd{b : B(a)} E(f(b))} E(\supp(a,f))
+\end{equation*}
+\end{itemize}
+
+\index{variable}%
+变量 $g$ 表示我们的归纳假设，即 $a$ 的所有参数都满足 $E$。为陈述这一点，我们量化类型 $B(a)$ 的所有元素，因为每个 $b : B(a)$ 对应于 $a$ 的一个参数 $f(b)$。如何在编码为 $\w$-类型的自然数上定义函数 $\dbl$？我们希望使用 $\natw$ 的递归原理，其陪域为 $\natw$ 本身。因此我们需要构造合适的函数
+\[e : \prd{a : \bool}{f : B(a) \to \natw}{g : B(a) \to \natw} \natw\]
+来表示 $\dbl$ 函数的递推式；为简便起见，我们把类型族 $\rec\bool(\bbU,\emptyt,\unit)$ 记作 $B$。显然，$e$ 的第一个参数是 $a : \bool$。下一步是对 $a$ 作分情形分析，根据它是 $\bfalse$ 还是 $\btrue$ 继续。这提示如下形式：
+\[ e \defeq \lamu{a:\bool} \ind\bool(C,e_0,e_1,a) \]
+其中
+\[C \defeq \lamu{a:\bool} \prd{f : B(a) \to \natw}{g : B(a) \to \natw} \natw.\]
+如果 $a$ 是 $\bfalse$，则类型 $B(a)$ 变为 $\emptyt$。因此，给定 $f : \emptyt \to \natw$ 和 $g : \emptyt \to \natw$，我们要构造 $\natw$ 的一个元素。由于标签 $\bfalse$ 表示 $\emptyt$，它需要零个归纳参数，变量 $f$ 和 $g$ 无关紧要。我们返回 $\zerow$\index{zero} 作为结果：
+\[ e_0 \defeq \lamu{f:\emptyt \to \natw}{g:\emptyt \to \natw} \zerow. \]
+类似地，如果 $a$ 是 $\btrue$，类型 $B(a)$ 变为 $\unit$。由于标签 $\btrue$ 表示后继\index{successor}算子，它需要一个归纳参数，即前驱\index{predecessor}，由变量 $f : \unit \to \natw$ 表示。对前驱的递归调用值由变量 $g : \unit \to \natw$ 表示。因此，取这个值（即 $g(\ttt)$）并两次应用后继函数，就得到所需结果：
+\begin{equation*}
+e_1 \defeq \; \lamu{f:\unit \to \natw}{g:\unit \to \natw} \sucw(\sucw(g(\ttt))).
+\end{equation*}
+合起来，我们便有
+\[ \dbl \defeq \rec\natw(\natw, e) \]
+其中 $e$ 如上定义。\symlabel{defn:recursor-wtype}
+函数 $\rec{\wtype{x:A} B(x)}(E,e) : \prd{w : \wtype{x:A} B(x)} E(w)$ 的相应计算规则如下。\index{computation rule!for W-types@for $\w$-types}%
+\begin{itemize}
+\item
+  对任意 $a : A$ 和 $f : B(a) \to \wtype{x:A} B(x)$，我们有
+  \begin{equation*}
+    \rec{\wtype{x:A} B(x)}(E,e,\supp(a,f)) \jdeq
+    e(a,f,\big(\lamu{b:B(a)} \rec{\wtype{x:A} B(x)}(E,e,f(b))\big)).
+  \end{equation*}
+\end{itemize}
+换言之，函数 $\rec{\wtype{x:A} B(x)}(E,e)$ 满足递推式 $e$。由上述计算规则，函数 $\dbl$ 具有预期行为：
+\begin{align*}
+\dbl(\zerow) & \jdeq \rec\natw(\natw, e, \supp(\bfalse, \; \lamu{x:\emptyt} \rec\emptyt(\natw,x))) \\
+& \jdeq e(\bfalse, \big(\lamu{x:\emptyt} \rec\emptyt(\natw,x)\big),
+   \big(\lamu{x:\emptyt} \dbl(\rec\emptyt(\natw,x))\big)) \\
+ & \jdeq e_0(\big(\lamu{x:\emptyt} \rec\emptyt(\natw,x)\big), \big(\lamu{x:\emptyt} \dbl(\rec\emptyt(\natw,x))\big))\\
+ & \jdeq \zerow \\
+ \intertext{并且}
+\dbl(1^{\mathbf{w}}) & \jdeq \rec\natw(\natw, e, \supp(\btrue, \; \lamu{x:\unit} \zerow)) \\
+& \jdeq e(\btrue, \big(\lamu{x:\unit} \zerow\big), \big(\lamu{x:\unit} \dbl(\zerow)\big)) \\
+ & \jdeq e_1(\big(\lamu{x:\unit} \zerow\big), \big(\lamu{x:\unit} \dbl(\zerow)\big)) \\
+ & \jdeq \sucw(\sucw\big((\lamu{x:\unit} \dbl(\zerow))(\ttt)\big))\\
+ & \jdeq \sucw(\sucw(\zerow))
+\end{align*}
+等等。正如对自然数一样，我们可以证明 $\w$-类型的唯一性定理：
+\begin{thm}\label{thm:w-uniq}
+  \index{uniqueness!principle, propositional!for functions on W-types@for functions on $\w$-types}%
+设 $g,h : \prd{w:\wtype{x:A}B(x)} E(w)$ 是两个在命题意义下满足递推式
+%
+\begin{equation*}
+  e : \prd{a,f} \Parens{\prd{b : B(a)} E(f(b))} \to  E(\supp(a,f)),
+\end{equation*}
+%
+的函数，也就是说使得
+%
+\begin{gather*}
+ \prd{a,f} \id{g(\supp(a,f))} {e(a,f,\lamu{b:B(a)} g(f(b)))}, \\
+ \prd{a,f} \id{h(\supp(a,f))}{e(a,f,\lamu{b:B(a)} h(f(b)))}.
+\end{gather*}
+则 $g$ 与 $h$ 相等。\end{thm}
+
+
+\section{归纳类型是初始代数}
+\label{sec:initial-alg}
+
+\indexsee{initial!algebra characterization of inductive types}{homotopy-initial}%
+
+如前所述，归纳类型还具有一个范畴论的泛性质。它们是\emph{同伦初始代数}：在由指定构造子决定的“代数”范畴中，是初始对象（精确到相干同伦）。作为一个简单例子，考虑自然数。这里合适的“代数”是一种类型，配备有与 $\nat$ 的构造子赋予它的结构相同的结构。\index{natural numbers!as homotopy-initial algebra}
+\begin{defn}\label{defn:nalg}
+  一个\define{$\nat$-代数}
+  \indexdef{N-algebra@$\nat$-algebra}%
+  \indexdef{algebra!N-@$\nat$-}%
+  是一个类型 $C$，带有两个元素 $c_0 : C$、$c_s : C \to C$。这类代数的类型是
+\begin{equation*}
+\nalg \defeq \sm {C : \type} C \times (C \to C).
+\end{equation*}
+\end{defn}
+
+\begin{defn}\label{defn:nhom}
+  在 $\nat$-代数 $(C,c_0,c_s)$ 与 $(D,d_0,d_s)$ 之间，一个\define{$\nat$-同态}
+  \indexdef{N-homomorphism@Omega-homomorphism}%
+  \indexdef{homomorphism!N-@$\nat$-}%
+  是一个函数 $h : C \to D$，使得 $h(c_0) = d_0$，且对所有 $c : C$ 有 $h(c_s(c)) = d_s(h(c))$。这类同态的类型是
+\begin{narrowmultline*}
+\nhom((C,c_0,c_s),(D,d_0,d_s)) \defeq \narrowbreak
+ \dsm {h : C \to D} (\id{h(c_0)}{d_0}) \times \tprd{c:C} (\id{h(c_s(c))}{d_s(h(c))}).
+\end{narrowmultline*}
+\end{defn}
+
+于是我们有一个由 $\nat$-代数和 $\nat$-同态组成的范畴，而断言是 $\nat$ 是该范畴的初始对象。范畴论者会立即认出这正是一个范畴中\emph{自然数对象}的定义。当然，由于我们的类型表现得像 $\infty$-群胚\index{.infinity-groupoid@$\infty$-groupoid}，实际上我们有一个由 $\nat$-代数组成的 $(\infty,1)$-范畴\index{.infinity1-category@$(\infty,1)$-category}，并且应当要求 $\nat$ 在适当的 $(\infty,1)$-范畴意义下是初始的。幸运的是，我们无需定义 $(\infty,1)$-范畴也能表述这一点。\begin{defn}
+  \index{universal!property!of natural numbers}%
+  一个 $\nat$-代数 $I$ 称为\define{同伦初始的}，\indexdef{homotopy-initial!N-algebra@$\nat$-algebra}%
+  \indexdef{N-algebra@$\nat$-algebra!homotopy-initial (h-initial)}%
+  简称\define{h-初始的}
+  \indexsee{h-initial}{homotopy-initial}%
+  如果对任意其他 $\nat$-代数 $C$，从 $I$ 到 $C$ 的 $\nat$-同态类型是可缩的。也就是说，\begin{equation*}
+\ishinitn(I) \defeq \prd{C : \nalg} \iscontr(\nhom(I,C)).
+\end{equation*}
+\end{defn}
+
+当 h-初始代数存在时，它们是唯一的；并且借助单价性公理，不只是像通常范畴论中那样精确到同构，而是精确到相等。\begin{thm}
+  任意两个 h-初始 $\nat$-代数相等。因此，h-初始 $\nat$-代数的类型是纯命题。\end{thm}
+\begin{proof}
+  假设 $I$ 和 $J$ 是 h-初始 $\nat$-代数。则 $\nhom(I,J)$ 可缩，因而由某个 $\nat$-同态 $f:I\to J$ 居住；同样我们有一个 $\nat$-同态 $g:J\to I$。现在复合 $g\circ f$ 是从 $I$ 到 $I$ 的 $\nat$-同态，$\idfunc[I]$ 也是如此；但 $\nhom(I,I)$ 可缩，所以 $g\circ f = \idfunc[I]$。类似地，$f\circ g = \idfunc[J]$。因而 $\eqv IJ$，所以 $I=J$。由于可缩性是纯命题，且依赖积保持纯命题，可知 h-初始性本身也是纯命题。因此，证明 $I$（或 $J$）为 h-初始的任意两个证明必然相等，证明完成。\end{proof}
+
+现在我们有如下定理。\begin{thm}\label{thm:nat-hinitial}
+$\nat$-代数 $(\nat, \emptyt, \suc)$ 是同伦初始的。\end{thm}
+\begin{proof}[证明概要]
+  固定任意 $\nat$-代数 $(C,c_0,c_s)$。$\nat$ 的递归原理给出一个函数 $f:\nat\to C$，由
+  \begin{align*}
+    f(0) &\defeq c_0\\
+    f(\suc(n)) &\defeq c_s(f(n)).
+  \end{align*}
+  定义。这两个等式使 $f$ 成为一个 $\nat$-同态，可作为 $\nhom(\nat,C)$ 的收缩中心。唯一性定理（\cref{thm:nat-uniq}）随后推出任意其他 $\nat$-同态都等于 $f$。\end{proof}
+
+为了把这放在更一般的背景中，考虑\emph{自函子代数}的概念很有用。\index{algebra!for an endofunctor}
+注意，把类型 $C$ 作成一个 $\nat$-代数，等同于给出函数 $c:C+\unit\to C$；而函数 $f:C\to D$ 是 $\nat$-同态，正当 $f \circ c \htpy d \circ (f+\unit)$。用范畴语言说，这意味着 $\nat$-代数是类型范畴的自函子 $F(X)\defeq X+1$ 的代数。\indexsee{functor!polynomial}{endofunctor, polynomial}%
+\indexsee{polynomial functor}{endofunctor, polynomial}%
+\indexdef{endofunctor!polynomial}%
+\index{W-type@$\w$-type!as homotopy-initial algebra}
+更一般地，考虑与 $A : \type$ 和 $B : A \to \type$ 关联的 $\w$-类型。在这种情形下，我们有一个关联的\define{多项式函子}：
+\begin{equation}
+\label{eq:polyfunc}
+P(X) = \sm{x : A} (B(x) \rightarrow X).
+\end{equation}
+严格说，这个赋值只在同伦意义下函子化，但这对下文没有影响。按照定义，一个\define{$P$-代数}
+\indexdef{algebra!for a polynomial functor}%
+\indexdef{algebra!W-@$\w$-}%
+就是一个类型 $C$，配备一个函数 $s_C :  PC \rightarrow C$。由 $\Sigma$-类型的泛性质，这等价于给出一个函数 $\prd{a:A} (B(a) \to C) \to C$。我们也把这样的对象称为 $A$ 与 $B$ 的\define{$\w$-代数}
+\indexdef{W-algebra@$\w$-algebra}%
+，并写作
+\symlabel{walg}
+\begin{equation*}
+\walg(A,B) \defeq \sm {C : \type} \prd{a:A} (B(a) \to C) \to C.
+\end{equation*}
+
+类似地，对 $P$-代数 $(C,s_C)$ 和 $(D,s_D)$，它们之间的一个\define{同态}
+\indexdef{homomorphism!of algebras for a functor}%
+$(f, s_f) : (C, s_C) \rightarrow (D, s_D)$ 由函数 $f : C \rightarrow D$ 以及映射 $PC \rightarrow D$ 之间的一条同伦组成：
+\[
+s_f :  f \circ s_C \, = s_{D} \circ Pf,
+\]
+其中 $Pf : PC\rightarrow PD$ 是 $P$ 对 $f: C \rightarrow D$ 的容易定义的作用。这样的代数同态可以用如下形式形象地表示：
+\[
+\xymatrix{
+ PC \ar[d]_{s_C} \ar[r]^{Pf}  \ar@{}[dr]|{s_f} &  PD \ar[d]^{s_D}\\
+C \ar[r]_{f}   & D }
+\]
+按元素来说，若
+\indexdef{W-homomorphism@Omega-homomorphism}%
+\indexdef{homomorphism!W-@$\w$-}%
+\[f(s_C(a,h)) = s_D(a,f \circ h),\]
+则 $f$ 是一个 $P$-同态（或\define{$\w$-同态}）。我们有 $\w$-同态的类型：
+\symlabel{whom}
+\begin{equation*}
+  \whom_{A,B}((C, s_C),(D,s_D)) \defeq \sm{f : C \to D} \prd{a:A}{h:B(a)\to C} \id{f(s_C(a,h))}{s_D(a, f\circ h)}
+\end{equation*}
+
+\index{universal!property!of $\w$-type}%
+最后，一个 $P$-代数 $(C, s_C)$ 称为\define{同伦初始的}
+\indexdef{homotopy-initial!algebra for a functor}%
+\indexdef{homotopy-initial!W-algebra@$\w$-algebra}%
+，如果对每个 $P$-代数 $(D, s_D)$，所有代数同态 $(C, s_C) \rightarrow (D, s_D)$ 的类型都是可缩的。也就是说，\begin{equation*}
+\ishinitw(A,B,I) \defeq \prd{C : \walg(A,B)} \iscontr(\whom_{A,B}(I,C)).
+\end{equation*}
+%
+与 \cref{thm:nat-hinitial} 类似的定理现在是：
+
+\begin{thm}\label{thm:w-hinit}
+对任意类型 $A : \type$ 和类型族 $B : A \to \type$，$\w$-代数 $(\wtype{x:A}B(x), \supp)$ 是 h-初始的。\end{thm}
+
+\begin{proof}[证明概要]
+假设给定 $A : \type$ 和 $B : A \to \type$，并考虑关联的多项式函子 $P(X)\defeq\sm{x:A}(B(x)\to X)$。令 $W \defeq \wtype{x:A}B(x)$。于是利用 \cref{sec:w-types} 中的 $\w$-引入规则，我们有结构映射 $s_W\defeq\supp: PW \rightarrow W$。我们要证明代数 $(W, s_W)$ 是 h-初始的。因此，考虑另一个代数 $(C,s_C)$，并证明从 $(W, s_W)$ 到 $(C, s_C)$ 的 $\w$-同态类型 $T\defeq \whom_{A,B}((W, s_W),(C,s_C)) $ 是可缩的。为此，注意，$\w$-消去规则和 $\w$-计算规则允许我们定义一个 $\w$-同态 $(f, s_f) : (W, s_W) \rightarrow (C, s_C)$，从而说明 $T$ 被居住。此外还必须说明，对每个 $\w$-同态 $(g, s_g) : (W, s_W) \rightarrow (C, s_C)$，存在恒等证明
+\begin{equation}
+\label{equ:prequired}
+p :  (f,s_f) = (g,s_g).
+\end{equation}
+这使用了如下事实：一般而言，形如 $(f,s_f) = (g,s_g) $ 的类型等价于我们称为\define{代数 2-胞腔}
+\indexdef{algebra!2-cell}%
+的类型，即从 $f$ 到 $g$ 的代数 2-胞腔；其典范元素是形如 $(e, s_e)$ 的对子，其中 $e : f=g$，而 $s_e$ 是由如下粘贴图表示的恒等证明之间的高阶恒等证明：
+\[
+\xymatrix{
+PW \ar@/^1pc/[r]^{Pg}   \ar[d]_{s_W}   \ar@/_1pc/[r]_{Pf} \ar@{}[r]|{Pe}
+& PC \ar[d]^{s_C}  \\
+W  \ar@/_1pc/[r]_f  \ar@{}[r]^{s_f} & C } \qquad
+\xymatrix{
+PW \ar@/^1pc/[r]^{Pg}   \ar[d]_{s_W} \ar@{}[r]_(.52){s_g}  & PC \ar[d]^{s_C}  \\
+W \ar@/^1pc/[r]^g  \ar@/_1pc/[r]_f  \ar@{}[r]|{e} & C }
+\]
+鉴于这一事实，要证明存在如~\eqref{equ:prequired} 中的元素，只需证明存在从 $f$ 到 $g$ 的代数 $2$-胞腔 $(e,s_e)$。现在用函数外延性和 $\w$-消去来构造恒等证明 $e : f=g$，并使所需恒等证明 $s_e$ 的存在得到保证。\end{proof}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+\section{同伦归纳类型}
+\label{sec:htpy-inductive}
+
+在 \cref{sec:w-types} 中，我们展示了如何把自然数编码为 $\w$-类型：
+\begin{align*}
+\natw & \defeq \wtype{b:\bool} \rec\bool(\bbU,\emptyt,\unit,b), \\
+\zerow & \defeq \supp(\bfalse, (\lamu{x:\emptyt} \rec\emptyt(\natw,x))), \\
+\sucw & \defeq \lamu{n:\natw} \supp(\btrue, (\lamu{x:\unit} n)).
+\end{align*}
+我们还展示了如何利用递归原理在 $\natw$ 上定义 $\dbl$ 函数。然而，当涉及归纳原理时，这种编码不再令人满意：给定 $E : \natw \to \type$ 和递推式 $e_z : E(\zerow)$、$e_s : \prd{n : \natw}  E(n) \to E(\sucw(n))$，我们只能构造依赖函数 $r(E,e_z,e_s) : \prd{n : \natw} E(n)$，使其在\emph{命题意义下}满足给定递推式，即精确到一条路径。这意味着自然数的计算规则所给出的判定相等，无法以显然方式从 $\w$-类型的规则导出。\index{type!homotopy-inductive}%
+\index{homotopy-inductive type}%
+如果我们不考虑传统归纳类型，而考虑\emph{同伦归纳类型}，这个问题就会消失；在同伦归纳类型中，所有计算规则都只陈述为精确到路径，即符号 $\jdeq$ 被 $=$ 取代。例如，$\w$-类型的同伦版本 $\mathsf{W^h}$ 的计算规则变为：
+\index{computation rule!propositional}%
+\begin{itemize}
+\item 对任意 $a : A$ 和 $f : B(a) \to \wtypeh{x:A} B(x)$，我们有
+\begin{equation*}
+  \rec{\wtypeh{x:A} B(x)}(E,e,\supp(a,f)) = e\Big(a,f,\big(\lamu{b:B(a)} \rec{\wtypeh{x:A} B(x)}(E,f(b))\big)\Big)
+\end{equation*}
+\end{itemize}
+
+就计算性质而言，同伦归纳类型有一个明显缺点：任何用归纳原理构造的函数，其行为现在只能在命题意义下刻画。但还有许多其他考虑推动我们研究同伦归纳类型。例如，虽然我们在 \cref{sec:initial-alg} 中证明了归纳类型是同伦初始代数，并非每个同伦初始代数都是归纳类型（即满足相应归纳原理）——但每个同伦初始代数\emph{都是}一个同伦归纳类型。类似地，当所涉类型之一（或二者）只是同伦归纳类型时，我们也可能想应用 \cref{sec:appetizer-univalence} 中的唯一性论证；例如，为了说明 $\nat$ 的 $\w$-类型编码与通常的 $\nat$ 等价。此外，同伦归纳类型的概念现在是类型论内部的。例如，这意味着我们可以形成所有自然数对象的类型，并对其作断言。在 $\w$-类型的情形中，我们可以把同伦 $\w$-类型 $\wtype{x:A} B(x)$ 刻画为任意配备了上确界函数和归纳原理、并满足适当（命题）计算规则的类型：
+\begin{multline*}
+\w_d(A,B) \defeq \sm{W : \type}
+                 \sm{\supp : \prd {a} (B(a) \to W) \to W}
+                 \prd{E : W \to \type} \\
+                 \prd{e : \prd{a,f} (\prd{b : B(a)} E(f(b))) \to E(\supp(a,f))}
+                 \sm{\ind{} : \prd{w : W} E(w)}
+                 \prd{a,f} \\
+                 \ind{}(\supp(a,f)) = e(a,\lamu{b:B(a)} \ind{}(f(b))).
+\end{multline*}
+在 \cref{cha:hits} 中，我们还会看到命题计算规则值得考虑的其他理由。本节中，我们陈述一些关于同伦归纳类型的基本事实。大部分证明较为技术性，我们将省略。\begin{thm}
+  对任意 $A : \type$ 和 $B : A \to \type$，类型 $\w_d(A,B)$ 是纯命题。\end{thm}
+
+事实表明，使用递归原理再加上某些\emph{唯一性}与\emph{相干性}律，可以给出 $\w$-类型的等价刻画。首先给出递归原理：
+%
+\begin{itemize}
+\item 要构造从 $\w$-类型 $\wtypeh{x:A} B(x)$ 到类型 $C$ 的函数，只需给出它在 $\supp(a,f)$ 处的值，并假设已经给出了所有 $b : B(a)$ 的 $f(b)$ 的值。换言之，只需构造一个函数
+\begin{equation*}
+  c : \prd{a:A} (B(a) \to C) \to C.
+\end{equation*}
+\end{itemize}
+\index{computation rule!propositional}%
+函数 $\rec{\wtypeh{x:A} B(x)}(C,c) : (\wtype{x:A} B(x)) \to C$ 的相应计算规则如下：
+\begin{itemize}
+\item 对任意 $a : A$ 和 $f : B(a) \to \wtypeh{x:A} B(x)$，我们有相等
+\begin{equation*}
+  \rec{\wtypeh{x:A} B(x)}(C,c,\supp(a,f)) =
+  c(a,\lamu{b:B(a)} \rec{\wtypeh{x:A} B(x)}(C,c,f(b))).
+\end{equation*}
+的一个见证 $\beta(C,c,a,f)$。\end{itemize}
+
+此外，我们断言如下唯一性原理：任意两个由同一递推式定义的函数相等：
+\index{uniqueness!principle, propositional!for homotopy W-types@for homotopy $\w$-types}%
+\begin{itemize}
+\item 给定 $C : \type$ 和 $c : \prd{a:A} (B(a) \to C) \to C$。设 $g,h : (\wtypeh{x:A} B(x)) \to C$ 是两个在命题相等意义下满足递推式 $c$ 的函数，即我们有
+\begin{align*}
+  \beta_g &: \prd{a,f} \id{g(\supp(a,f))}{c(a,\lamu{b: B(a)} g(f(b)))}, \\
+  \beta_h &: \prd{a,f} \id{h(\supp(a,f))}{c(a,\lamu{b: B(a)} h(f(b)))}.
+\end{align*}
+则 $g$ 与 $h$ 相等，也就是说存在类型为 $g = h$ 的 $\alpha(C,c,f,g,\beta_g,\beta_h)$。\end{itemize}
+
+\index{coherence}%
+回忆一下，当我们有归纳原理而不仅是递归原理时，这个命题唯一性原理是可导出的（\cref{thm:w-uniq}）。但若只有递归，唯一性原理便不再可导出；事实上，该陈述甚至并不为真（练习）。因此，我们把它作为公理设定。我们还设定如下相干性\index{coherence}律，它告诉我们唯一性证明在典范元素上的行为：
+\begin{itemize}
+\item
+对任意 $a : A$ 和 $f : B(a) \to C$，下图在命题意义下交换：
+\[\xymatrix{
+  g(\supp(a,f)) \ar_{\alpha(\supp(a,f))}[d] \ar^-{\beta_g}[r] & c(a,\lamu{b:B(a)} g(f(b)))
+  \ar^{c(a,\blank)(\funext (\lam{b} \alpha(f(b))))}[d] \\
+  h(\supp(a,f)) \ar_-{\beta_h}[r] & c(a,\lamu{b: B(a)} h(f(b))) \\
+}\]
+其中 $\alpha$ 是路径 $\alpha(C,c,f,g,\beta_g,\beta_h) : g = h$ 的缩写。\end{itemize}
+
+把所有这些数据合在一起，得到 $\wtype{x:A} B(x)$ 的另一种刻画：它是一个带有上确界函数、并满足简单消去、计算、唯一性和相干性规则的类型：
+\begin{multline*}
+\w_s(A,B) \defeq \sm{W : \type}
+                       \sm{\supp : \prd {a} (B(a) \to W) \to W}
+                       \prd{C : \type}
+                       \prd{c : \prd{a} (B(a) \to C) \to C}\\
+                       \sm{\rec{} : W \to C}
+                       \sm{\beta : \prd{a,f} \rec{}(\supp(a,f)) = c(a,\lamu{b: B(a)} \rec{}(f(b)))} \narrowbreak
+                       \prd{g : W \to C}
+                       \prd{h : W \to C}
+                       \prd{\beta_g : \prd{a,f} g(\supp(a,f)) = c(a,\lamu{b: B(a)} g(f(b)))} \\
+                       \prd{\beta_h : \prd{a,f} h(\supp(a,f)) = c(a,\lamu{b: B(a)} h(f(b)))}
+                       \sm{\alpha : \prd {w : W} g(w) = h(w)}
+                       \prd{a,f} \\
+                       \alpha(\supp(a,f)) \ct \beta_h = \beta_g \ct c(a,-)(\funext \; \lam{b} \alpha(f(b)))
+\end{multline*}
+
+\begin{thm}
+对任意 $A : \type$ 和 $B : A \to \type$，类型 $\w_s (A,B)$ 是纯命题。\end{thm}
+
+最后，我们有第三种非常简洁的刻画：$\wtype{x:A} B(x)$ 是 h-初始 $\w$-代数：
+\begin{equation*}
+\w_h(A,B) \defeq \sm{I : \walg(A,B)} \ishinitw(A,B,I).
+\end{equation*}
+
+\begin{thm}
+对任意 $A : \type$ 和 $B : A \to \type$，类型 $\w_h (A,B)$ 是纯命题。\end{thm}
+
+事实上，$\w$-类型的这三种刻画彼此等价：
+\begin{lem}\label{lem:homotopy-induction-times-3}
+对任意 $A : \type$ 和 $B : A \to \type$，我们有
+\[ \w_d(A,B) \eqvsym \w_s(A,B) \eqvsym \w_h(A,B) \]
+\end{lem}
+
+于是，我们有如下定理，它改进了 \cref{thm:w-hinit}：
+
+\begin{thm}
+满足 $\w$-类型的形成、引入、消去和命题计算规则的类型，正好就是同伦初始 $\w$-代数。\end{thm}
+
+%%%%%
+\begin{proof}[证明概要]
+%%%%%
+检查 \cref{thm:w-hinit} 的证明可知，建立 $\wtype{x:A}B(x)$ 的 h-初始性只需要\emph{命题}计算规则。反过来，假设与 $A : \type$ 和 $B : A \to \UU$ 关联的多项式函子有一个 h-初始代数 $(W,s_W)$；我们证明 $W$ 满足 $\w$-类型的命题规则。$\w$-引入规则很简单：对 $a : A$ 和 $t : B(a) \rightarrow W$，定义 $\supp(a,t) : W$ 为把结构映射 $s_W : PW \rightarrow W$ 应用于 $(a,t) : PW$ 的结果。对于 $\w$-消去规则，假设其前提，特别是 $C' : W \to \type$。利用其他前提，可以说明类型 $C \defeq \sm{ w : W} C'(w)$ 可配备一个结构映射 $s_C : PC \rightarrow C$。由 $W$ 的 h-初始性，我们得到一个代数同态 $(f, s_f) : (W, s_W) \rightarrow (C, s_C)$。此外，第一投影 $\proj1 : C \rightarrow W$ 可以配备同态结构，于是得到如下形式的图：
+\[
+\xymatrix{
+PW \ar[r]^{Pf} \ar[d]_{s_W}  & PC \ar[d]^{s_C}  \ar[r]^{P \proj1}  & PW  \ar[d]^{s_W}  \\
+W \ar[r]_f  & C \ar[r]_{\proj1}  & W.}
+\]
+但恒等函数 $1_W : W \rightarrow W$ 有一个典范代数同态结构；因此，由从 $(W,s_W)$ 到自身的同态类型的可缩性，复合
+$(f,s_f)$ 与 $(\proj1, s_{\proj1})$ 必须同 $(1_W, s_{1_W})$ 之间有一个恒等证明。特别地，这推出存在恒等证明 $p :  \proj1 \circ f = 1_W$。由于 $(\proj2 \circ f) w : C( (\proj1 \circ f) w)$，我们可以定义
+\[
+\rec{}(w,c) \defeq
+p_{\, * \,}((\proj2 \circ  f)   w)   : C(w)
+\]
+其中传输 $p_{\, * \,}$ 是相对于族
+\[
+\lamu{u}C\circ u : (W\to W)\to W\to \UU.
+\]
+命题 $\w$-计算规则的验证是一个计算，涉及形如 $p_{\, * \,}$ 的运算的自然性性质。\end{proof}
+%%%%%
+
+\index{natural numbers!encoded as a W-type@encoded as a $\w$-type}%
+最后，如所希望的，我们可以把同伦自然数编码为同伦 $\w$-类型：
+
+\begin{thm}
+带命题计算规则的自然数规则可以从带命题计算规则的 $\w$-类型规则导出。\end{thm}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+\section{归纳定义的一般语法}
+\label{sec:strictly-positive}
+
+\index{type!inductive|(}%
+\indexsee{inductive!type}{type, inductive}%
+
+到目前为止，我们只讨论了具体的归纳类型：$\emptyt$、$\unit$、$\bool$、$\nat$、余积、积、$\Sigma$-类型、$\w$-类型，等等。然而，类型论的一个重要方面，是能够定义\emph{新的}归纳类型，而不是只能使用某个固定列表中的特殊类型。不过，为了做到这一点，我们需要知道哪些“归纳定义”是有效或合理的。为了看到并非一切“看起来像归纳定义”的东西都有意义，考虑某个类型 $C$ 的如下“构造子”：
+\begin{itemize}
+\item $g:(C\to \nat) \to C$。\end{itemize}
+这种类型 $C$ 的递归原理似乎应该说：给定类型 $P$，为了构造函数 $f:C\to P$，只需考虑输入 $c:C$ 形如 $g(\alpha)$ 的情形，其中 $\alpha:C\to\nat$。此外，我们还期望能以某种方式使用 $f$ 应用于 $\alpha$ 所得的“递归数据”。然而，完全不清楚如何“把 $f$ 应用于 $\alpha$”，因为二者都是定义域为 $C$ 的函数。我们可以写下一个 $C$ 的“递归原理”，只是假定（没有正当理由）存在某种方式把 $f$ 应用于 $\alpha$ 并得到一个函数 $P\to\nat$。那么递归规则的输入会要求一个类型 $P$ 以及一个函数
+\begin{equation}
+  h:(C\to\nat) \to (P\to\nat) \to P\label{eq:fake-recursor}
+\end{equation}
+其中 $h$ 的两个参数是 $\alpha$ 和“把 $f$ 应用于 $\alpha$ 的结果”。然而，所得函数 $f:C\to P$ 的计算规则应该是什么？
+参照其他计算规则，我们会期待类似于“对 $\alpha:C\to\nat$ 有 $f(g(\alpha)) \jdeq h(\alpha,f(\alpha))$”的东西；但如我们所见，“$f(\alpha)$”没有意义。$C$ 的归纳原理甚至更成问题：连如何写出假设都不清楚。另一方面，我们也可以写下 $C$ 的另一个“递归原理”：忽略 $C$ 在 $\alpha$ 的定义域中的“递归”出现，只把它看成一族自然数的索引类型。在这种情形中，输入会要求一个类型 $P$ 以及一个函数
+\begin{equation*}
+  h:(C\to \nat) \to P,
+\end{equation*}
+因此递归原理的类型会是 $\rec{C}:\prd{P:\UU} ((C\to \nat) \to P) \to C\to P$，归纳原理也类似。现在可以写下计算规则，即 $\rec{C}(P,h,g(\alpha))\jdeq h(\alpha)$。然而，存在具有这个递归子和计算规则的类型 $C$ 会导致不一致。关于这一点及其他变体的证明，见 \cref{ex:loop,ex:loop2,ex:inductive-lawvere,ex:ilunit}。这个例子提示了对归纳定义的一项限制：所有构造子的定义域都必须是所定义类型的\emph{协变函子}\index{functor!covariant}\index{covariant functor}，这样我们才能“把 $f$ 应用于它们”，得到“递归调用”的结果。换言之，如果把所定义类型的所有出现替换为一个变量
+\index{variable!type}%
+$X:\type$，那么每个构造子的定义域
+\index{domain!of a constructor}%
+都必须是一个可以作成 $X$ 的协变函子的表达式。我们迄今考虑的所有例子都满足这一点。例如，对构造子 $\inl:A\to A+B$，相关函子是在 $A$ 处常值的函子（即 $X\mapsto A$）；而对构造子 $\suc:\nat\to\nat$，相关函子是恒等函子（$X\mapsto X$）。然而，这个必要条件仍然不充分。协变性阻止归纳类型出现在单个函数类型的左侧，比如上面考虑的“构造子” $g$ 的参数 $C\to\nat$ 中，因为这会产生一个逆变\index{functor!contravariant}\index{contravariant functor}函子而不是协变函子。但是，由于两个逆变函子的复合是协变的，诸如 $((X\to \nat)\to \nat)$ 的\emph{双重}函数类型再次是协变的。这使我们能够重现 Cantor风格的悖论\index{paradox}。例如，考虑一个带有如下构造子的“归纳类型” $D$：
+\begin{itemize}
+\item $k:((D\to\prop)\to\prop)\to D$。\end{itemize}
+假设这种类型存在，我们定义函数
+\begin{align*}
+  r&:D\to (D\to\prop)\to\prop,\\
+  f&:(D\to\prop) \to D,\\
+  p&:(D\to \prop) \to (D\to\prop)\to \prop,\\
+  \intertext{如下}
+  r(k(\theta)) &\defeq \theta,\\
+  f(\delta) &\defeq k(\lam{x} (x=\delta)),\\
+  p(\delta) &\defeq \lam{x} \delta(f(x)).
+\end{align*}
+这里 $r$ 由 $D$ 的递归原理定义，而 $f$ 和 $p$ 显式定义。于是对任意 $\delta:D\to\prop$，我们有 $r(f(\delta)) = \lam{x}(x=\delta)$。特别地，因此若 $f(\delta)=f(\delta')$，则有路径 $s:(\lam{x}(x=\delta)) = (\lam{x}(x=\delta'))$。于是 $\happly(s,\delta) : (\delta=\delta) = (\delta=\delta')$，特别地 $\delta=\delta'$ 成立。所以 $f$ 是“单射”（尽管\emph{先验地} $D$ 未必是集合）。这已经很可疑了：我们有一个从 $D$ 的“幂集”\index{power set}到 $D$ 的“嵌入”；再稍加整理即可得到矛盾。设给定 $\theta:(D\to\prop)\to\prop$，并定义 $\delta:D\to\prop$ 为
+\begin{equation}
+  \delta(d) \defeq \exis{\gamma:D\to\prop} (f(\gamma) = d) \times \theta(\gamma).\label{eq:Pinj}
+\end{equation}
+我们声称 $p(\delta)=\theta$。由函数外延性，只需对任意 $\gamma:D\to\prop$ 证明 $p(\delta)(\gamma) =_\prop \theta(\gamma)$。由单价性，为此只需证明二者互相蕴含。现在由 $p$ 的定义，我们有
+\begin{align*}
+  p(\delta)(\gamma) &\jdeq \delta(f(\gamma))\\
+  &\jdeq \exis{\gamma':D\to\prop} (f(\gamma') = f(\gamma)) \times \theta(\gamma').
+\end{align*}
+如果 $\theta(\gamma)$ 成立，则这显然成立，因为可取 $\gamma'\defeq \gamma$。反过来，如果有 $\gamma'$ 满足 $f(\gamma') = f(\gamma)$ 且 $\theta(\gamma')$，则由于 $f$ 是单射，有 $\gamma'=\gamma$，因而也有 $\theta(\gamma)$。这完成了 $p(\delta)=\theta$ 的证明。因此，每个元素 $\theta:(D\to\prop)\to\prop$ 都是某个元素 $\delta:D\to\prop$ 在 $p$ 下的像。然而，如果用经典对角化定义 $\theta$：
+\[ \theta(\gamma) \defeq \neg p(\gamma)(\gamma) \quad\text{for all } \]
+则从 $\theta = p(\delta)$ 可推出 $p(\delta)(\delta) = \neg p(\delta)(\delta)$。这是矛盾：没有命题能等价于其否定。（若假设 $P\Leftrightarrow \neg P$，则若 $P$，就有 $\neg P$，于是 $\emptyt$；因此 $\neg P$，但随后又有 $P$，于是 $\emptyt$。）
+
+\begin{rmk}
+  这里有一个宇宙大小问题需要处理。一般而言，归纳类型必须生活在一个已经包含其定义中所有类型的宇宙中。因此，如果在 $D$ 的定义中，含混记号 \prop 表示 $\prop_{\UU}$，那么我们没有 $D:\UU$，而只有 $D:\UU'$，其中 $\UU'$ 是某个更大的宇宙且 $\UU:\UU'$。\index{mathematics!predicative}%
+  \indexsee{impredicativity}{mathematics, predicative}%
+  \indexsee{predicative mathematics}{mathematics, predicative}%
+  因此，在谓述性理论中，~\eqref{eq:Pinj} 的右端生活在 $\prop_{\UU'}$ 中，而不是 $\prop_\UU$ 中。所以这个矛盾确实需要 \cref{subsec:prop-subsets} 中提到的命题重设大小公理
+  \index{propositional!resizing}%
+。\end{rmk}
+
+\index{consistency}%
+这个反例提示我们，应当禁止归纳类型出现在其构造子定义域中箭头的左侧，即使这种出现嵌套在其他箭头中，从而最终变为协变。（类似地，我们也禁止它出现在依赖函数类型的定义域中。）
+这一限制称为\define{严格正性}
+\indexdef{strict!positivity}%
+\indexsee{positivity, strict}{strict positivity}%
+（普通的“正性”本质上就是协变性），而事实表明它已经足够。\index{constructor}%
+总之，一个类型 $W$ 的有效归纳定义由一个\emph{构造子}列表组成。每个构造子被赋予一个函数类型，它取得若干（可能为零个）输入（这些输入可能彼此依赖），并返回 $W$ 的一个元素。最后，我们允许 $W$ 本身出现在其构造子的输入类型中，但只允许严格正地出现。这本质上意味着，构造子的每个参数要么是不涉及 $W$ 的类型，要么是某种以 $W$ 为陪域的迭代函数类型。例如，下面是一个有效的构造子类型：
+\begin{equation}
+  c:(A\to W) \to (B\to C \to W) \to D \to W \to W.\label{eq:example-constructor}
+\end{equation}
+所有这些函数类型也可以是依赖函数（$\Pi$-类型）。%
+\footnote{用 \cref{sec:initial-alg} 的语言说，严格正性条件保证相关自函子是多项式的。\indexfoot{endofunctor!polynomial}\indexfoot{algebra!initial}\indexsee{algebra!initial}{homotopy-initial} 范畴论中熟知，并非\emph{所有}自函子都有初始代数；限制到多项式函子可保证一致性。可以考虑放宽此条件的各种方式，但本书中我们只限于这里定义的严格正性。}
+
+注意，我们要求归纳定义由一个\emph{有限}构造子列表给出。这只是因为我们必须把它写在页面上。如果我们想要一个表现得像有无穷多个构造子的归纳类型，只需用某个无穷类型参数化一个构造子。例如，像 $\nat \to W \to W$ 这样的构造子可以看作等价于可数多个形如 $W\to W$ 的构造子。（当然，此时无穷性已经是类型论\emph{内部}的；但对任何基础系统来说，这也正是应有的。）
+类似地，如果我们想要一个取得“无穷多个参数”的构造子，可以允许它取得由某个无穷类型参数化的一族参数，例如 $(\nat\to W) \to W$，它取得 $W$ 的一个无穷序列\index{sequence}。\index{recursion principle!for an inductive type}%
+现在，一旦有了这样的归纳定义，我们能用它做什么？
+首先，有一个\define{递归原理}，它说为了定义函数 $f:W\to P$，只需考虑输入 $w:W$ 来自某个构造子的情形，并允许自己在该构造子的输入上递归调用 $f$。对于例子构造子~\eqref{eq:example-constructor}，我们需要 $P$ 配备一个如下类型的函数：
+\begin{narrowmultline}\label{eq:example-rechyp}
+  d : (A\to W) \to (A\to P) \to (B\to C\to W) \to
+  \narrowbreak
+  (B\to C \to P) \to D \to W \to P \to P.
+\end{narrowmultline}
+在这些假设下，递归原理给出 $f:W\to P$，并且以显然方式“保持构造子数据”——这就是计算规则，其中我们使用输入的协变性。\index{computation rule!for inductive types}%
+例如，在例子~\eqref{eq:example-constructor} 中，计算规则说对任意 $\alpha:A\to W$、$\beta:B\to C\to W$、$\delta:D$ 和 $\omega:W$，我们有
+\begin{equation}
+  f(c(\alpha,\beta,\delta,\omega)) \jdeq d(\alpha,f\circ \alpha,\beta, f\circ \beta, \delta, \omega,f(\omega)).\label{eq:example-comp}
+\end{equation}
+% As we have before in particular cases, when defining a particular function $f$, we may write these rules with $\defeq$ as a way of specifying the data $d$, and say that $f$ is defined by them.
+
+\index{induction principle!for an inductive type}%
+一般归纳类型 $W$ 的\define{归纳原理}只稍微复杂一点。当然，我们从类型族 $P:W\to\type$ 开始，并要求它配备“位于 $W$ 的构造子数据之上”的构造子数据。这意味着诸如上面 $A\to P$ 这样的“递归调用”参数，必须替换为类型如 $\prd{a:A} P(\alpha(a))$ 的依赖函数。在~\eqref{eq:example-constructor} 的完整例子中，归纳原理的相应假设将要求
+\begin{multline}\label{eq:example-indhyp}
+d : \prd{\alpha:A\to W}\Parens{\prd{a:A} P(\alpha(a))} \to \narrowbreak
+\prd{\beta:B\to C\to W} \Parens{\prd{b:B}{c:C} P(\beta(b,c))} \to\\
+\prd{\delta:D}
+\prd{\omega:W} P(\omega) \to
+P(c(\alpha,\beta,\delta,\omega)).
+\end{multline}
+相应的计算规则看起来与~\eqref{eq:example-comp} 完全相同。当然，递归原理是归纳原理在 $P$ 为常值族时的特例。如前所述，归纳原理也称为\define{消去子}，递归原理称为\define{非依赖消去子}。如 \cref{sec:pattern-matching} 中所讨论的，我们也允许自己隐式调用归纳和递归原理，为归纳原理假设中的每个表达式写一个带 $\defeq$ 的定义方程。这称为用（依赖）\define{模式匹配}给出定义。\index{pattern matching}%
+\index{definition!by pattern matching}%
+在我们的贯穿例子中，这意味着我们可以通过
+\[ f(c(\alpha,\beta,\delta,\omega)) \defeq \cdots \]
+来定义 $f:\prd{w:W} P(w) $，其中 $\alpha:A\to W$、$\beta:B\to C\to W$、$\delta:D$ 和 $\omega:W$ 是在右端被绑定的变量。\index{variable}%
+此外，右端可以包含形如 $f(\alpha(a))$、$f(\beta(b,c))$ 和 $f(\omega)$ 的对 $f$ 的递归调用。当把这个定义重新包装为归纳原理时，我们分别用新变量 $\bar\alpha(a)$、$\bar\beta(b,c)$ 和 $\bar\omega$ 替换这些递归调用，其中
+\begin{align*}
+  \bar\alpha &: \prd{a:A} P(\alpha(a))\\
+  \bar\beta &: \prd{b:B}{c:C} P(\beta(b,c))\\
+  \bar\omega &: P(\omega).
+\end{align*}
+\symlabel{defn:induction-wtype}%
+于是我们可以写成
+\[ f \defeq \ind{W}(P,\, \lam{\alpha}{\bar\alpha}{\beta}{\bar\beta}{\delta}{\omega}{\bar\omega} \cdots ) \]
+其中 $\ind{W}$ 的第二个参数具有~\eqref{eq:example-indhyp} 的类型。我们不会试图正式给出有效归纳定义的文法，以及由此产生的归纳原理、递归原理和模式匹配规则。这是可以做到的（事实上，如果要实现计算机证明助理，就必须这样做），但它不会带来额外洞见。通过练习，人们会学会自动推导任何归纳定义的归纳原理和递归原理，并且毫不费力地使用它们。
+\section{归纳类型的推广}
+\label{sec:generalizations}
+
+\index{type!inductive!generalizations}%
+归纳类型的概念在类型论中已被研究多年，并且有许许多多推广：归纳类型族、相互归纳类型、归纳-归纳类型、归纳-递归类型，等等。本节中，我们概览其中一些推广，其中少数将在本书后文用到。（在 \cref{cha:hits} 中，我们会更深入研究归纳类型的一种非常不同的推广，它是\emph{同伦}类型论特有的。）
+
+这些推广大多涉及允许我们同时归纳定义不止一个类型。一个非常简单且我们已经见过的例子是余积 $A+B$。如果每次想考虑两个类型的余积时，都必须分别为 $\nat+\nat$、$\nat+\bool$、$\bool+\bool$ 等写下单独的归纳定义，那会极其繁琐。相反，我们作一个定义，其中 $A$ 与 $B$ 是代表类型的变量；
+\index{variable!type}%
+在类型论中，它们称为\define{参数}。%
+\indexdef{parameter!of an inductive definition}
+因此严格说来，定义的结果不是单个类型，而是一个类型族 $+ : \type\to\type\to\type$，它以两个类型为输入并产生它们的余积。类似地，列表\index{type!of lists}类型 $\lst A$ 是一个族 $\lst{\blank}:\type\to\type$，其中类型 $A$ 是参数。在数学中，这种事情显然到不值得一提；但我们提出它，是为了与下一个例子形成对比。注意，每个类型 $A+B$ 都是\emph{独立地}归纳定义的，每个类型 $\lst A$ 也是如此。\index{type!family of!inductive}%
+\index{inductive!type family}%
+相比之下，我们也可以考虑把整个类型族 $B:A\to\type$ \emph{一起}归纳定义。区别在于，现在构造子可以改变索引 $a:A$，因此我们不能说单个类型 $B(a)$ 是归纳定义的，只能说整个族是归纳定义的。\index{type!of vectors}%
+\index{vector}%
+标准例子是\emph{指定长度的列表}类型，传统上称为\define{向量}。固定一个参数类型 $A$，并定义一个类型族 $\vect n A$，其中 $n:\nat$，由下列构造子生成：
+\begin{itemize}
+\item 一个长度为零的向量 $\nil:\vect 0 A$，\item 一个函数 $\cons:\prd{n:\nat} A\to \vect n A \to \vect{\suc (n)} A$。\end{itemize}
+与列表不同，向量（元素来自固定类型 $A$）形成一个由其长度索引的类型族。虽然 $A$ 是参数，我们称 $n:\nat$ 为该归纳族的\define{索引}
+\indexdef{index of an inductive definition}%
+。像 $\vect3A$ 这样的单个类型并不是归纳定义的：构造 $\vect3A$ 元素的构造子从该族中的另一个类型取得输入，例如 $\cons:A \to \vect2A \to \vect3A$。\index{induction principle!for type of vectors}
+\index{vector!induction principle for}
+特别地，归纳原理也必须指向整个类型族；因此其假设和结论必须适当地量化索引。在向量的情形中，归纳原理说：给定类型族 $C:\prd{n:\nat} \vect n A \to \type$，以及
+\begin{itemize}
+\item 一个元素 $c_\nil : C(0,\nil)$，以及
+\item 一个函数 \narrowequation{c_\cons : \prd{n:\nat}{a:A}{\ell:\vect n A} C(n,\ell) \to C(\suc(n),\cons(a,\ell))}
+\end{itemize}
+则存在函数 $f:\prd{n:\nat}{\ell:\vect n A} C(n,\ell)$，使得
+\begin{align*}
+  f(0,\nil) &\jdeq c_\nil\\
+  f(\suc(n),\cons(a,\ell)) &\jdeq c_\cons(n,a,\ell,f(\ell)).
+\end{align*}
+
+\index{predicate!inductive}%
+\index{inductive!predicate}%
+归纳族的一个用途是归纳地定义\emph{谓词}。例如，我们可以把谓词 $\mathsf{iseven}:\nat\to\type$ 定义为由 $\nat$ 索引的归纳族，带有如下构造子：
+\begin{itemize}
+\item 一个元素 $\mathsf{even}_0 : \mathsf{iseven}(0)$，\item 一个函数 $\mathsf{even}_{ss} : \prd{n:\nat} \mathsf{iseven}(n) \to \mathsf{iseven}(\suc(\suc(n)))$。\end{itemize}
+换言之，我们规定 $0$ 是偶数，且若 $n$ 是偶数，则 $\suc(\suc(n))$ 也是偶数。这些构造子“显然”无法构造例如 $\mathsf{iseven}(1)$ 的元素；而由于 $\mathsf{iseven}$ 应当由这些构造子自由生成，必然没有这样的元素。（不过，实际证明 $\neg \mathsf{iseven}(1)$ 并不完全平凡的。）
+$\mathsf{iseven}$ 的归纳原理说：要证明关于所有偶自然数的某件事，只需对 $0$ 证明它，并验证加二后保持它。\index{mathematics!formalized}%
+归纳定义的谓词在数学的计算机形式化和软件验证中被广泛使用。但除了 \cref{sec:ordinals,sec:compactness-interval} 中的几个例外，我们不会太多使用它们。\index{type!mutual inductive}%
+\index{mutual inductive type}%
+另一个重要特例是归纳族的索引类型有限。在这种情形下，我们可以等价地把归纳定义表示为一组有限个由\emph{相互归纳}定义的类型。例如，我们可以通过相互归纳定义偶自然数和奇自然数的类型 $\mathsf{even}$ 与 $\mathsf{odd}$，其中 $\mathsf{even}$ 由构造子
+\begin{itemize}
+\item $0:\mathsf{even}$ 以及
+\item $\mathsf{esucc} : \mathsf{odd}\to\mathsf{even}$
+\end{itemize}
+生成，而 $\mathsf{odd}$ 由一个构造子
+\begin{itemize}
+\item $\mathsf{osucc} : \mathsf{even}\to \mathsf{odd}$
+\end{itemize}
+生成。注意，$\mathsf{even}$ 和 $\mathsf{odd}$ 是普通类型（不是类型族），但它们的构造子可以彼此引用。如果把这个定义表达为归纳类型族 $\mathsf{paritynat} : \bool \to \type$，其中 $\mathsf{paritynat}(\bfalse)$ 和 $\mathsf{paritynat}(\btrue)$ 分别表示 $\mathsf{even}$ 和 $\mathsf{odd}$，则它会有构造子：
+\begin{itemize}
+\item $0 : \mathsf{paritynat}(\bfalse)$，\item $\mathsf{esucc} : \mathsf{paritynat}(\btrue) \to \mathsf{paritynat}(\bfalse)$，\item $\mathsf{osucc} : \mathsf{paritynat}(\bfalse) \to \mathsf{paritynat}(\btrue)$。\end{itemize}
+当显式表达为相互归纳定义时，$\mathsf{even}$ 与 $\mathsf{odd}$ 的归纳原理说：给定 $C:\mathsf{even}\to\type$ 和 $D:\mathsf{odd}\to\type$，以及
+\begin{itemize}
+\item $c_0 : C(0)$，\item $c_s : \prd{n:\mathsf{odd}} D(n) \to C(\mathsf{esucc}(n))$，\item $d_s : \prd{n:\mathsf{even}} C(n) \to D(\mathsf{osucc}(n))$，\end{itemize}
+则存在 $f:\prd{n:\mathsf{even}} C(n)$ 和 $g:\prd{n:\mathsf{odd}}D(n)$，使得
+\begin{align*}
+  f(0) &\jdeq c_0\\
+  f(\mathsf{esucc}(n)) &\jdeq c_s(g(n))\\
+  g(\mathsf{osucc}(n)) &\jdeq d_s(f(n)).
+\end{align*}
+特别地，正如我们只能“一次性”对整个归纳族作归纳，我们也必须同时对 $\mathsf{even}$ 和 $\mathsf{odd}$ 作归纳。本书中我们也不会太多使用相互归纳定义。\index{type!inductive-inductive}%
+\index{inductive-inductive type}%
+进一步、更激进的推广，是允许定义类型族 $B:A\to \type$ 时，不仅各类型 $B(a)$，连类型 $A$ 本身也作为一个大型归纳的一部分被定义。换言之，我们不仅为各 $B(a)$ 指定构造子，使其可像归纳族那样从其他 $B(a')$ 取得输入；还同时为 $A$ 本身指定构造子，并允许这些构造子从 $B(a)$ 取得输入。这可以看作一种归纳族，其中索引与被索引类型同时归纳定义；也可以看作一种相互归纳定义，其中一个类型可以依赖另一个。还可能有更复杂的依赖结构。一般而言，这些称为\define{归纳-归纳定义}。本书大多数情况下不会使用它们，但其高阶变体（见 \cref{cha:hits}）会出现在 \cref{cha:real-numbers} 的几个实验性例子中。\index{type!inductive-recursive}%
+\index{inductive-recursive type}%
+我们要提到的最后一种推广是\define{归纳-递归定义}，其中一个类型在归纳定义的同时，还定义其上的一个\emph{递归}函数。也就是说，我们固定一个已知类型 $P$，给出一个归纳类型 $A$ 的构造子，同时使用由这些构造子产生的 $A$ 的递归原理定义函数 $f:A\to P$；其特殊之处在于，$A$ 的构造子还允许引用 $f$ 的值。我们尚不知道如何从同伦角度为这种定义辩护，本书中也不会使用它们。\index{type!inductive|)}%
+
+\section{恒等类型与恒等系统}
+\label{sec:identity-systems}
+
+\index{type!identity!as inductive}%
+现在我们要指出，恒等类型在同伦类型论中起着如此核心的作用，也可以看作归纳定义的。具体地说，它们是带索引的“归纳族”，其意义见 \cref{sec:generalizations}。事实上，有\emph{两种}方式可把恒等类型描述为归纳族，对应于 \cref{cha:typetheory} 中描述的两个归纳原理：路径归纳和带基点路径归纳。在两个定义中，类型 $A$ 都是参数。对于第一个定义，我们归纳定义族 $=_A : A\to A\to \type$，它有两个属于 $A$ 的索引，并带有如下构造子：
+\begin{itemize}
+\item 对任意 $a:A$，有元素 $\refl a : a=_A a$。\end{itemize}
+类比其他归纳族，我们可以从这个定义抽取归纳原理。它说：给定任意 \narrowequation{C:\prd{a,b:A} (a=_A b) \to \type,} 以及 $d:\prd{a:A} C(a,a,\refl{a})$，存在 \narrowequation{f:\prd{a,b:A}{p:a=_A b} C(a,b,p)}，使得 $f(a,a,\refl a)\jdeq d(a)$。这正是恒等类型的路径归纳原理。对于第二个定义，我们把一个元素 $a_0:A$ 与 $A:\type$ 一起看作参数，并归纳定义族 $(a_0 =_A \blank):A\to \type$，它有\emph{一个}属于 $A$ 的索引，并带有如下构造子：
+\begin{itemize}
+\item 一个元素 $\refl{a_0} : a_0 =_A a_0$。\end{itemize}
+注意，因为 $a_0:A$ 被固定为参数，构造子 $\refl{a_0}$ 在归纳定义中不作为函数出现，而只作为一个元素出现。这个定义的归纳原理说：给定 $C:\prd{b:A} (a_0 =_A b) \to \type$ 以及元素 $d:C(a_0,\refl{a_0})$，存在 $f:\prd{b:A}{p:a_0 =_A b} C(b,p)$，且 $f(a_0,\refl{a_0})\jdeq d$。这正是恒等类型的带基点路径归纳原理。把恒等类型看作归纳类型的观点，在历史上曾造成一些混淆，因为 \cref{sec:bool-nat} 中提到的直觉是：归纳类型的所有元素都应通过反复应用其构造子获得。对于 \bool 和 \nat 这样的普通归纳类型，确实如此：我们在 \cref{thm:allbool-trueorfalse} 中看到，每个 \bool 的元素确实要么是 $\bfalse$ 要么是 $\btrue$；类似地，可以证明每个 \nat 的元素要么是 $0$ 要么是一个后继。然而，这对恒等类型\emph{并不}成立：它只有一个构造子 $\refl{}$，但并非每条路径都等于常值路径。更精确地说，只使用恒等类型的归纳原理（任一种），我们无法证明 $a=_A a$ 的每个居民都等于 $\refl a$。若要实际展示一个反例，我们需要某个附加原理，例如单价性公理；回忆在 \cref{thm:type-is-not-a-set} 中，我们用单价性展示了一条具体路径 $\bool=_\type\bool$，它不等于 $\refl{\bool}$。\index{free!generation of an inductive type}%
+\index{generation!of a type, inductive|(}%
+要点是，正如同伦初始代数的研究所验证的，归纳定义应当被看作由其构造子\emph{自由生成}。当然，一个自由生成的结构可以包含其生成元之外的元素：例如，由两个符号 $x$ 和 $y$ 自由生成的群，不仅包含 $x$ 和 $y$，还包含诸如 $xy$、$yx^{-1}y$ 和 $x^3y^2x^{-2}yx$ 这样的词。一般来说，自由结构的元素不仅通过应用生成元得到，也通过应用环境结构的运算得到；若我们谈论自由群，这些运算就是群运算。在归纳类型的情形中，我们谈论的是自由生成的\emph{类型}，那么类型这一结构的“运算”是什么？
+如果像类型论传统做法那样，把类型看成类似\emph{集合}，那么并没有这样的运算，因而我们预期归纳类型中没有除构造子所得之外的其他元素。在同伦类型论中，我们把类型看作类似\emph{空间}或 $\infty$-群胚，%
+\index{.infinity-groupoid@$\infty$-groupoid}
+在这种情形中，\emph{路径}上有许多运算（连接、逆等等）——这将在 \cref{cha:hits} 中很重要——但\emph{对象}（元素）上仍然没有运算。因此，对我们来说，例如 \bool 的每个元素仍然要么是 $\bfalse$ 要么是 $\btrue$，$\nat$ 的每个元素仍然要么是 $0$ 要么是一个后继。然而，正如我们在 \cref{cha:basics} 中看到的，把类型看作 $\infty$-群胚也意味着把函数看作函子，这包括类型族 $B:A\to\type$。因此，恒等类型 $(a_0 =_A \blank)$ 作为归纳类型族来看，实际上是一个\emph{自由生成的函子} $A\to\type$。具体地说，它是由一个元素 $\refl{a_0}: F(a_0)$ 自由生成的函子 $F:A\to\type$。而函子确实有对象上的运算，即 $A$ 的态射（路径）的作用。在范畴论中，\emph{Yoneda 引理}\index{Yoneda!lemma}告诉我们，对任意范畴 $A$ 和对象 $a_0$，由 $F(a_0)$ 的一个元素自由生成的函子是可表函子 $\hom_A(a_0,\blank)$。因此，我们应当预期恒等类型 $(a_0 =_A \blank)$ 就是这个可表函子；事实也正是如此：$(a_0 =_A b)$ 是 $A$ 中从 $a_0$ 到 $b$ 的态射（路径）空间。\index{generation!of a type, inductive|)}
+
+\mentalpause
+
+把恒等类型看作归纳族的一个理由，是为了应用 \cref{sec:appetizer-univalence,sec:htpy-inductive} 中的唯一性原理。具体地说，我们可以通过给出 $A\times A$ 上另一个满足相同归纳原理的类型族，在精确到等价意义下刻画类型 $A$ 的恒等类型族。这提示了如下定义和定理。\indexsee{system, identity}{identity system}%
+\index{identity!system!at a point|(defstyle}%
+
+\begin{defn}\label{defn:identity-systems}
+  设 $A$ 是类型，$a_0:A$ 是元素。\begin{itemize}
+  \item $(A,a_0)$ 上的一个\define{带点谓词}
+  \indexdef{predicate!pointed}%
+    \indexdef{pointed!predicate}%
+    是一个族 $R:A\to\type$，配备一个元素 $r_0:R(a_0)$。\item 对带点谓词 $(R,r_0)$ 和 $(S,s_0)$，一族映射 $g:\prd{b:A} R(b) \to S(b)$ 若满足 $g(a_0, r_0)=s_0$，则称为\define{带点的}。我们有
+    \[ \mathsf{ppmap}(R,S) \defeq \sm{g:\prd{b:A} R(b) \to S(b)} (g(a_0, r_0)=s_0).\]
+  \item 一个\define{$a_0$ 处的恒等系统}
+    是一个带点谓词 $(R,r_0)$，使得对任意类型族 $D:\prd{b:A} R(b) \to \type$ 和 $d:D(a_0,r_0)$，存在函数 $f:\prd{b:A}{r:R(b)} D(b,r)$，使得 $f(a_0,r_0)=d$。\end{itemize}
+\end{defn}
+
+\begin{thm}\label{thm:identity-systems}
+  对 $(A,a_0)$ 上的带点谓词 $(R,r_0)$，下列陈述逻辑等价。\begin{enumerate}
+  \item $(R,r_0)$ 是 $a_0$ 处的恒等系统。\label{item:identity-systems1}
+  \item 对任意带点谓词 $(S,s_0)$，类型 $\mathsf{ppmap}(R,S)$ 是可缩的。\label{item:identity-systems2}
+  \item 对任意 $b:A$，函数 $\transfib{R}{\blank}{r_0} : (a_0 =_A b) \to R(b)$ 是等价。\label{item:identity-systems3}
+  \item 类型 $\sm{b:A} R(b)$ 是可缩的。\label{item:identity-systems4}
+  \end{enumerate}
+\end{thm}
+
+注意，等价~\ref{item:identity-systems1}$\Leftrightarrow$\ref{item:identity-systems2}$\Leftrightarrow$\ref{item:identity-systems3} 是 \cref{lem:homotopy-induction-times-3} 对恒等类型 $a_0 =_A \blank$ 的一个版本，其中恒等类型被看作随 $A$ 的一个元素变化的归纳族。当然，~\ref{item:identity-systems2}--\ref{item:identity-systems4} 都是纯命题，所以逻辑等价推出实际等价。（条件~\ref{item:identity-systems1} 也是纯命题，但我们不证明这一点。）
+还要注意，与~\ref{item:identity-systems1}--\ref{item:identity-systems3} 不同，陈述~\ref{item:identity-systems4} 不涉及 $a_0$ 或 $r_0$。\begin{proof}
+  首先，假设~\ref{item:identity-systems1}，并令 $(S,s_0)$ 为带点谓词。定义 $D(b,r) \defeq S(b)$ 和 $d\defeq s_0: S(a_0) \jdeq D(a_0,r_0)$。由于 $R$ 是恒等系统，我们有 $f:\prd{b:A} R(b) \to S(b)$ 且 $f(a_0,r_0) = s_0$；因此 $\mathsf{ppmap}(R,S)$ 被居住。现在设 $(f,f_r),(g,g_r) : \mathsf{ppmap}(R,S)$，定义 $D(b,r) \defeq (f(b,r) = g(b,r))$，并令 $d \defeq f_r \ct \opp{g_r} : f(a_0,r_0) = s_0 = g(a_0,r_0)$。再次由于 $R$ 是恒等系统，我们有 $h:\prd{b:A}{r:R(b)} D(b,r)$，使得 $h(a_0,r_0) = f_r \ct \opp{g_r}$。由函数外延性以及 $\Sigma$-类型和路径类型中路径的刻画，这些数据给出相等 $(f,f_r) = (g,g_r)$。因此 $\mathsf{ppmap}(R,S)$ 是被居住的纯命题，从而可缩；所以~\ref{item:identity-systems2} 成立。  现在假设~\ref{item:identity-systems2}，并定义 $S(b) \defeq (a_0=b)$，以及 $s_0 \defeq \refl{a_0}:S(a_0)$。则 $(S,s_0)$ 是带点谓词，而 $\lamu{b:B}{p:a_0=b} \transfib{R}{p}{r} : \prd{b:A} S(b) \to R(b)$ 是从 $S$ 到 $R$ 的带点映射族。由假设，$\mathsf{ppmap}(R,S)$ 可缩，因此被居住，所以也存在从 $R$ 到 $S$ 的带点映射族。两个方向的复合分别是从 $R$ 到 $R$ 和从 $S$ 到 $S$ 的带点映射族，因此由于 $\mathsf{ppmap}(R,R)$ 和 $\mathsf{ppmap}(S,S)$ 可缩，它们等于恒等。因此~\ref{item:identity-systems3} 成立。  现在假设~\ref{item:identity-systems3}，条件~\ref{item:identity-systems4} 由 \cref{thm:contr-paths} 推出，并使用 $\Sigma$-类型保持等价这一事实（\cref{thm:total-fiber-equiv} 的“若”方向）。  最后，假设~\ref{item:identity-systems4}，并令 $D:\prd{b:A} R(b)\to  \type$ 和 $d:D(a_0,r_0)$。我们可把 $D$ 等价地表达为族 $D':(\sm{b:A} R(b)) \to \type$。由于 $\sm{b:A} R(b)$ 可缩，我们有
+  \[p:\prd{u:\sm{b:A} R(b)} (a_0,r_0) = u. \]
+  此外，由于可缩类型的路径类型也可缩，我们有 $p((a_0,r_0)) = \refl{(a_0,r_0)}$。定义 $f(u) \defeq \transfib{D'}{p(u)}{d}$，得到 $f:\prd{u:\sm{b:A} R(b)} D'(u)$，或等价地 $f:\prd{b:A}{r:R(b)} D(b,r)$。最后，我们有
+  \[f(a_0,r_0) \jdeq \transfib{D'}{p((a_0,r_0))}{d} = \transfib{D'}{\refl{(a_0,r_0)}}{d} = d.\]
+  因此，~\ref{item:identity-systems1} 成立。\end{proof}
+
+\index{identity!system!at a point|)}%
+
+我们可以为视作随 $A$ 的两个元素变化的族的恒等类型 $=_A$ 推出类似结果。\index{identity!system|(defstyle}%
+
+\begin{defn}
+  类型 $A$ 上的一个\define{恒等系统}
+  是一个族 $R:A\to A\to \type$，配备一个函数 $r_0:\prd{a:A} R(a,a)$，使得对任意类型族 $D:\prd{a,b:A} R(a,b) \to \type$ 和 $d:\prd{a:A} D(a,a,r_0(a))$，存在函数 $f:\prd{a,b:A}{r:R(a,b)} D(a,b,r)$，使得对所有 $a:A$ 有 $f(a,a,r_0(a))=d(a)$。\end{defn}
+
+\begin{thm}\label{thm:ML-identity-systems}
+  对配备有 $r_0:\prd{a:A} R(a,a)$ 的 $R:A\to A\to\type$，下列陈述逻辑等价。\begin{enumerate}
+  \item $(R,r_0)$ 是 $A$ 上的恒等系统。\label{item:MLis1}
+  \item 对所有 $a_0:A$，带点谓词 $(R(a_0),r_0(a_0))$ 是 $a_0$ 处的恒等系统。\label{item:MLis2}
+  \item 对任意 $S:A\to A\to\type$ 和 $s_0:\prd{a:A} S(a,a)$，类型
+    \[ \sm{g:\prd{a,b:A} R(a,b) \to S(a,b)} \prd{a:A} g(a,a,r_0(a)) = s_0(a) \]
+    是可缩的。\label{item:MLis3}
+  \item 对任意 $a,b:A$，映射 $\transfib{R(a)}{\blank}{r_0(a)} : (a =_A b) \to R(a,b)$ 是等价。\label{item:MLis4}
+  \item 对任意 $a:A$，类型 $\sm{b:A} R(a,b)$ 是可缩的。\label{item:MLis5}
+  \end{enumerate}
+\end{thm}
+\begin{proof}
+  等价~\ref{item:MLis1}$\Leftrightarrow$\ref{item:MLis2} 与恒等类型的路径归纳和带基点路径归纳原理之间等价的证明完全相同；见 \cref{sec:identity-types}。与~\ref{item:MLis4} 和~\ref{item:MLis5} 的等价随后由 \cref{thm:identity-systems} 得到，而~\ref{item:MLis3} 是直接的。\end{proof}
+
+\index{identity!system|)}%
+
+这个刻画有趣的一个原因是，它提供了陈述单价性和函数外延性的另一种方式。\index{univalence axiom}%
+宇宙 \UU 的单价性公理正是说类型族
+\[ (\eqv{\blank}{\blank}) : \UU\to\UU\to\UU \]
+连同 $\idfunc : \prd{A:\UU} (\eqv AA)$ 满足 \cref{thm:ML-identity-systems}\ref{item:MLis4}。因此，它等价于~\ref{item:MLis1} 的相应版本，我们可表述如下。\begin{cor}[等价归纳]\label{thm:equiv-induction}
+  \index{induction principle!for equivalences}%
+  \index{equivalence!induction}%
+  给定任意类型族 \narrowequation{D:\prd{A,B:\UU} (\eqv AB) \to \type} 和函数 $d:\prd{A:\UU} D(A,A,\idfunc[A])$，存在 \narrowequation{f : \prd{A,B:\UU}{e:\eqv AB} D(A,B,e)}，使得对所有 $A:\UU$ 有 $f(A,A,\idfunc[A]) = d(A)$。\end{cor}
+
+换言之，要证明关于所有等价的某件事，只需对恒等映射证明它。我们已经在 \cref{lem:qinv-autohtpy} 中使用过这一原理（虽未以一般形式陈述）。类似地，函数外延性说：对任意 $B:A\to\type$，类型族
+\[ (\blank\htpy\blank) : \Parens{\prd{a:A} B(a)} \to \Parens{\prd{a:A} B(a)} \to \type
+\]
+连同 $\lamu{f:\prd{a:A} B(a)}{a:A} \refl{f(a)}$ 满足 \cref{thm:ML-identity-systems}\ref{item:MLis4}。因此，它也等价于~\ref{item:MLis1} 的相应版本。\begin{cor}[同伦归纳]\label{thm:htpy-induction}
+  \index{induction principle!for homotopies}%
+  \index{homotopy!induction}%
+  给定任意 \narrowequation{D:\prd{f,g:\prd{a:A} B(a)} (f\htpy g) \to \type} 和 $d:\prd{f:\prd{a:A} B(a)} D(f,f,\lam{x}\refl{f(x)})$，存在
+  %
+  \begin{equation*}
+    k:\prd{f,g:\prd{a:A} B(a)}{h:f\htpy g} D(f,g,h)
+  \end{equation*}
+  %
+  使得对所有 $f$ 有 $k(f,f,\lam{x}\refl{f(x)}) = d(f)$。\end{cor}
+
+\sectionNotes
+
+归纳定义在数学中有悠久传统，至少可以追溯到 Frege 和 Peano 关于自然数的公理。\index{Frege}\index{Peano} %
+更一般的“归纳谓词”并不少见，但在集合论基础中，它们通常被显式构造出来，要么作为适当子集类的交，要么使用沿序数的超穷迭代，而不是被看作一个基本概念。在类型论中，归纳定义的特殊情形可追溯到 Martin-L\"of 的早期论文：\cite{martin-lof-hauptsatz} 给出了一般的归纳定义谓词和关系概念；归纳类型的概念出现在 Martin-L\"of 的最早的类型论论文 \cite{Martin-Lof-1973} 中（但只以实例形式出现，而不是作为一般概念）；
+随后在 \cite{Martin-Lof-1979} 中通过 $\w$-类型作为一般概念出现。\index{Martin-L\"of}%
+
+归纳类型的一般概念由 Constable 和 Mendler 在 1985 年引入~\cite{DBLP:conf/lop/ConstableM85}。内涵类型论中归纳类型的一般模式见
+\cite{PfenningPaulinMohring, CoquandPaulin, Dybjer:1991}。归纳-递归定义的概念见 \cite{Dybjer:2000}。一个重要的类型论概念是树类型（Post 系统概念在类型论中的一般表达），见 \cite{PeterssonSynek}。自然数作为 $\nat$-代数范畴初始对象的泛性质归功于 Lawvere \cite{lawvere:adjinfound}\index{Lawvere}。这后来由~\cite{mp:wftrees} 推广为把 $\w$-类型描述为多项式自函子的初始代数。\index{endofunctor!algebra for}
+这种泛性质与相应归纳原理之间的相干同伦理论等价（\cref{sec:initial-alg,sec:htpy-inductive}）归功于~\cite{ags:it-hott}。关于类型论同伦理论语义中归纳类型的实际构造，见~\cite{klv:ssetmodel,mvdb:wtypes,ls:hits}。\sectionExercises
+
+\begin{ex}\label{ex:ind-lst}
+  从 \cref{sec:bool-nat} 中作为归纳类型给出的定义，导出列表类型 $\lst{A}$ 的归纳原理。\index{type!of lists}
+\end{ex}
+
+\begin{ex}\label{ex:same-recurrence-not-defeq}
+  构造两个自然数上的函数，它们在判定意义下满足相同递推式\index{recurrence} $(e_z, e_s)$，但并不在判定意义下相等。\end{ex}
+
+\begin{ex}\label{ex:one-function-two-recurrences}
+  在同一个类型 $E$ 上构造两个不同递推式 $(e_z,e_s)$，它们都被同一个函数 $f:\nat\to E$ 在判定意义下满足。\end{ex}
+
+\begin{ex}\label{ex:bool}
+  证明对任意类型族 $E : \bool \to \type$，归纳算子
+  \[ \ind{\bool}(E) : \big(E(\bfalse) \times E(\btrue)\big) \to \prd{b : \bool} E(b) \]
+  是一个等价。\end{ex}
+
+\begin{ex}\label{ex:ind-nat-not-equiv}
+  证明 \cref{ex:bool} 对 $\nat$ 的类似陈述失败。\end{ex}
+
+\begin{ex}\label{ex:no-dep-uniqueness-failure}
+  证明如果对 $\w$-类型只假设简单消去而非依赖消去，则唯一性性质（\cref{thm:w-uniq} 的类似物）不成立。也就是说，给出一个满足某个 $\w$-类型递归原理的类型，但其上的函数并不由其递推式\index{recurrence}唯一决定。\end{ex}
+
+\begin{ex}\label{ex:loop}
+  假设在 \cref{sec:strictly-positive} 开头类型 $C$ 的“归纳定义”中，我们把类型 \nat 替换为 \emptyt。类似于~\eqref{eq:fake-recursor}，我们可以考虑此类型的递归原理，其假设为
+  \[ h:(C\to\emptyt) \to (P\to\emptyt) \to P. \]
+  证明即使没有计算规则，这个递归原理也是不一致的，即它允许我们构造 \emptyt 的一个元素。\end{ex}
+
+\begin{ex}\label{ex:loop2}
+  现在考虑一个带有一个构造子 $\mathsf{scott}:(D\to D) \to D$ 的“归纳类型” $D$。\index{Scott}%
+  \cref{sec:strictly-positive} 中为 $C$ 建议的第二个递归子导向如下 $D$ 的递归子：
+  \[ \rec{D} : \prd{P:\UU} ((D\to D) \to (D\to P)\to P) \to D \to P \]
+  其计算规则为 $\rec{D}(P,h,\mathsf{scott}(\alpha)) \jdeq h(\alpha,(\lam{d} \rec{D}(P,h,\alpha(d))))$。证明这也会导致矛盾。\end{ex}
+
+\begin{ex}\label{ex:inductive-lawvere}
+  设 $A$ 是任意类型，并一般地考虑一个类型 $L_A$ 的“归纳定义”，其构造子为 $\mathsf{lawvere}:(L_A\to A) \to L_A$。\cref{sec:strictly-positive} 中为 $C$ 建议的第二个递归子导向如下 $L_A$ 的递归子：
+  \[ \rec{L_A} : \prd{P:\UU} ((L_A\to A) \to P) \to L_A\to P \]
+  其计算规则为 $\rec{L_A}(P,h,\mathsf{lawvere}(\alpha)) \jdeq h(\alpha)$。利用它证明 $A$ 具有\define{不动点性质}，即对每个函数 $f:A\to A$，存在 $a:A$ 使得 $f(a)=a$。\index{Lawvere}%
+  \index{fixed-point property}%
+  特别地，若 $A$ 是不具有不动点性质的类型，如 $\emptyt$、$\bool$ 或 $\nat$，则 $L_A$ 不一致。\end{ex}
+
+\begin{ex}\label{ex:ilunit}
+  继续 \cref{ex:inductive-lawvere}，考虑 $L_\unit$；它并不显然不一致，因为 $\unit$ 确实具有不动点性质。类比其递归子，表述 $L_\unit$ 的归纳原理及其计算规则，并用它证明 \(L_\unit\) 是可缩的。\end{ex}
+
+\begin{ex}\label{ex:empty-inductive-type}
+在 \cref{sec:bool-nat} 中，我们定义了某个类型 $A$ 的元素所成的有限列表类型 $\lst A$。考虑类似的归纳定义：类型 $\lost A$ 的唯一构造子为
+\[ \cons: A \to \lost A \to \lost A. \]
+证明 $\lost A$ 等价于 $\emptyt$。\end{ex}
+
+\begin{ex}\label{ex:Wprop}
+  假设 $A$ 是纯命题，且 $B:A\to \UU$。\begin{enumerate}
+  \item 证明 $\wtype{a:A} B(a)$ 是纯命题。\item 证明 $\wtype{a:A} B(a)$ 等价于 $\sm{a:A} \neg B(a)$。\item 不使用 $\wtype{a:A} B(a)$，证明 $\sm{a:A} \neg B(a)$ 是 \cref{sec:htpy-inductive} 意义下的同伦 $\w$-类型 $\wtypeh{a:A} B(a)$。\end{enumerate}
+\end{ex}
+
+\begin{ex}\label{ex:Wbounds}
+  设 $A:\UU$ 且 $B:A\to \UU$。\begin{enumerate}
+  \item 证明 $\Parens{\sm{a:A} \neg B(a)} \to \Parens{\wtype{a:A} B(a)}$。\item 证明 $\Parens{\wtype{a:A} B(a)} \to \Parens{\neg \prd{a:A} B(a)}$。\end{enumerate}
+\end{ex}
+
+\begin{ex}\label{ex:Wdec}
+  设 $A:\UU$，并假设 $B:A\to \UU$ 是可判定的，即 $\prd{a:A} (B(a)+\neg B(a))$（见 \cref{defn:decidable-equality}）。证明 $\Parens{\wtype{a:A} B(a)} \to \Parens{\sm{a:A} \neg B(a)}$。\end{ex}
+
+\begin{ex}\label{ex:Wbounds-loose}
+  证明下列陈述逻辑等价。\begin{enumerate}
+  \item 对任意 $A:\set$ 和 $B:A\to \prop$，$\Parens{\wtype{a:A} B(a)} \to \Brck{\sm{a:A} \neg B(a)}$。\label{item:Wbounds-loose-Sigma}
+  \item 对任意 $A:\set$ 和 $B:A\to \prop$，$\Parens{\neg \prd{a:A} B(a)} \to \Brck{\wtype{a:A} B(a)}$。\label{item:Wbounds-loose-Pi}
+  \item 排中律（如 \cref{sec:intuitionism} 中所述）。\end{enumerate}
+  类似地，利用 \cref{thm:not-lem}，证明若假设~\ref{item:Wbounds-loose-Sigma} 或~\ref{item:Wbounds-loose-Pi} 中任一蕴含对所有 $A:\UU$ 和 $B:A\to \UU$ 成立，则会不一致。\end{ex}
+
+\begin{ex}\label{ex:Wimpred}
+  对 $A:\UU$ 和 $B:A\to \UU$，定义
+  \[ W'_{A,B} \defeq \prd{R:\UU} \Parens{\prd{a:A} (B(a) \to R) \to R} \to R \]
+  $W'_{A,B}$ 称为 $\wtype{a:A} B(a)$ 的\define{非谓述编码}。\index{impredicative!encoding of a W-type@encoding of a $\w$-type}%
+  \index{W-type@$\w$-type!impredicative encoding of}%
+  注意，与 $\wtype{a:A} B(a)$ 不同，它生活在比 $A$ 和 $B$ 更高的宇宙中。\begin{enumerate}
+  \item 证明 $W'_{A,B}$ 与 $\wtype{a:A} B(a)$ 在逻辑上等价（如 \cref{sec:pat} 中定义）。\item 证明 $W'_{A,B}$ 蕴含 $\neg\neg \sm{a:A} \neg B(a)$。\item 不使用 $\wtype{a:A} B(a)$，证明 $W'_{A,B}$ 满足与 $\wtype{a:A} B(a)$ 相同的\emph{递归}原理，用于定义到宇宙 $\UU$ 中类型的函数（而它自身并不属于该宇宙）。\item 利用 \LEM，给出 $A:\UU$ 和 $B:A\to \UU$ 的一个例子，使得 $W'_{A,B}$ 不等价于 $\wtype{a:A} B(a)$。\end{enumerate}
+\end{ex}
+
+\begin{ex}\label{ex:no-nullary-constructor}
+  证明对任意 $A:\UU$ 和 $B:A\to\UU$，我们有
+  \[ \eqv{\neg\Parens{\wtype{a:A} B(a)}}{\neg\Parens{\sm{a:A} \neg B(a)}}. \]
+  换言之，$\wtype{a:A} B(a)$ 为空，当且仅当它没有零元构造子。（与 \cref{ex:empty-inductive-type} 比较。）
+\end{ex}
+
+% Local Variables:
+% TeX-master: "hott-online"
+% End:

@@ -1,0 +1,2176 @@
+\chapter{高阶归纳类型}
+\label{cha:hits}
+
+\index{type!higher inductive|(}%
+\indexsee{inductive!type!higher}{type, higher inductive}%
+\indexsee{higher inductive type}{type, higher inductive}%
+
+\section{引言}
+\label{sec:intro-hits}
+
+\index{generation!of a type, inductive|(}
+
+像 \cref{cha:induction} 中讨论的一般归纳类型一样，\emph{高阶归纳类型} 是一种由若干构造子生成新类型的一般模式.
+但不同于普通归纳类型，在定义高阶归纳类型时，我们可以有不仅生成该类型的\emph{点}、还生成该类型中的\emph{路径}以及更高路径的“构造子”.
+\index{type!circle}%
+\indexsee{circle type}{type,circle}%
+例如，我们可以考虑由以下构造子生成的高阶归纳类型 $\Sn^1$:
+\begin{itemize}
+\item 一个点 $\base:\Sn^1$, 且
+\item 一条路径 $\lloop : {\id[\Sn^1]\base\base}$.
+\end{itemize}
+这应当看作完全类似于例如 $\bool$ 的定义，即它由
+\begin{itemize}
+\item 一个点 $\bfalse:\bool$ 且
+\item 一个点 $\btrue:\bool$,
+\end{itemize}
+或类似于 $\nat$ 的定义，即它由
+\begin{itemize}
+\item 一个点 $0:\nat$ 且
+\item 一个函数 $\suc:\nat\to\nat$.
+\end{itemize}
+当我们把类型看作高阶群胚时，这种更一般的“生成”概念非常自然:
+由于高阶群胚是一个同时具有点、路径和高阶路径的“多类对象”，我们应当允许所有维度中的“生成元”.
+
+我们把普通种类的构造子（例如 $\base$）称为\define{点构造子}
+\indexdef{constructor!point}%
+\indexdef{point!constructor}%
+或\emph{普通构造子}, 而把另一类（例如 $\lloop$）称为\define{路径构造子}
+\indexdef{constructor!path}%
+\indexdef{path!constructor}%
+或 \emph{高阶构造子}.
+每个路径构造子都必须指定这条路径的起点和终点，我们称之为\define{源}
+\indexdef{source!of a path constructor}%
+且 \define{目标};
+\indexdef{target!of a path constructor}%
+对 $\lloop$ 而言，源和目标都是 $\base$.
+
+注意，像 $\lloop$ 这样的路径构造子生成某个恒等类型的一个\emph{新的}元素；它并不（至少并不\emph{先验地}）等于任何已经存在的这种元素.
+特别地，$\lloop$ 并不\emph{先验地}等于 $\refl{\base}$（尽管要证明它们确实不相等还需要一点工作；见 \cref{thm:loop-nontrivial}）.
+这正是 $\Sn^1$ 区别于普通归纳类型 \unit 之处.
+
+关于这一推广，有几点重要说明.
+
+\index{free!generation of an inductive type}%
+首先，“生成”一词应当认真对待，其含义与一个群可由某个集合自由生成相同.
+特别地，因为高阶群胚带有作用于路径和高阶路径的\emph{运算}，当这样的对象由某些构造子“生成”时，这些运算会产生更多并非直接来自构造子本身的路径.
+例如，在高阶归纳类型 $\Sn^1$ 中，构造子 $\lloop$ 并不是从 $\base$ 到 $\base$ 的唯一非平凡路径；我们还有 “$\lloop\ct\lloop$”、“$\lloop\ct\lloop\ct\lloop$” 等等，以及 $\opp{\lloop}$ 等，它们全都不同.
+这看似显然到不值一提，但它偏离了“普通”归纳类型的行为；对于普通归纳类型，人们可以预期其中除了构造子直接“放入”的东西之外没有别的东西.
+
+其次，这种生成确实是\emph{自由}生成：从技术上说，高阶归纳类型并不允许我们施加“公理”，例如强制 “$\lloop\ct\lloop$” 等于 $\refl{\base}$.
+然而，在 $\infty$-群胚的世界中，%
+\index{.infinity-groupoid@$\infty$-groupoid}
+“自由生成”和“表现”之间几乎没有差别，
+\index{presentation!of an infinity-groupoid@of an $\infty$-groupoid}%
+\index{generation!of an infinity-groupoid@of an $\infty$-groupoid}%
+因为我们可以通过加入一个新的二维生成元来联系两条路径，从而使它们\emph{差一个同伦地}相等（例如，在 $\base=\base$ 中加入一条路径 $\lloop\ct\lloop = \refl{\base}$）.
+当然，随后还要考虑这个新生成元是否应当满足它自己的“公理”，如此等等；但原则上，任何“表现”都可通过把公理变成构造子而化为“自由”的形式.
+正如我们将看到的，通过加入“截断构造子”，我们也可以用高阶归纳类型表达诸如群表现这样的经典概念.
+
+第三，尽管高阶归纳类型含有生成该类型中\emph{路径}的“构造子”，它仍然是对\emph{单个}类型的归纳定义.
+特别地，如我们将看到，具有泛性质（照常由归纳原理表达）的是高阶归纳类型本身，而\emph{不是}它的恒等类型.
+高阶归纳类型的恒等类型仍保留任意恒等类型通常的归纳原理（即路径归纳），并不会获得新的归纳原理.
+
+因此，要以具体方式刻画高阶归纳类型的恒等类型可能并不平凡；这不同于 \cref{cha:basics} 中我们能够明确描述所有传统类型形成运算下恒等类型的行为.
+例如，在 $\Sn^1$ 中，是否存在从 $\base$ 到 $\base$ 的路径不是简单地由若干个 $\lloop$ 及其逆复合而成的？
+直观上，答案应当是否定的（事实上也是如此），但证明这一点并不平凡.
+实际上，这类问题会迅速把我们带到诸如计算球面的同伦群这样的问题；这是代数拓扑中的长期问题，并无已知的简单公式.
+同伦类型论为这些问题带来新的强有力视角，但它也要求类型论本身变得与这些问题的答案一样复杂.
+
+\index{dimension!of path constructors}%
+第四，构造子的“维度”（即它输出点、路径、路径之间的路径等等）与所得类型在哪些维度上具有非平凡同伦并没有直接联系.
+举一个简单例子，若归纳类型 $B$ 有一个类型为 $A\to B$ 的构造子，则 $A$ 中的任意路径和高阶路径都会在 $B$ 中产生路径和高阶路径，即使这个构造子本身完全不是“高阶”构造子.
+高阶构造子也有同样现象：一个类型为 $A\to(\id[B]xy)$ 的构造子不仅意味着 $A$ 的点给出 $B$ 中从 $x$ 到 $y$ 的路径，还意味着 $A$ 中的路径会给出这些路径之间的路径，如此继续.
+正如我们将看到的，这种可能性构成了高阶归纳类型的大部分威力.
+
+另一方面，即使构造子的输入中\emph{没有}高阶类型，也可能生成“意外的”高阶路径.
+例如，在由以下构造子生成的二维球面 $\Sn^2$ 中:
+\symlabel{s2a}
+\index{type!2-sphere}%
+\begin{itemize}
+\item 一个点 $\base:\Sn^2$, 且
+\item 一条 ${\base=\base}$ 中的二维路径 $\surf:\refl{\base} = \refl{\base}$,
+\end{itemize}
+存在一条从 $\refl{\refl{\base}}$ 到其自身的非平凡 \emph{3-维路径}.
+拓扑学家会认出这条路径是 \emph{Hopf 纤维化} 的一种体现.
+从范畴论角度看，这与前面提到的 $\Sn^1$ 不仅包含 $\lloop$、还包含 $\lloop\ct\lloop$ 等现象属于同一类：在\emph{高阶}群胚中，有一些会升高维度的\emph{运算}.
+事实上，我们在 \cref{sec:equality} 中已经见过许多这样的运算：结合律和单位律不只是性质，而是运算，其输入是 1-路径，输出是 2-路径.
+
+\index{generation!of a type, inductive|)}%
+
+% In US Trade format it wants a page break here but then it stretches the above itemize,
+% so we give it some stretchable space to use if it wants to.
+\vspace*{0pt plus 20ex}
+
+\section{归纳原理与依赖路径}
+\label{sec:dependent-paths}
+
+当我们说某个高阶归纳类型（如圆）由若干构造子生成时，必须通过给出类似 \cref{cha:typetheory} 中基本类型构造子的规则来解释这是什么意思.
+构造子本身给出\emph{引入}规则；但要解释\emph{消去}规则，即归纳原理和递归原理，还需要多想一步.
+本书并不试图给出“高阶归纳定义”究竟由什么构成、以及如何从这样的定义提取消去规则的一般表述；这确实是一个微妙问题，也是当前研究的主题.
+我们将转而依赖一些一般性的非形式讨论和大量例子.
+
+\index{type!circle}%
+\index{recursion principle!for S1@for $\Sn^1$}%
+递归原理通常容易描述：给定任意类型，并在其上配备与相关高阶归纳类型的构造子相同的结构，就存在一个把构造子送到这些结构的函数.
+例如，对 $\Sn^1$ 而言，递归原理说：给定任意类型 $B$，以及一个点 $b:B$ 和一条路径 $\ell:b=b$，存在函数 $f:\Sn^1\to B$ 使得 $f(\base)=b$ 且 $\apfunc f (\lloop) = \ell$.
+
+\index{computation rule!for S1@for $\Sn^1$}%
+\index{equality!definitional}%
+后两个等式就是\emph{计算规则}.
+\index{computation rule!for higher inductive types|(}%
+\index{computation rule!propositional|(}%
+然而，这些计算规则应当是判断相等\index{judgmental equality}还是命题相等（路径），是一个问题.
+对普通归纳类型，我们毫不犹豫地把它们做成判断相等，尽管在 \cref{cha:induction} 中我们看到，即使把它们做成命题相等，所得类型也仍然在等价意义下相同.
+在普通情形中，人们可以说这些计算规则在引言所述的直观意义下确实是\emph{定义}相等.
+
+\index{equality!judgmental}%
+对高阶归纳类型，情况就不那么清楚了。
+此外，运算 $\apfunc f$ 并不是类型论的真正基本部分，而是我们用恒等类型的归纳原理\emph{定义}出来的东西（并且还可以用其他等价方式定义），因此在\emph{判断}相等中显式提到它似乎并不合适.
+判断相等是演绎系统的一部分，不应依赖我们在系统\emph{内部}所作的某个特定定义选择.
+还需要考虑语义和实现方面的问题；见本章注记.
+
+把高阶归纳类型中\emph{点}构造子的计算规则做成判断相等看起来没有问题.
+在上面的例子中，这意味着我们有判断相等 $f(\base)\jdeq b$.
+这个选择有助于高阶归纳类型的计算观点.
+此外，它也极大简化了处理；否则第二个计算规则 $\apfunc f (\lloop) = \ell$ 甚至不能良定为一个命题相等，因为我们还必须在其中一边复合给定的 $f(\base)$ 与 $b$ 的识别.
+（当然，当我们讨论路径的更高维时，这类问题最终确实会出现，但这里不必过分关心.
+另见 \cref{sec:hubs-spokes}.）
+因此，我们把点构造子的计算规则看作判断相等，而把路径和高阶路径构造子的计算规则看作命题相等.%
+\footnote{特别地，用 \cref{sec:types-vs-sets} 的语言来说，这意味着我们的高阶归纳类型混合了\emph{规则}（说明如何引入这类类型及其元素、其归纳原理、以及点构造子的计算规则）和\emph{公理}（路径构造子的计算规则，断言某些恒等类型由未进一步指定的项居留）.
+我们可以期待最终会有更好的类型论，在其中高阶归纳类型像单价性一样，只用规则而不用公理来呈现.%
+\indexfoot{axiom!versu rules}%
+\indexfoot{rule!versu axioms}%
+}
+
+\begin{rmk}\label{rmk:defid}
+回忆，对普通归纳类型，我们把递归定义函数的计算规则不仅看作判断相等，而且看作\emph{定义}相等；因此可以用记号 $\defeq$ 表示.
+例如，截断前驱\index{predecessor!function, truncated}函数 $p:\nat\to\nat$ 定义为 $p(0)\defeq 0$ 且 $p(\suc(n))\defeq n$.
+对高阶归纳类型，这种记号用于点构造子是合理的（例如 $f(\base)\defeq b$），但用于路径构造子则可能误导，因为 $\ap f \lloop = \ell$ 这样的等式不是判断相等.
+因此，我们混合使用记号，把这种“按定义给出的命题相等”写作 $\ap f \lloop \defid \ell$.
+\end{rmk}
+\index{computation rule!for higher inductive types|)}%
+\index{computation rule!propositional|)}%
+
+\index{type!circle|(}%
+\index{induction principle!for S1@for $\Sn^1$}%
+那么归纳原理（依赖消去子）又如何呢？
+回忆，对普通归纳类型 $W$，若要通过归纳证明 $\prd{x:W} P(x)$，我们必须对 $W$ 的每个构造子指定一个作用在 $P$ 上、位于该构造子“上方纤维”中的运算.
+例如，若 $W$ 是自然数 \nat，则要通过归纳证明 $\prd{x:\nat} P(x)$，我们必须指定 $W$ 的如下数据:
+\begin{itemize}
+\item 纤维中位于构造子 $0:\nat$ 上方的一个元素 $b:P(0)$, 且
+\item 对每个 $n:\nat$, 一个函数 $P(n) \to P(\suc(n))$.
+\end{itemize}
+第二项可以看作一个位于构造子 $\suc:\nat\to\nat$ \emph{上方}的函数“$P\to P$”，这推广了 $b:P(0)$ 位于构造子 $0:\nat$ 上方的情形.
+
+因此类比地，要证明 $\prd{x:\Sn^1} P(x)$，我们应当指定
+\begin{itemize}
+\item 纤维中位于构造子 $\base:\Sn^1$ 上方的一个元素 $b:P(\base)$, 且
+\item 一条从 $b$ 到 $b$、位于构造子 $\lloop:\base=\base$ “上方”的路径.
+\end{itemize}
+注意，尽管 $\Sn^1$ 包含 $\lloop$ 之外的路径（如 $\refl{\base}$ 和 $\lloop\ct\lloop$），我们只需指定一条位于该构造子\emph{本身}上方的路径.
+这表达了 $\Sn^1$ 由其构造子“自由生成”的直觉.
+
+然而，问题是，一条路径“位于”另一条路径上方究竟是什么意思.
+它肯定\emph{不}只是指一条路径 $b=b$，因为那会是纤维 $P(\base)$ 中的一条路径（拓扑地说，是位于 $\base$ 处\emph{常值}路径上方的路径）.
+事实上，我们在 \cref{cha:basics} 中已经回答了这个问题：在 \cref{lem:mapdep} 之前的讨论中，我们得出结论，位于 $p:x=y$ 上方、从 $u:P(x)$ 到 $v:P(y)$ 的路径可由纤维 $P(y)$ 中的路径 $\trans p u = v$ 表示.
+由于本章会频繁使用这种\define{依赖路径}
+\index{path!dependent}%
+，我们为它们引入专门记号:
+\begin{equation}
+  (\dpath P p u v) \defeq (\transfib{P} p u = v).\label{eq:dpath}
+\end{equation}
+
+\begin{rmk}
+依赖路径还有其他可能的定义方式.
+例如，我们可以考虑 $u = \trans{(\opp p)}{v}$，而不是 $\trans p u = v$.
+我们也可以把它作为更一般的“异质相等”的特例得到，
+\index{heterogeneous equality}%
+\index{equality!heterogeneous}%
+或者直接把它定义为一个归纳类型族.
+所有这些定义都会给出等价类型，所以在这个意义上选择哪一种并不太重要.
+然而，把依赖路径定义为 $\trans p u = v$ 最便于推出关于依赖路径的其他事实，例如 $\apdfunc{f}$ 会产生依赖路径，或者我们可用 \cref{sec:computational} 中的传输引理在特定类型族中计算它们.
+\end{rmk}
+
+有了依赖路径的概念，我们现在可以更精确地陈述 $\Sn^1$ 的归纳原理：给定 $P:\Sn^1\to\type$ 以及
+\begin{itemize}
+\item 一个元素 $b:P(\base)$, 且
+\item 一条路径 $\ell : \dpath P \lloop b b$,
+\end{itemize}
+存在函数 $f:\prd{x:\Sn^1} P(x)$ 使得 $f(\base)\jdeq b$ 且 $\apd f \lloop = \ell$.
+在非依赖情形中，我们说 $f$ 由 $f(\base)\defeq b$ 且 $\apd f \lloop \defid \ell$ 定义.
+
+\begin{rmk}\label{rmk:varies-along}
+  在非形式地描述这个归纳原理的应用时，我们把目标“对所有 $x:\Sn^1$ 有 $P(x)$”看作分成两个情形；有时我们会分别用“当 $x$ 是 $\base$ 时”和“当 $x$ 沿 $\lloop$ 变化时”这样的短语来引入它们。
+  \index{vary along a path constructor}%
+  “沿一条路径变化”没有指定的数学含义；它只是一个方便说法，用来标示证明中相应部分的开始。例子见 \cref{thm:S1-autohtpy}。
+\end{rmk}
+
+从拓扑上看，$\Sn^1$ 的这个归纳原理可按 \cref{fig:topS1ind} 那样理解。
+给定圆上的一个纤维化（图中画作环面），定义这个纤维化的一个截面，等同于给出 $\base$ 上方纤维中的一点 $b$，以及一条位于 $\lloop$ 上方、从 $b$ 到 $b$ 的路径。
+用我们定义的依赖路径作类型论解释时，情形如 \cref{fig:ttS1ind} 所示：位于 $\lloop$ 上方、从 $b$ 到 $b$ 的路径，被表示为 $\base$ 上方纤维中一条从 $\trans \lloop b$ 到 $b$ 的路径。
+
+\begin{figure}
+  \centering
+  \begin{tikzpicture}
+    \draw (0,0) ellipse (3 and .5);
+    \draw (0,3) ellipse (3.5 and 1.5);
+    \begin{scope}[yshift=4]
+      \clip (-3,3) -- (-1.8,3) -- (-1.8,3.7) -- (1.8,3.7) -- (1.8,3) -- (3,3) -- (3,0) -- (-3,0) -- cycle;
+      \draw[clip] (0,3.5) ellipse (2.25 and 1);
+      \draw (0,2.5) ellipse (1.7 and .7);
+    \end{scope}
+    \node (P) at (4.5,3) {$P$};
+    \node (S1) at (4.5,0) {$\Sn^1$};
+    \draw[->>,thick] (P) -- (S1);
+    \node[fill,circle,inner sep=1pt,label={below right:$\base$}] at (0,-.5) {};
+    \node at (-2.6,.6) {$\lloop$};
+    \node[fill,circle,\OPTblue,inner sep=1pt] (b) at (0,2.3) {};
+    \node[\OPTblue] at (-.2,2.1) {$b$};
+      \begin{scope}
+        \draw[\OPTblue] (b) to[out=180,in=-150] (-2.7,3.5) to[out=30,in=180] (0,3.35);
+        \draw[\OPTblue,dotted] (0,3.35) to[out=0,in=175] (1.4,4.35);
+        \draw[\OPTblue] (1.4,4.35) to[out=-5,in=90] (2.5,3) to[out=-90,in=0,looseness=.8] (b);
+      \end{scope}
+      \node[\OPTblue] at (-2.2, 3.3) {$\ell$};
+  \end{tikzpicture}
+  \caption{关于 $\Sn^1$}
+  \label{fig:topS1ind}
+\end{figure}
+
+\begin{figure}
+  \centering
+  \begin{tikzpicture}
+    \draw (0,0) ellipse (3 and .5);
+    \draw (0,3) ellipse (3.5 and 1.5);
+    \begin{scope}[yshift=4]
+      \clip (-3,3) -- (-1.8,3) -- (-1.8,3.7) -- (1.8,3.7) -- (1.8,3) -- (3,3) -- (3,0) -- (-3,0) -- cycle;
+      \draw[clip] (0,3.5) ellipse (2.25 and 1);
+      \draw (0,2.5) ellipse (1.7 and .7);
+    \end{scope}
+    \node (P) at (4.5,3) {$P$};
+    \node (S1) at (4.5,0) {$\Sn^1$};
+    \draw[->>,thick] (P) -- (S1);
+    \node[fill,circle,inner sep=1pt,label={below right:$\base$}] at (0,-.5) {};
+    \node at (-2.6,.6) {$\lloop$};
+    \node[fill,circle,\OPTblue,inner sep=1pt] (b) at (0,2.3) {};
+      \node[\OPTblue] at (-.3,2.3) {$b$};
+      \node[fill,circle,\OPTpurple,inner sep=1pt] (tb) at (0,1.8) {};
+      % \draw[\OPTpurple,dashed] (b) to[out=0,in=0,looseness=5] (0,4) to[out=180,in=180] (tb);
+      \draw[\OPTpurple,dashed] (b) arc (-90:90:2.9 and 0.85) arc (90:270:2.8 and 1.1);
+      \begin{scope}
+        \clip (b) -- ++(.1,0) -- (.1,1.8) -- ++(-.2,0) -- ++(0,-1) -- ++(3,2) -- ++(-3,0) -- (-.1,2.3) -- cycle;
+        \draw[\OPTred,dotted,thick] (.2,2.07) ellipse (.2 and .57);
+        \begin{scope}
+          % \draw[clip] (b) -- ++(.1,0) |- (tb) -- ++(-.2,0) -- ++(0,-1) -| ++(3,3) -| (b);
+          \clip (.2,0) rectangle (-2,3);
+          \draw[\OPTred,thick] (.2,2.07) ellipse (.2 and .57);
+        \end{scope}
+      \end{scope}
+      \node[\OPTred] at (1,1.2) {$\ell: \trans \lloop b=b$};
+  \end{tikzpicture}
+  \caption{关于 $\Sn^1$}
+  \label{fig:ttS1ind}
+\end{figure}
+
+当然，我们期望能从归纳原理推出递归原理，只需取 $P$ 为常值类型族。
+事实确实如此，不过从依赖情形的计算规则（涉及 $\apdfunc f$）推出 $\lloop$ 的非依赖计算规则（涉及 $\apfunc f$）稍有微妙。
+
+\begin{lem}\label{thm:S1rec}
+  \index{recursion principle!for S1@for $\Sn^1$}%
+  \index{computation rule!for S1@for $\Sn^1$}%
+  若 $A$ 是一个类型，且给定 $a:A$ 与 $p:\id[A]aa$，则存在函数 $f:\Sn^1\to{}A$，满足
+  \begin{align*}
+    f(\base)&\defeq a \\
+    \apfunc f(\lloop)&\defid p.
+  \end{align*}
+\end{lem}
+\begin{proof}
+  我们想把 $\Sn^1$ 的归纳原理应用到常值类型族 $(\lam{x} A): \Sn^1\to \UU$。
+  所需假设包括一点 $(\lam{x} A)(\base) \jdeq A$（即给定的 $a:A$），以及一条依赖路径 $\dpath {x \mapsto A}{\lloop} a a$，等价地说，一条路径 $\transfib{x \mapsto A}{\lloop} a = a$。
+  后一个类型并不就是 $p$ 所在的类型 $\id[A]aa$，但它与之等价；由 \cref{thm:trans-trivial}，我们有 $\transconst{A}{\lloop}{a} : \transfib{x \mapsto A}{\lloop} a= a$。
+  因此，给定 $a:A$ 与 $p:a=a$，我们可以考虑复合
+  \[\transconst{A}{\lloop}{a} \ct p:(\dpath {x \mapsto A}\lloop aa).\]
+  应用归纳原理，得到 $f:\Sn^1\to A$，使得
+  \begin{align}
+    f(\base) &\jdeq a \qquad\text{and}\label{eq:S1recindbase}\\
+    \apdfunc f(\lloop) &= \transconst{A}{\lloop}{a} \ct p.\label{eq:S1recindloop}
+  \end{align}
+  还需推出等式 $\apfunc f(\lloop)=p$。
+  由 \cref{thm:apd-const}，我们有
+  \[\apdfunc f(\lloop) = \transconst{A}{\lloop}{f(\base)} \ct \apfunc f(\lloop).\]
+  将它与~\eqref{eq:S1recindloop} 合并，并消去出现的 $\transconstf$（二者由~\eqref{eq:S1recindbase} 相同），即可得到 $\apfunc f(\lloop)=p$。
+\end{proof}
+
+% 类似地，在这种情况下我们说 $f$ 由 $f(\base)\defeq a$ 和 $\ap f \lloop \defid p$ 定义。
+我们也有相应的唯一性原理。
+
+\begin{lem}\label{thm:uniqueness-for-functions-on-S1}
+  \index{uniqueness!principle, propositional!for functions on the circle}%
+  若 $A$ 是一个类型，且 $f,g:\Sn^1\to{}A$ 是两个映射，并给定两个相等 $p,q$：
+  \begin{align*}
+    p:f(\base)&=_Ag(\base),\\
+    q:\map{f}\lloop&=^{\lam{x} x=_Ax}_p\map{g}\lloop.
+  \end{align*}
+  则对所有 $x:\Sn^1$，有 $f(x)=g(x)$。
+\end{lem}
+\begin{proof}
+  我们把 $\Sn^1$ 的归纳原理应用于类型族 $P(x)\defeq(f(x)=g(x))$。
+  当 $x$ 是 $\base$ 时，$p$ 正是所需的数据。
+  当 $x$ 沿 $\lloop$ 变化时，我们需要
+  \(p=^{\lam{x} f(x)=g(x)}_{\lloop} p,\)
+  它由 \cref{thm:transport-path,thm:dpath-path} 可化为 $q$。
+\end{proof}
+
+\index{universal!property!of S1@of $\Sn^1$}%
+这两个引理推出圆的预期泛性质：
+
+\begin{lem}\label{thm:S1ump}
+  对任意类型 $A$，有一个自然等价
+  \[ (\Sn^1 \to A) \;\eqvsym\;
+  \sm{x:A} (x=x).
+  \]
+\end{lem}
+\begin{proof}
+  我们有一个典范函数 $f:(\Sn^1 \to A) \to \sm{x:A} (x=x)$，定义为 $f(g) \defeq (g(\base),\ap g \lloop)$。
+  反向地，定义 $g:\sm{x:A} (x=x) \to (\Sn^1 \to A)$，它把一对 $(b,\ell)$ 送到由圆的递归原理给出的函数 $\Sn^1 \to A$。
+
+  由递归原理的计算规则，$f \circ g \htpy \idfunc$。
+  另一方面，由唯一性原理，$g \circ f \htpy \idfunc$；这里再次由圆的递归原理的计算规则得到 \((g \circ f)(\lloop) =^{\lam{x} x=_Ax}_{\refl{\base}} \lloop\)。
+  因此，$f$ 有一个拟逆，所以是等价。
+\end{proof}
+
+\index{type!circle|)}%
+
+如 \cref{sec:htpy-inductive} 所示，\cref{thm:S1ump} 的结论等价于具有带命题计算规则的归纳原理。
+其他高阶归纳类型也满足类似 \cref{thm:S1rec,thm:S1ump} 的引理；其证明通常留给读者。
+现在我们继续考察更多例子。
+
+
+\section{区间}
+\label{sec:interval}
+
+\index{type!interval|(defstyle}%
+\indexsee{interval!type}{type, interval}%
+我们把\define{区间}记为 $\interval$；它也许是比圆更简单的高阶归纳类型。
+它由以下构造子生成：
+\begin{itemize}
+\item 一个点 $\izero:\interval$,
+\item 一个点 $\ione:\interval$, 且
+\item 一条路径 $\seg : \id[\interval]\izero\ione$.
+\end{itemize}
+\index{recursion principle!for interval type}%
+区间的递归原理说，给定一个类型 $B$ 以及
+\begin{itemize}
+\item 一个点 $b_0:B$,
+\item 一个点 $b_1:B$, 且
+\item 一条路径 $s:b_0=b_1$,
+\end{itemize}
+存在一个函数 $f:\interval\to B$，使得 $f(\izero)\jdeq b_0$、$f(\ione)\jdeq b_1$ 且 $\ap f \seg = s$。
+\index{induction principle!for interval type}%
+归纳原理说，给定 $P:\interval\to\type$ 以及
+\begin{itemize}
+\item 一个点 $b_0:P(\izero)$,
+\item 一个点 $b_1:P(\ione)$, 且
+\item 一条路径 $s:\dpath{P}{\seg}{b_0}{b_1}$,
+\end{itemize}
+存在一个函数 $f:\prd{x:\interval} P(x)$，使得 $f(\izero)\jdeq b_0$、$f(\ione)\jdeq b_1$ 且 $\apd f \seg = s$。
+
+若只在同伦意义下看，区间并不很有趣：
+
+\begin{lem}\label{thm:contr-interval}
+  类型 $\interval$ 是可缩的。
+\end{lem}
+
+\begin{proof}
+  我们证明对所有 $x:\interval$ 都有 $x=_\interval\ione$。换言之，我们想要一个类型为 $\prd{x:\interval}(x=_\interval\ione)$ 的函数 $f$。先按如下方式定义 $f$：
+  \begin{alignat*}{2}
+    f(\izero)&\defeq \seg  &:\izero&=_\interval\ione,\\
+    f(\ione)&\defeq \refl\ione &:\ione &=_\interval\ione.
+  \end{alignat*}
+  还需定义 $\apd{f}\seg$，它的类型应为 $\seg =_\seg^{\lam{x} x=_\interval\ione}\refl \ione$。
+  按定义，这个类型是 $\trans\seg\seg=_{\ione=_\interval\ione}\refl\ione$，而它又等价于 $\rev\seg\ct\seg=\refl\ione$。
+  但这个类型有一个典范元素，即路径逆确为逆的证明。
+\end{proof}
+
+然而，在类型论上，区间仍有一些有趣性质，正如经典同伦理论中的拓扑区间一样。
+例如，它使我们能给出函数外延性的一个简单证明。
+（当然，在 \cref{sec:univalence-implies-funext} 之前，本书总体上假设函数外延性；在下面这个证明中，我们暂时搁置这一总体假设。）
+
+\begin{lem}\label{thm:interval-funext}
+  \index{function extensionality!proof from interval type}%
+  若 $f,g:A\to{}B$ 是两个函数，并且对每个 $x:A$ 都有 $f(x)=g(x)$，则在类型 $A\to{}B$ 中有 $f=g$。
+\end{lem}
+
+\begin{proof}
+  记给定证明为 $p:\prd{x:A}(f(x)=g(x))$。对所有 $x:A$，定义函数 $\widetilde{p}_x:\interval\to{}B$ 为
+  \begin{align*}
+    \widetilde{p}_x(\izero) &\defeq f(x), \\
+    \widetilde{p}_x(\ione) &\defeq g(x), \\
+    \map{\widetilde{p}_x}\seg &\defid p(x).
+  \end{align*}
+  现在定义 $q:\interval\to(A\to{}B)$ 为
+  \[q(i)\defeq(\lam{x} \widetilde{p}_x(i))\]
+  则 $q(\izero)$ 是函数 $\lam{x} \widetilde{p}_x(\izero)$，它等于 $f$，因为 $\widetilde{p}_x(\izero)$ 按定义就是 $f(x)$。
+  类似地有 $q(\ione)=g$，因此
+  \[\map{q}\seg:f=_{(A\to{}B)}g \qedhere\]
+\end{proof}
+
+在 \cref{ex:funext-from-interval} 中，我们要求读者从 \cref{thm:interval-funext} 补全完整函数外延性公理的证明。
+
+\index{type!interval|)}%
+
+\section{圆与球面}
+\label{sec:circle}
+
+\index{type!circle|(}%
+我们已经讨论过圆 $\Sn^1$，它是由以下构造子生成的高阶归纳类型：
+\begin{itemize}
+\item 一个点 $\base:\Sn^1$, 且
+\item 一条路径 $\lloop : {\id[\Sn^1]\base\base}$.
+\end{itemize}
+\index{induction principle!for S1@for $\Sn^1$}%
+它的归纳原理说：给定 $P:\Sn^1\to\type$、$b:P(\base)$ 以及 $\ell :\dpath P \lloop b b$，有 $f:\prd{x:\Sn^1} P(x)$，满足 $f(\base)\jdeq b$ 且 $\apd f \lloop = \ell$。
+它的非依赖递归原理说：给定 $B$、$b:B$ 以及 $\ell:b=b$，有 $f:\Sn^1\to B$，满足 $f(\base)\jdeq b$ 且 $\ap f \lloop = \ell$。
+
+我们观察到圆是非平凡的。
+
+\begin{lem}\label{thm:loop-nontrivial}
+  $\lloop\neq\refl{\base}$.
+\end{lem}
+\begin{proof}
+  假设 $\lloop=\refl{\base}$。
+  那么，由于对任意类型 $A$、$x:A$ 和 $p:x=x$，存在函数 $f:\Sn^1\to A$，定义为 $f(\base)\defeq x$ 且 $\ap f \lloop \defid p$，我们有
+  \[p = f(\lloop) = f(\refl{\base}) = \refl{x}.\]
+  但这蕴含每个类型都是集合，而我们已经看到并非如此（见 \cref{thm:type-is-not-a-set}）。
+\end{proof}
+
+圆还有如下有趣性质，它常可用来构造反例。
+
+\begin{lem}\label{thm:S1-autohtpy}
+  存在 $\prd{x:\Sn^1} (x=x)$ 的一个元素，它不等于 $x\mapsto \refl{x}$。
+\end{lem}
+\begin{proof}
+  我们用 $\Sn^1$-归纳定义 $f:\prd{x:\Sn^1} (x=x)$。
+  当 $x$ 是 $\base$ 时，令 $f(\base)\defeq \lloop$。
+  当 $x$ 沿 $\lloop$ 变化时（见 \cref{rmk:varies-along}），我们必须证明 $\transfib{x\mapsto x=x}{\lloop}{\lloop} = \lloop$。
+  然而，在 \cref{sec:compute-paths} 中我们观察到 $\transfib{x\mapsto x=x}{p}{q} = \opp{p} \ct q \ct p$，所以我们要证明的是 $\opp{\lloop} \ct \lloop \ct \lloop = \lloop$。
+  这由消去一个逆元显然成立。
+
+  要证明 $f\neq (x\mapsto \refl{x})$，只需证明 $f(\base) \neq \refl{\base}$。
+  但 $f(\base)=\lloop$，所以这正是前一引理。
+\end{proof}
+
+例如，这让我们能加强 \cref{thm:type-is-not-a-set}：任何包含圆的宇宙都不可能是 1-类型。
+
+\begin{cor}
+  如果类型 $\Sn^1$ 属于某个宇宙 \type，则 \type 不是 1-类型。
+\end{cor}
+\begin{proof}
+  由单价性，\type 中的类型 $\Sn^1=\Sn^1$ 等价于 $\Sn^1$ 的自等价类型 $\eqv{\Sn^1}{\Sn^1}$，所以只需说明 $\eqv{\Sn^1}{\Sn^1}$ 不是集合。
+  \index{automorphism!of S1@of $\Sn^1$}%
+  为此，只需说明它的相等类型 $\id[(\eqv{\Sn^1}{\Sn^1})]{\idfunc[\Sn^1]}{\idfunc[\Sn^1]}$ 不是纯命题。
+  由于“成为等价”是纯命题，这个类型等价于 $\id[(\Sn^1\to\Sn^1)]{\idfunc[\Sn^1]}{\idfunc[\Sn^1]}$。
+  但由函数外延性，这又等价于 $\prd{x:\Sn^1} (x=x)$；如我们在 \cref{thm:S1-autohtpy} 中所见，它包含两个不相等的元素。
+\end{proof}
+
+\index{type!circle|)}%
+
+\index{type!2-sphere|(}%
+\indexsee{sphere type}{type, sphere}%
+我们也提到过，2-球面 $\Sn^2$ 应是由以下构造子生成的高阶归纳类型：
+\symlabel{s2b}
+\begin{itemize}
+\item 一个点 $\base:\Sn^2$, 且
+\item ${\base=\base}$ 中的一条 2-维路径 $\surf:\refl{\base} = \refl{\base}$.
+\end{itemize}
+\index{recursion principle!for S2@for $\Sn^2$}%
+$\Sn^2$ 的递归原理不难表述：给定 $B$、$b:B$ 以及 $s:\refl b = \refl b$，有 $f:\Sn^2\to B$，满足 $f(\base)\jdeq b$ 且 $\aptwo f \surf = s$。
+这里的“$\aptwo f \surf$”指 $f$ 的函子作用在二维路径上的扩展，可精确表述如下。
+
+\begin{lem}\label{thm:ap2}
+  给定 $f:A\to B$、$x,y:A$、$p,q:x=y$ 以及 $r:p=q$，有一条路径 $\aptwo f r : \ap f p = \ap f q$。
+\end{lem}
+\begin{proof}
+  通过路径归纳，我们可以假设 $p\jdeq q$ 且 $r$ 是自反性。
+  于是可定义 $\aptwo f {\refl p} \defeq \refl{\ap f p}$。
+\end{proof}
+
+为了陈述一般归纳原理，我们需要这个引理的依赖函数版本，而这又需要依赖二维路径的概念。
+和之前一样，有许多方式定义这样的对象；其中一种是借助二维版本的传输。
+
+\begin{lem}\label{thm:transport2}
+  给定 $P:A\to\type$、$x,y:A$、$p,q:x=y$ 以及 $r:p=q$，对任意 $u:P(x)$，有 $\transtwo r u : \trans p u = \trans q u$。
+\end{lem}
+\begin{proof}
+  通过路径归纳。
+\end{proof}
+
+现在假设给定 $x,y:A$、$p,q:x=y$、$r:p=q$，以及点 $u:P(x)$、$v:P(y)$ 和依赖路径 $h:\dpath P p u v$、$k:\dpath P q u v$。
+按我们对依赖路径的定义，这意味着 $h:\trans p u = v$ 且 $k:\trans q u = v$。
+因此，可合理地把位于 $r$ 上方的依赖 2-路径类型定义为
+\[ (\dpath P r h k )\defeq (h = \transtwo r u \ct k). \]
+现在可以陈述 \cref{thm:ap2} 的依赖版本。
+
+\begin{lem}\label{thm:apd2}
+  给定 $P:A\to\type$、$x,y:A$、$p,q:x=y$、$r:p=q$ 以及函数 $f:\prd{x:A} P(x)$，有
+  $\apdtwo f r : \dpath P r {\apd f p}{\apd f q}$。
+\end{lem}
+\begin{proof}
+  路径归纳。
+\end{proof}
+
+\index{induction principle!for S2@for $\Sn^2$}%
+现在可以陈述 $\Sn^2$ 的归纳原理：假设给定 $P:\Sn^2\to\type$、$b:P(\base)$ 以及 $s:\dpath Q \surf {\refl b}{\refl b}$，其中 $Q\defeq\lam{p} \dpath P p b b$。则存在函数 $f:\prd{x:\Sn^2} P(x)$，使得 $f(\base)\jdeq b$ 且 $\apdtwo f \surf = s$。
+
+\index{type!2-sphere|)}%
+
+当然，这种显式方法会随着维度升高而变得越来越复杂。
+因此，如果想对所有 $n$ 定义 $n$-球面，我们需要更系统的想法。
+一种方法是直接处理 $n$-维环路\index{loop!n-@$n$-}，而不是一般的 $n$-维路径。\index{path!n-@$n$-}
+
+\index{type!pointed}%
+回忆 \cref{sec:equality} 中定义的\emph{带点类型} $\type_*$，以及 $n$ 重环路空间\index{loop space!iterated} $\Omega^n : \type_* \to \type_*$
+（\cref{def:pointedtype,def:loopspace}）。现在我们可以把 $n$-球面 $\Sn^n$ 定义为由以下构造子生成的高阶归纳类型：
+\index{type!n-sphere@$n$-sphere}%
+\begin{itemize}
+\item 一个点 $\base:\Sn^n$, 且
+\item 一个 $n$-环路 $\lloop_n : \Omega^n(\Sn^n,\base)$.
+\end{itemize}
+为了写出这种表示的归纳原理，我们需要定义“依赖 $n$-环路\indexdef{loop!dependent n-@dependent $n$-}”的概念，以及依赖函数在 $n$-环路上的作用。
+我们把这留给读者（见 \cref{ex:nspheres}）；下一节将讨论另一种定义球面的方式，有时它更易处理。
+
+
+\section{悬挂}
+\label{sec:suspension}
+
+\indexsee{type!suspension of}{suspension}%
+\index{suspension|(defstyle}%
+一个类型 $A$ 的\define{悬挂}是把 $A$ 的点变成路径（因而也把 $A$ 中的路径变成 2-路径，如此继续）的泛构造。
+它是类型 $\susp A$，由以下生成元定义：\footnote{这里与依赖对类型的记号有些不幸冲突，后者当然也用 $\Sigma$ 记号。不过上下文通常能消除歧义。}
+\begin{itemize}
+\item 一个点 $\north:\susp A$,
+\item 一个点 $\south:\susp A$, 且
+\item 一个函数 $\merid:A \to (\id[\susp A]\north\south)$.
+\end{itemize}
+这个名称意在暗示某种“球体”：它有一个北极、一个南极，以及由 $A$ 参数化的一族经线
+\indexdef{pole}%
+\indexdef{meridian}%
+从一极连到另一极。
+事实上，如我们将看到，若 $A=\Sn^1$，则它的悬挂等价于普通球面的曲面 $\Sn^2$。
+
+\index{recursion principle!for suspension}%
+$\susp A$ 的递归原理说，给定一个类型 $B$ 以及
+\begin{itemize}
+\item 点 $n,s:B$ 且
+\item 一个函数 $m:A \to (n=s)$,
+\end{itemize}
+有一个函数 $f:\susp A \to B$，使得 $f(\north)\jdeq n$ 且 $f(\south)\jdeq s$，并且对所有 $a:A$ 有 $\ap f {\merid(a)} = m(a)$。
+\index{induction principle!for suspension}%
+类似地，归纳原理说，给定 $P:\susp A \to \type$ 以及
+\begin{itemize}
+\item 一个点 $n:P(\north)$,
+\item 一个点 $s:P(\south)$, 且
+\item 对每个 $a:A$, 一条路径 $m(a):\dpath P{\merid(a)}ns$,
+\end{itemize}
+存在函数 $f:\prd{x:\susp A} P(x)$，使得 $f(\north)\jdeq n$ 且 $f(\south)\jdeq s$，并且对每个 $a:A$ 有 $\apd f {\merid(a)} = m(a)$。
+
+关于悬挂的第一个观察是，它给出了定义圆的另一种方式。
+
+\begin{lem}\label{thm:suspbool}
+  \index{type!circle}%
+  $\eqv{\susp\bool}{\Sn^1}$.
+\end{lem}
+\begin{proof}
+  递归定义 $f:\susp\bool\to\Sn^1$，使得 $f(\north)\defeq \base$ 且 $f(\south)\defeq\base$，并令 $\ap f{\merid(\bfalse)}\defid\lloop$、$\ap f{\merid(\btrue)} \defid \refl{\base}$。
+  递归定义 $g:\Sn^1\to\susp\bool$，使得 $g(\base)\defeq \north$ 且 $\ap g \lloop \defid \merid(\bfalse) \ct \opp{\merid(\btrue)}$。
+  现在说明 $f$ 与 $g$ 是拟逆。
+
+  首先通过归纳说明对所有 $x:\susp \bool$ 有 $g(f(x))=x$。
+  若 $x\jdeq\north$，则 $g(f(\north)) \jdeq g(\base)\jdeq \north$，所以有 $\refl{\north} : g(f(\north))=\north$。
+  若 $x\jdeq\south$，则 $g(f(\south)) \jdeq g(\base)\jdeq \north$，于是选择相等 $\merid(\btrue) : g(f(\south)) = \south$。
+  还需说明对任意 $y:\bool$，这些相等在 $x$ 沿 $\merid(y)$ 变化时得到保持；也就是说，$\refl{\north}$ 沿 $\merid(y)$ 传输后给出 $\merid(\btrue)$。
+  通过路径空间和拉回纤维化中的传输，这意味着要证明
+  \[ \opp{\ap g {\ap f {\merid(y)}}} \ct \refl{\north} \ct \merid(y) = \merid(\btrue). \]
+  当然，我们可以 cancel $\refl{\north}$.
+  现在由 \bool-归纳，可以假设 $y\jdeq \bfalse$ 或 $y\jdeq \btrue$。
+  若 $y\jdeq \bfalse$，则有
+  \begin{align*}
+    \opp{\ap g {\ap f {\merid(\bfalse)}}} \ct \merid(\bfalse)
+    &= \opp{\ap g {\lloop}} \ct \merid(\bfalse)\\
+    &= \opp{(\merid(\bfalse) \ct \opp{\merid(\btrue)})} \ct \merid(\bfalse)\\
+    &= \merid(\btrue) \ct \opp{\merid(\bfalse)} \ct \merid(\bfalse)\\
+    &= \merid(\btrue)
+  \end{align*}
+  而若 $y\jdeq \btrue$，则有
+  \begin{align*}
+    \opp{\ap g {\ap f {\merid(\btrue)}}} \ct \merid(\btrue)
+    &= \opp{\ap g {\refl{\base}}} \ct \merid(\btrue)\\
+    &= \opp{\refl{\north}} \ct \merid(\btrue)\\
+    &= \merid(\btrue).
+  \end{align*}
+  因此，对所有 $x:\susp \bool$，有 $g(f(x))=x$。
+
+  接着通过归纳说明对所有 $x:\Sn^1$ 有 $f(g(x))=x$。
+  若 $x\jdeq \base$，则 $f(g(\base))\jdeq f(\north)\jdeq\base$，所以有 $\refl{\base} : f(g(\base))=\base$。
+  还需说明当 $x$ 沿 $\lloop$ 变化时，这个相等被保持；也就是说，它沿 $\lloop$ 传输后仍为自身。
+  同样，通过路径空间和拉回纤维化中的传输，这意味着要证明
+  \[ \opp{\ap f {\ap g {\lloop}}} \ct \refl{\base} \ct \lloop = \refl{\base}.\]
+  然而，我们有
+  \begin{align*}
+    \ap f {\ap g {\lloop}} &= \ap f {\merid(\bfalse) \ct \opp{\merid(\btrue)}}\\
+    &= \ap f {\merid(\bfalse)} \ct \opp{\ap f {\merid(\btrue)}}\\
+    &= \lloop \ct \refl{\base}
+  \end{align*}
+  因而结论容易推出。
+\end{proof}
+
+拓扑上，二点空间 \bool 也称为 \emph{0-维球面} $\Sn^0$。
+（例如，它是 $\mathbb{R}^1$ 中到原点距离为 $1$ 的点所成的空间，正如拓扑 1-球面是 $\mathbb{R}^2$ 中到原点距离为 $1$ 的点所成的空间。）
+因此，\cref{thm:suspbool} 可提示性地表述为 $\eqv{\susp\Sn^0}{\Sn^1}$。
+\index{type!n-sphere@$n$-sphere|defstyle}%
+\indexsee{n-sphere@$n$-sphere}{type, $n$-sphere}%
+事实上，这个模式可以继续：我们可以递归地定义所有球面：
+\begin{equation}\label{eq:Snsusp}
+  \Sn^0 \defeq \bool
+  \qquad\text{and}\qquad
+  \Sn^{n+1} \defeq \susp \Sn^n.
+\end{equation}
+甚至可以从低一维开始，定义 $\Sn^{-1}\defeq \emptyt$，并观察到 $\eqv{\susp\emptyt}{\bool}$。
+
+若要仔细证明这一定义与上一节中 $\Sn^n$ 的定义一致，需要把后者写得更显式。
+不过，我们可以说明递归定义具有我们期望另一定义满足的同一泛性质。
+若 $(A,a_0)$ 和 $(B,b_0)$ 是带点类型（基点常被省略），令 $\Map_*(A,B)$ 表示带基点映射的类型：
+\index{based map}
+\symlabel{based-maps}
+\[ \Map_*(A,B) \defeq \sm{f:A\to B} (f(a_0)=b_0). \]
+注意，任意类型 $A$ 都给出一个带点类型 $A_+ \defeq A+\unit$，基点为 $\inr(\ttt)$；这称为\emph{添加一个不交基点}。
+\indexdef{basepoint!adjoining a disjoint}%
+\index{disjoint!basepoint}%
+\index{adjoining a disjoint basepoint}%
+
+\begin{lem}
+  对任意类型 $A$ 和带点类型 $(B,b_0)$，有
+  \[ \eqv{\Map_*(A_+,B)}{(A\to B)} \]
+\end{lem}
+注意，右边是从 $A$ 到 $B$ 的普通\emph{非带基点}函数类型。
+\begin{proof}
+  从左到右，给定 $f:A_+ \to B$ 与 $p:f(\inr(\ttt)) = b_0$，得到 $f\circ \inl : A \to B$。
+  从右到左，给定 $g:A\to B$，定义 $g':A_+ \to B$，使得 $g'(\inl(a))\defeq g(a)$ 且 $g'(\inr(u)) \defeq b_0$。
+  这些运算互为拟逆，留给读者验证。
+\end{proof}
+
+特别地，注意 $\eqv{\bool}{\unit_+}$。
+因此，对任意带点类型 $B$ 我们有
+\[{\Map_*(\bool,B)} \eqvsym {(\unit \to B)}\eqvsym B.\]
+%
+现在回忆，环路空间\index{loop space}运算 $\Omega$ 作用于带点类型，其定义为 $\Omega(A,a_0) \defeq (\id[A]{a_0}{a_0},\refl{a_0})$。
+我们也可让悬挂 $\susp$ 作用于带点类型，定义为 $\susp(A,a_0)\defeq (\susp A,\north)$。
+
+\begin{lem}\label{lem:susp-loop-adj}
+  \index{universal!property!of suspension}%
+  对带点类型 $(A,a_0)$ 和 $(B,b_0)$，有
+  \[ \eqv{\Map_*(\susp A, B)}{\Map_*(A,\Omega B)}.\]
+\end{lem}
+\addtocounter{thm}{1}           % Because we removed a numbered equation 在 commit 8f54d16
+\begin{proof}
+我们首先观察到如下等价链：
+\begin{align*}
+\Map_*(\susp A, B) & \defeq \sm{f:\susp A\to B} (f(\north)=b_0) \\
+                   & \eqvsym \sm{f:\sm{b_n : B}{b_s : B} (A \to (b_n = b_s))} (\fst(f)=b_0) \\
+                   & \eqvsym \sm{b_n : B}{b_s : B} \big(A \to (b_n = b_s)\big) \times (b_n=b_0) \\
+                   & \eqvsym \sm{p : \sm{b_n : B} (b_n=b_0)}{b_s : B} (A \to (\fst(p) = b_s)) \\
+                   & \eqvsym \sm{b_s : B} (A \to (b_0 = b_s))
+\end{align*}
+第一个等价来自悬挂的泛性质，它说
+\[ \Parens{\susp A \to B} \eqvsym \Parens{\sm{b_n : B} \sm{b_s : B} (A \to (b_n = b_s)) } \]
+其中从右到左的函数由递归子给出（见 \cref{ex:susp-lump}）。
+第二个和第三个等价来自 \cref{ex:sigma-assoc} 以及分量的重排。
+最后一个等价来自 \cref{thm:omit-contr}，因为由 \cref{thm:contr-paths}，$\sm{b_n : B} (b_n=b_0)$ 是以 $(b_0, \refl{b_0})$ 为中心的可缩类型。
+
+现在由如下等价链完成证明：
+\begin{align*}
+  \sm{b_s : B} (A \to (b_0 = b_s))
+  &\eqvsym \sm{b_s : B}{g:A \to (b_0 = b_s)}{q:b_0 = b_s} (g(a_0) = q)\\
+  &\eqvsym \sm{r : \sm{b_s : B}(b_0 = b_s)}{g:A \to (b_0 = \proj1(r))} (g(a_0) = \proj2(r))\\
+  &\eqvsym \sm{g:A \to (b_0 = b_0)} (g(a_0) = \refl{b_0})\\
+  &\jdeq \Map_*(A,\Omega B).
+\end{align*}
+与前面类似，第一个和最后一个等价来自 \cref{thm:omit-contr,thm:contr-paths}，第二个来自 \cref{ex:sigma-assoc} 和分量重排。
+\end{proof}
+
+\index{type!n-sphere@$n$-sphere|defstyle}%
+特别地，对按~\eqref{eq:Snsusp} 定义的球面，我们有
+\index{universal!property!of Sn@of $\Sn^n$}%
+\[ \Map_*(\Sn^n,B) \eqvsym \Map_*(\Sn^{n-1}, \Omega B) \eqvsym \cdots \eqvsym \Map_*(\bool,\Omega^n B) \eqvsym \Omega^n B. \]
+因此，这些球面 $\Sn^n$ 具有我们期望的泛性质，与 \cref{sec:circle} 中用 $n$ 重环路空间\index{loop space!iterated}直接定义的球面相符。
+
+\index{suspension|)}%
+
+\section{胞腔复形}
+\label{sec:cell-complexes}
+
+\index{cell complex|(defstyle}%
+\index{CW complex|(defstyle}%
+在经典拓扑中，\emph{胞腔复形} 是通过沿边界逐步粘上圆盘而得到的空间.
+如果一个 $n$-维圆盘\index{disc} 的边界被限制在维数严格小于 $n$ 的圆盘（即 $(n-1)$-骨架）中，则称它为 \emph{CW 复形}.\index{skeleton!of a CW-complex}
+
+任何有限 CW 复形都可以表示为高阶归纳类型：把 $n$-维圆盘变成 $n$-维路径，并把贴映射\index{attaching map}的像分成一个源\index{source!of a path constructor}和一个目标\index{target!of a path constructor}，二者各自写成低维路径的复合.
+我们在 \cref{sec:circle} 中给出的 $\Sn^1$ 和 $\Sn^2$ 的显式定义就具有这种形式.
+
+\index{torus}%
+另一个例子是环面 $T^2$，它由以下构造子生成:
+\begin{itemize}
+\item 一个点 $b:T^2$,
+\item 一条路径 $p:b=b$,
+\item 另一条路径 $q:b=b$, 且
+\item 一条 2-路径 $t: p\ct q = q \ct p$.
+\end{itemize}
+看出这是一个环面的最简单方式，也许是从一个矩形开始：它有四个角 $a,b,c,d$，四条边 $p,q,r,s$，并且内部显然给出一条从 $p\ct q$ 到 $r\ct s$ 的 2-路径 $t$：
+\begin{equation*}
+  \xymatrix{
+      a\ar@{=}[r]^p\ar@{=}[d]_r \ar@{}[dr]|{\Downarrow t} &
+      b\ar@{=}[d]^q\\
+      c\ar@{=}[r]_s &
+      d
+      }
+\end{equation*}
+现在把边 $r$ 与 $q$ 识别，把边 $s$ 与 $p$ 识别；这也会把四个角全部识别起来。
+从拓扑上看，这种识别会产生一个环面。
+
+\index{induction principle!for torus}%
+\index{torus!induction principle for}%
+环面的归纳原理是到目前为止我们写出的最棘手的一个。
+给定 $P:T^2\to\type$，要得到截面 $\prd{x:T^2} P(x)$，需要
+\begin{itemize}
+\item 一个点 $b':P(b)$,
+\item 一条路径 $p' : \dpath P p {b'} {b'}$,
+\item 一条路径 $q' : \dpath P q {b'} {b'}$, 且
+\item 一条位于 $t$ 上方、连接“复合” $p'\ct q'$ 与 $q'\ct p'$ 的 2-路径 $t'$。
+\end{itemize}
+为了使最后一项有意义，需要一个依赖路径的复合运算；这并不难定义。
+于是归纳原理给出函数 $f:\prd{x:T^2} P(x)$，使得 $f(b)\jdeq b'$、$\apd f {p} = p'$、$\apd f {q} = q'$，并满足类似“$\apdtwo f t = t'$”的条件。
+不过，照这样写还没有良定类型：首先，等式 $\apd f {p} = p'$ 和 $\apd f {q} = q'$ 并不是判断相等；其次，$\apdfunc f$ 只在差一个同伦意义下保持路径连接。
+细节留给读者（见 \cref{ex:torus}）。
+
+当然，环面的另一个定义是 $T^2 \defeq \Sn^1 \times \Sn^1$（在 \cref{ex:torus-s1-times-s1} 中我们要求读者验证这两个定义等价）。
+\index{Klein bottle}%
+\index{projective plane}%
+不过，胞腔复形式定义容易推广到没有这种乘积描述的其他空间，例如 Klein 瓶、射影平面等。
+但写出归纳原理会越来越困难，因为需要定义依赖 $n$-路径以及 $\apdfunc{}$ 在 $n$-路径上的作用。
+好在一旦有了球面，就有办法绕开这一点。
+
+\section{轮毂与辐条}
+\label{sec:hubs-spokes}
+
+\indexsee{spoke}{hub 且 spoke}%
+\index{hub and spoke|(defstyle}%
+
+在拓扑中，人们通常说通过沿 $(n-1)$-维边界球面粘贴 $n$-维圆盘来构造 CW 复形。
+\index{attaching map}%
+然而，另一种表达方式是粘入一个 $(n-1)$-维球面上的\emph{锥}\index{cone!of a sphere}。
+也就是说，我们把圆盘\index{disc}看成由一个锥点（或“轮毂”）以及经线
+\index{meridian}%
+（或“辐条”）组成；这些经线连续地把该点连接到边界上的每个点，如 \cref{fig:hub-and-spokes} 所示。
+
+\begin{figure}
+  \centering
+  \begin{tikzpicture}
+    \draw (0,0) circle (2cm);
+    \foreach \x in {0,20,...,350}
+      \draw[\OPTblue] (0,0) -- (\x:2cm);
+    \node[\OPTblue,circle,fill,inner sep=2pt] (轮毂) at (0,0) {};
+  \end{tikzpicture}
+  \caption{由一个轮毂和若干辐条组成的二维圆盘}
+  \label{fig:hub-and-spokes}
+\end{figure}
+
+我们可以用这个想法，把含有 $n>1$ 的 $n$-维路径构造子的高阶归纳类型，改写为只含 1-维路径构造子的高阶归纳类型。
+要点是：一个 $n$-维路径可由一个以 $(n-1)$-维对象为参数的连续 1-维路径族得到。
+最简单可用的 $(n-1)$-维对象是 $(n-1)$-球面，尽管在某些情形下用别的对象可能更合适。
+（回忆我们在 \cref{sec:suspension} 中已经能用悬挂递归地定义球面，而悬挂只涉及 1-维路径构造子。
+事实上，悬挂本身也可看作这一想法的一个实例，因为它包含一个由被悬挂类型参数化的 1-维路径族。）
+
+\index{torus}
+例如，上一节的环面 $T^2$ 也可改由以下构造子生成：
+\begin{itemize}
+\item 一个点 $b:T^2$,
+\item 一条路径 $p:b=b$,
+\item 另一条路径 $q:b=b$,
+\item 一个点 $h:T^2$, 且
+\item 对每个 $x:\Sn^1$, 一条路径 $s(x) : f(x)=h$, 其中 $f:\Sn^1\to T^2$ 定义为 $f(\base)\defeq b$ 且 $\ap f \lloop \defid p \ct q \ct \opp p \ct \opp q$.
+\end{itemize}
+这个版本的环面归纳原理说，给定 $P:T^2\to\type$，要得到截面 $\prd{x:T^2} P(x)$，需要
+\begin{itemize}
+\item 一个点 $b':P(b)$,
+\item 一条路径 $p' : \dpath P p {b'} {b'}$,
+\item 一条路径 $q' : \dpath P q {b'} {b'}$,
+\item 一个点 $h':P(h)$, 且
+\item 对每个 $x:\Sn^1$, 一条路径 $\dpath {P}{s(x)}{g(x)}{h'}$, 其中 $g:\prd{x:\Sn^1} P(f(x))$ 定义为 $g(\base)\defeq b'$ 且 $\apd g \lloop \defid t(p' \ct q' \ct \opp{(p')} \ct \opp{(q')})$.
+  这里 $\ct$ 表示依赖路径的连接，而 $t:\eqv{(\dpath{P}{\ap f \lloop}{b'}{b'})}{(\dpath{P\circ f}{\lloop}{b'}{b'})}$ 的定义留给读者。
+\end{itemize}
+注意，这里不需要依赖 2-路径或 $\apdtwofunc{}$。
+我们把这些计算规则的写出留给读者。
+
+\begin{rmk}\label{rmk:spokes-no-hub}
+有人可能会质疑引入轮毂点 $h$ 的必要性：为什么不能像 \cref{fig:spokes-no-hub} 那样，直接加入一族路径，把圆盘边界连续地连到边界\emph{上}的某个点？
+不过，不经进一步修改，这行不通。
+因为给定某个 $f:\Sn^1 \to X$ 时，若加入路径构造子把每个 $f(x)$ 连接到 $f(\base)$，得到的更像 \cref{fig:spokes-no-hub-ii} 中的图像：一个锥，其顶点绕了一圈并粘到其底部上的某点。
+问题在于，指定的从 $f(\base)$ 到自身的路径未必是自反路径。
+我们可以通过加入一个 2-维路径构造子来修正这个问题，但使用单独的轮毂可以避免任何维度高于 $1$ 的路径构造子。
+\end{rmk}
+
+\begin{figure}
+  \centering
+  \begin{minipage}{2in}
+    \begin{center}
+      \begin{tikzpicture}
+        \draw (0,0) circle (2cm);
+        \clip (0,0) circle (2cm);
+        \foreach \x in {0,15,...,165}
+        \draw[\OPTblue] (0,-2cm) -- (\x:4cm);
+      \end{tikzpicture}
+    \end{center}
+    \caption{无轮毂的辐条}
+    \label{fig:spokes-no-hub}
+  \end{minipage}
+  \qquad
+  \begin{minipage}{2in}
+    \begin{center}
+      \begin{tikzpicture}[xscale=1.3]
+        \draw (0,0) arc (-90:90:.7cm and 2cm) ;
+        \draw[dashed] (0,4cm) arc (90:270:.7cm and 2cm) ;
+        \draw[\OPTblue] (0,0) to[out=90,in=0] (-1,1) to[out=180,in=180] (0,0);
+        \draw[\OPTblue] (0,4cm) to[out=180,in=180,looseness=2] (0,0);
+        \path (0,0) arc (-90:-60:.7cm and 2cm) node (a) {};
+        \draw[\OPTblue] (a.center) to[out=120,in=10] (-1.2,1.2) to[out=190,in=180] (0,0);
+        \path (0,0) arc (-90:-30:.7cm and 2cm) node (b) {};
+        \draw[\OPTblue] (b.center) to[out=150,in=20] (-1.4,1.4) to[out=200,in=180] (0,0);
+        \path (0,0) arc (-90:0:.7cm and 2cm) node (c) {};
+        \draw[\OPTblue] (c.center) to[out=180,in=30] (-1.5,1.5) to[out=210,in=180] (0,0);
+        \path (0,0) arc (-90:30:.7cm and 2cm) node (d) {};
+        \draw[\OPTblue] (d.center) to[out=190,in=50] (-1.7,1.7) to[out=230,in=180] (0,0);
+        \path (0,0) arc (-90:60:.7cm and 2cm) node (e) {};
+        \draw[\OPTblue] (e.center) to[out=200,in=70] (-2,2) to[out=250,in=180] (0,0);
+        \clip (0,0) to[out=90,in=0] (-1,1) to[out=180,in=180] (0,0);
+        \draw (0,4cm) arc (90:270:.7cm and 2cm) ;
+      \end{tikzpicture}
+    \end{center}
+    \caption{无轮毂的辐条，II}
+    \label{fig:spokes-no-hub-ii}
+  \end{minipage}
+\end{figure}
+
+\begin{rmk}
+  \index{computation rule!propositional}%
+  还要注意，这种把高阶路径“翻译”为 1-路径的做法并不保持这些路径的判断计算规则，尽管它保持命题计算规则。
+\end{rmk}
+
+\index{cell complex|)}%
+\index{CW complex|)}%
+
+\index{hub and spoke|)}%
+
+
+\section{推出}
+\label{sec:colimits}
+
+\index{type!limit}%
+\index{type!colimit}%
+\index{limit!of types}%
+\index{colimit!of types}%
+从范畴论角度看，任何基础系统的一个重要方面，是能否构造极限和余极限。
+在集合论基础中，这些是集合的极限和余极限；而在我们的情形中，它们是\emph{类型}的极限和余极限。
+我们已经在 \cref{sec:universal-properties} 中看到，笛卡尔积类型具有类型的范畴积应有的泛性质；在 \cref{ex:coprod-ump} 中也看到余积类型同样具有预期的泛性质。
+
+如 \cref{sec:universal-properties} 中所述，更一般的极限可用恒等类型和 $\Sigma$-类型构造，例如 $f:A\to C$ 与 $g:B\to C$ 的拉回\index{pullback}是 $\sm{a:A}{b:B} (f(a)=g(b))$（见 \cref{ex:pullback}）。
+然而，更一般的\emph{余极限}需要识别来自不同类型的元素，这正适合用高阶归纳类型来处理。
+由于我们的所有构造都具有同伦不变性，所有余极限必然都是\emph{同伦余极限}；但为了简洁，我们省略这个无处不在的形容词。
+
+本节讨论\emph{推出}，它也许是最简单也最有用的余极限之一。
+事实上，可以预期所有有限余极限（对“有限”取合适的同伦定义）都可由推出和有限余积构造。
+也可以用高阶归纳类型直接构造更一般的余极限，但这有些技术性，而且由于我们尚无完全一般且好用的同伦相干图式概念，它也并不完全令人满意。
+
+\indexsee{type!pushout of}{pushout}%
+\index{pushout|(defstyle}%
+\index{span}%
+假设给定一个由类型和函数组成的张量图：
+\[\Ddiag=\;\vcenter{\xymatrix{C \ar^g[r] \ar_f[d] & B \\ A & }}\]
+这个张量图的\define{推出}是高阶归纳类型 $A\sqcup^CB$，由以下构造子给出：
+\begin{itemize}
+\item 一个函数 $\inl:A\to A\sqcup^CB$,
+\item 一个函数 $\inr:B \to A\sqcup^CB$, 且
+\item 对每个 $c:C$ 一条路径 $\glue(c):(\inl(f(c))=\inr(g(c)))$.
+\end{itemize}
+换言之，$A\sqcup^CB$ 是 $A$ 与 $B$ 的不交并，并且对每个 $c:C$ 带有一个见证，说明 $f(c)$ 与 $g(c)$ 相等。
+递归原理说，若 $D$ 是另一个类型，则可通过给出如下数据来定义映射 $s:A\sqcup^CB\to{}D$：
+\begin{itemize}
+\item 对每个 $a:A$，给出 $s(\inl(a)):D$ 的值；
+\item 对每个 $b:B$，给出 $s(\inr(b)):D$ 的值；且
+\item 对每个 $c:C$，给出 $\mapfunc{s}(\glue(c)):s(\inl(f(c)))=s(\inr(g(c)))$ 的值。
+\end{itemize}
+归纳原理留给读者表述。
+它还蕴含如下唯一性原理：若 $s,s':A\sqcup^CB\to{}D$ 是两个映射，且
+\index{uniqueness!principle, propositional!for functions on a pushout}%
+\begin{align*}
+  s(\inl(a))&=s'(\inl(a))\\
+  s(\inr(b))&=s'(\inr(b))\\
+  \mapfunc{s}(\glue(c))&=\mapfunc{s'}(\glue(c))
+  \qquad\text{(modulo the previous two 相等)}
+\end{align*}
+对每个 $a,b,c$ 都成立，则 $s=s'$。
+
+为表述推出的泛性质，引入如下定义。
+
+\begin{defn}\label{defn:cocone}
+  给定张量图 $\Ddiag= (A \xleftarrow{f} C \xrightarrow{g} B)$ 和类型 $D$，一个\define{顶点为 $D$、位于 $\Ddiag$ 下方的余锥}
+  \indexdef{cocone}%
+  \index{vertex of a cocone}%
+  由函数 $i:A\to{}D$、$j:B\to{}D$ 以及同伦 $h : \prd{c:C} (i(f(c))=j(g(c)))$ 组成：
+  \[\uppercurveobject{{ }}\lowercurveobject{{ }}\twocellhead{{ }}
+  \xymatrix{C \ar^g[r] \ar_f[d] \drtwocell{^h} & B \ar^j[d] \\ A \ar_i[r] & D
+  }\]
+  所有这种余锥构成的类型记为 $\cocone{\Ddiag}{D}$，即
+  \[ \cocone{\Ddiag}{D} \defeq
+  \sm{i:A\to D}{j:B\to D} \prd{c:C} (i(f(c))=j(g(c))).
+  \]
+\end{defn}
+
+当然，存在一个由 $\inl$、$\inr$ 和 $\glue$ 组成的典范余锥，它位于 $\Ddiag$ 下方且顶点为 $A\sqcup^C B$。
+\[\uppercurveobject{{ }}\lowercurveobject{{ }}\twocellhead{{ }}
+\xymatrix{C \ar^g[r] \ar_f[d] \drtwocell{^\glue\ \ } & B \ar^\inr[d] \\
+  A \ar_-\inl[r] & A\sqcup^CB }\]
+下面的引理说明它是这种余锥中的泛对象。
+
+\begin{lem}\label{thm:pushout-ump}
+  \index{universal!property!of pushout}%
+  对任意类型 $E$，存在一个等价
+  \[ (A\sqcup^C B \to E) \;\eqvsym\; \cocone{\Ddiag}{E}. \]
+\end{lem}
+\begin{proof}
+  取任意类型 $E:\type$。
+  存在一个典范函数 $c_\sqcup$ 定义为
+  \[\function{(A\sqcup^CB\to{}E)}{\cocone{\Ddiag}{E}}
+  {t}{(t\circ{}\inl,t\circ{}\inr,\mapfunc{t}\circ{}\glue)}\]
+  我们把这个函数非形式地记作 $t\mapsto\composecocone{t}c_\sqcup$。
+  下面说明它是等价。
+
+  首先，给定 $c=(i,j,h):\cocone{\mathscr{D}}{E}$，我们需要构造映射 $\mathsf{s}(c)$ 从 $A\sqcup^CB$ 到 $E$。
+  \[\uppercurveobject{{ }}\lowercurveobject{{ }}\twocellhead{{ }}
+  \xymatrix{C \ar^g[r] \ar_f[d] \drtwocell{^h} & B \ar^{j}[d] \\
+    A \ar_-{i}[r] & E }\]
+ 映射 $\mathsf{s}(c)$ 定义如下：
+  \begin{align*}
+    \mathsf{s}(c)(\inl(a))&\defeq i(a),\\
+    \mathsf{s}(c)(\inr(b))&\defeq j(b),\\
+    \mapfunc{\mathsf{s}(c)}(\glue(x))&\defid h(x).
+  \end{align*}
+我们已经定义了一个映射
+\[\function{\cocone{\Ddiag}{E}}{(A\sqcup^CB\to{}E)}{c}{\mathsf{s}(c)}\]
+并且需要证明这个映射是 $t\mapsto{}\composecocone{t}c_\sqcup$ 的逆。
+一方面，若 $c=(i,j,h):\cocone{\Ddiag}{E}$，则有
+\begin{align*}
+  \composecocone{\mathsf{s}(c)}c_\sqcup & =
+  (\mathsf{s}(c)\circ\inl,\mathsf{s}(c)\circ\inr,
+  \mapfunc{\mathsf{s}(c)}\circ\glue) \\
+  & = (\lamu{a:A} \mathsf{s}(c)(\inl(a)),\;
+  \lamu{b:B} \mathsf{s}(c)(\inr(b)),\;
+  \lamu{x:C} \mapfunc{\mathsf{s}(c)}(\glue(x))) \\
+  & = (\lamu{a:A} i(a),\;
+  \lamu{b:B} j(b),\;
+  \lamu{x:C} h(x)) \\
+  & \jdeq (i, j, h) \\
+  & = c.
+\end{align*}
+%
+另一方面，若 $t:A\sqcup^CB\to{}E$，我们要证明
+$\mathsf{s}(\composecocone{t}c_\sqcup)=t$.
+对 $a:A$，有
+\[\mathsf{s}(\composecocone{t}c_\sqcup)(\inl(a))=t(\inl(a))\]
+因为 $\composecocone{t}c_\sqcup$ 的第一分量是 $t\circ\inl$。同理，对 $b:B$ 有
+\[\mathsf{s}(\composecocone{t}c_\sqcup)(\inr(b))=t(\inr(b))\]
+且对 $x:C$ 有
+\[\mapfunc{\mathsf{s}(\composecocone{t}c_\sqcup)}(\glue(x))
+=\mapfunc{t}(\glue(x))\]
+因此 $\mathsf{s}(\composecocone{t}c_\sqcup)=t$。
+
+这证明了 $c\mapsto\mathsf{s}(c)$ 是 $t\mapsto{}\composecocone{t}c_\sqcup$ 的拟逆，正如所需。
+\end{proof}
+
+许多标准同伦理论构造都可表示为（同伦）推出。
+\begin{itemize}
+\item 张量图 $\unit \leftarrow A \to \unit$ 的推出是\define{悬挂} $\susp A$（见 \cref{sec:suspension}）。%
+  \index{suspension}
+\symlabel{join}
+\item $A \xleftarrow{\proj1} A\times B \xrightarrow{\proj2} B$ 的推出称为 $A$ 与 $B$ 的\define{接合}，记作 $A*B$。%
+  \indexdef{join!of types}
+\item $\unit \leftarrow A \xrightarrow{f} B$ 的推出是 $f$ 的\define{锥}或\define{余纤维}。%
+  \indexdef{cone!of a function}%
+  \indexsee{mapping cone}{cone of a function}%
+  \indexdef{cofiber of a function}%
+\symlabel{wedge}
+\item 若 $A$ 和 $B$ 分别配有基点 $a_0:A$ 与 $b_0:B$，则 $A \xleftarrow{a_0} \unit \xrightarrow{b_0} B$ 的推出是\define{楔和} $A\vee B$。%
+  \indexdef{wedge}
+\symlabel{smash}
+\item 若 $A$ 与 $B$ 如前为带点类型，定义 $f:A\vee B \to A\times B$，使得 $f(\inl(a))\defeq (a,b_0)$、$f(\inr(b))\defeq (a_0,b)$，并有 $\ap f \glue \defid \refl{(a_0,b_0)}$。
+  则 $f$ 的锥称为 \define{smash 积} $A\wedge B$。%
+  \indexdef{smash product}
+\end{itemize}
+我们将在 \cref{cha:hlevels,cha:homotopy} 中进一步讨论推出。
+
+\begin{rmk}
+  如 \cref{subsec:prop-trunc} 中所述，带点空间的 smash 积和楔和所用记号 $\wedge$ 与 $\vee$，也分别在逻辑中表示“且”和“或”。
+  由于同伦类型论中的类型既可表现得像空间，也可表现得像命题，技术上存在冲突可能；但由于它们很少同时扮演两种角色，上下文通常能消除歧义。
+  此外，smash 积和楔和只适用于\emph{带点}空间，而唯一带点纯命题是 $\top\jdeq\unit$，并且无论按 $\wedge$ 与 $\vee$ 的哪种含义，都有 $\unit\wedge \unit = \unit$ 且 $\unit\vee\unit=\unit$。
+\end{rmk}
+
+\index{pushout|)}%
+
+\begin{rmk}
+  注意，余极限一般不保持截断性.
+  例如，$\Sn^0$ 和 \unit 都是集合，但推出 $\unit \leftarrow \Sn^0 \to \unit$ 是 $\Sn^1$，它不是集合.
+  因此，如果我们关心 $n$-型范畴中的余极限（特别是集合范畴中的余极限），就需要以某种方式“截断”该余极限.
+  我们将在 \cref{sec:hittruncations,cha:hlevels,cha:set-math} 回到这一点.
+\end{rmk}
+
+
+\section{截断}
+\label{sec:hittruncations}
+
+\index{truncation!propositional|(}%
+在 \cref{subsec:prop-trunc} 中，我们把命题截断作为一种新的类型形成运算引入；
+现在我们观察到，它可以作为高阶归纳类型的一个特例得到.
+这把理解截断的问题化为理解高阶归纳类型的问题，而后者至少适合系统处理.
+这也很有意思，因为它给出了我们第一个真正\emph{递归}的高阶归纳类型例子：其构造子从正在定义的类型取输入，正如后继函数 $\suc:\nat\to\nat$ 那样.
+
+令 $A$ 为一个类型；我们把它的命题截断 $\brck A$ 定义为由以下构造子生成的高阶归纳类型:
+\begin{itemize}
+\item 一个函数 $\bprojf : A \to \brck A$, 且
+\item 对每个 $x,y:\brck A$, 一条路径 $x=y$.
+\end{itemize}
+注意，第二个构造子按定义就是断言 $\brck A$ 是一个纯命题.
+因此，$\brck A$ 的定义可解释为：$\brck A$ 由一个函数 $A\to\brck A$ 以及它是纯命题这一事实自由生成.
+
+这个高阶归纳定义的递归原理很容易写出：它说，给定任意类型 $B$ 以及
+\begin{itemize}
+\item 一个函数 $g:A\to B$, 且
+\item 对任意 $x,y:B$, 一条路径 $x=_B y$,
+\end{itemize}
+存在函数 $f:\brck A \to B$ 使得
+\begin{itemize}
+\item $f(\bproj a) \jdeq g(a)$ 对所有 $a:A$, 且
+\item 对任意 $x,y:\brck A$, 函数 $\apfunc f$ 把 $\brck A$ 中指定的路径 $x=y$ 送到 $B$ 中指定的路径 $f(x) = f(y)$（在命题意义下）.
+\end{itemize}
+\index{recursion principle!for truncation}%
+这些正是我们在 \cref{subsec:prop-trunc} 中为命题截断的递归原理所陈述的假设：一个函数 $A\to B$，其中 $B$ 是纯命题；结论的第一部分也正是那里所述的内容.
+第二部分（$\apfunc f$ 的作用）此前没有提到，但在这种情形下它是空洞的，因为 $B$ 是纯命题，所以其中\emph{任意}两条路径都自动相等.
+
+\index{induction principle!for truncation}%
+还有一个 $\brck A$ 的归纳原理：它说，给定任意 $B:\brck A \to \type$ 以及
+\begin{itemize}
+\item 一个函数 $g:\prd{a:A} B(\bproj a)$, 且
+\item 对任意 $x,y:\brck A$ 以及 $u:B(x)$、$v:B(y)$，一个依赖路径 $q:\dpath{B}{p(x,y)}{u}{v}$，其中 $p(x,y)$ 是来自 $\brck A$ 第二个构造子的路径,
+\end{itemize}
+存在 $f:\prd{x:\brck A} B(x)$ 使得 $f(\bproj a)\jdeq g(a)$ 对 $a:A$ 成立，并且还有另一条计算规则.
+然而，因为任意两个纯命题之间至多有一个函数（差一个同伦），这个归纳原理实际上并不太有用（另见 \cref{ex:prop-trunc-ind}）.
+
+\index{truncation!propositional|)}%
+\index{truncation!set|(}%
+
+\index{set|(}%
+不过，我们可以把这个想法推广，用来为任意 $n$ 构造落在 $n$-类型中的类似截断。
+例如，我们可以把 \emph{0-截断} $\trunc0A$ 定义为由以下构造子生成：
+\begin{itemize}
+\item 一个函数 $\tprojf0 : A \to \trunc0 A$, 且
+\item 对任意 $x,y:\trunc0A$ 以及任意 $p,q:x=y$，一条路径 $p=q$.
+\end{itemize}
+这样，$\trunc0A$ 就由一个函数 $A\to \trunc0A$ 以及 $\trunc0A$ 是集合这一断言自由生成。
+它的一个自然归纳原理会说，给定 $B:\trunc0 A \to \type$ 以及
+\begin{itemize}
+\item 一个函数 $g:\prd{a:A} B(\tproj0a)$, 且
+\item 对任意 $x,y:\trunc0A$、$z:B(x)$ 与 $w:B(y)$，以及任意 $p,q:x=y$、$r:\dpath{B}{p}{z}{w}$ 与 $s:\dpath{B}{q}{z}{w}$，一条 2-路径 $v:\dpath{\dpath{B}{-}{z}{w}}{u(x,y,p,q)}{r}{s}$，其中 $u(x,y,p,q):p=q$ 由 $\trunc0A$ 的第二个构造子得到,
+\end{itemize}
+存在 $f:\prd{x:\trunc0A} B(x)$，使得对所有 $a:A$ 有 $f(\tproj0a)\jdeq g(a)$，并且 $\apdtwo{f}{u(x,y,p,q)}$ 等于上面指定的 2-路径。
+（在命题截断的情形中，后一个条件实际上并无实质内容。）
+不过，由此可以证明一个更有用的归纳原理。
+
+\begin{lem}\label{thm:trunc0-ind}
+  假设给定 $B:\trunc0 A \to \type$ 和 $g:\prd{a:A} B(\tproj0a)$，并且每个 $B(x)$ 都是集合。
+  则存在 $f:\prd{x:\trunc0A} B(x)$，使得对所有 $a:A$ 有 $f(\tproj0a)\jdeq g(a)$。
+\end{lem}
+\begin{proof}
+  只需对上面的任意 $x,y,z,w,p,q,r,s$ 构造一条 2-路径 $v:\dpath{B}{u(x,y,p,q)}{r}{s}$。
+  然而，由依赖 2-路径的定义，这只是纤维 $B(y)$ 中的一条普通 2-路径。
+  由于 $B(y)$ 是集合，任意两条平行路径之间都存在 2-路径。
+\end{proof}
+
+这蕴含预期的泛性质。
+
+\begin{lem}\label{thm:trunc0-lump}
+  \index{universal!property!of truncation}%
+  对任意集合 $B$ 和任意类型 $A$，与 $\tprojf0:A\to \trunc0A$ 复合给出一个等价
+  \[ \eqvspaced{(\trunc0A\to B)}{(A\to B)}. \]
+\end{lem}
+\begin{proof}
+  \cref{thm:trunc0-ind} 在 $B$ 为常值族时给出一个从右到左的映射，它是“与 $\tprojf0$ 复合”这一从左到右函数的右逆。
+  为说明它也是左逆，令 $h:\trunc0A\to B$，并把 \cref{thm:trunc0-ind} 应用于复合 $a\mapsto h(\tproj0a)$，定义 $h':\trunc0A\to B$。
+  因此，$h'(\tproj0a)=h(\tproj0a)$.
+
+  然而，由于 $B$ 是集合，对任意 $x:\trunc0A$，类型 $h(x)=h'(x)$ 是纯命题，因而也是集合。
+  因此，由 \cref{thm:trunc0-ind}，对任意 $a:A$ 有 $h'(\tproj0a)=h(\tproj0a)$ 这一观察蕴含对任意 $x:\trunc0A$ 有 $h(x)=h'(x)$，从而 $h=h'$。
+\end{proof}
+
+\index{limit!of sets}%
+\index{colimit!of sets}%
+例如，这使我们能够构造集合的余极限。
+我们已经看到，如果 $A \xleftarrow{f} C \xrightarrow{g} B$ 是集合之间的张量图，则推出 $A\sqcup^C B$ 未必仍是集合。
+（例如，若 $A$ 和 $B$ 是 \unit 且 $C$ 是 \bool，则推出是 $\Sn^1$。）
+不过，通过截断，我们可以构造一个作为集合的推出，并且它相对于其他集合具有预期的泛性质。
+
+\begin{lem}\label{thm:set-pushout}
+  \index{universal!property!of pushout}%
+  令 $A \xleftarrow{f} C \xrightarrow{g} B$ 为集合之间的张量图\index{span}。
+  则对任意集合 $E$，存在一个典范等价
+  \[ \Parens{\trunc0{A\sqcup^C B} \to E} \;\eqvsym\; \cocone{\Ddiag}{E}. \]
+\end{lem}
+\begin{proof}
+  复合 \cref{thm:pushout-ump,thm:trunc0-lump} 中的等价即可。
+\end{proof}
+
+我们把 $\trunc0{A\sqcup^C B}$ 称为 $f$ 与 $g$ 的\define{集合推出}
+\indexdef{set-pushout}%
+\index{pushout!of sets}
+，以区别于（同伦）推出 $A\sqcup^C B$。
+另一种做法是修改 \cref{sec:colimits} 中推出的定义，直接加入 $0$-截断构造子，从而避免事后再截断。
+类似的评注适用于集合的任何余极限；我们将在 \cref{cha:set-math} 中进一步讨论这一点。
+
+然而，尽管上面对 0-截断的定义可行，也给出了我们想要且一致的对象，它仍有几个问题。
+首先，它不能很好地嵌入高阶归纳类型的一般理论。
+一般而言，直接处理像 $\trunc0A$ 第二个构造子这样的构造子比较棘手，因为它的\emph{输入}不仅涉及正在定义的类型的元素，还涉及其中的路径。
+
+不过，这一点可以较容易地绕开。
+回忆在 \cref{sec:bool-nat} 中我们提到过，可以允许归纳类型 $W$ 的构造子取得“无限多个”类型为 $W$ 的参数，方法是让它取得一个类型为 $\nat\to W$ 的单一参数。
+其背后有一个一般原则：若要模拟输入形状复杂的构造子，可使用一个辅助归纳类型（如 \nat）来参数化这些输入，把输入化为一个以归纳类型为定义域的简单函数。
+
+对 0-截断，我们可以考虑辅助的\emph{高阶}归纳类型 $S$，它由两个点 $a,b:S$ 和两条路径 $p,q:a=b$ 生成。
+于是 $\trunc 0A$ 中那个可疑的构造子可替换为无可非议的构造子：
+\begin{itemize}
+\item 对每个 $f:S\to \trunc 0A$，一条路径 $\apfunc{f}(p) = \apfunc{f}(q)$。
+\end{itemize}
+由于给出从 $S$ 出发的映射等同于给出两个点以及它们之间的两条平行路径，这会产生相同的归纳原理。
+
+\index{set|)}%
+
+\index{truncation!set|)}%
+\index{truncation!n-truncation@$n$-truncation}%
+不过，我们当前的 $0$-截断定义还有一个更严重的问题：它不太容易推广。
+如果想对所有 $n:\nat$ 统一描述“$n$-截断”到 $n$-类型的概念，那么这种方法不可行，因为第二个构造子所需的参数数量会随 $n$ 增加。
+因此，在 \cref{sec:truncations} 中，我们将基于上面引入的类型 $S$ 等价于圆 $\Sn^1$ 这一观察，使用另一种想法来构造这些截断。
+它包含 0-截断作为特例，并满足 \cref{thm:trunc0-ind,thm:trunc0-lump} 的推广版本。
+
+
+\section{商}
+\label{sec:set-quotients}
+
+集合余极限中特别重要的一类，是按关系取\emph{商}。
+也就是说，令 $A$ 为集合，$R:A\times A \to \prop$ 为一族纯命题（一个\define{纯关系}）。
+\indexdef{relation!mere}%
+\indexdef{mere relation}%
+它的商应是两个投影的集合余等化子
+\[ \tsm{a,b:A} R(a,b) \rightrightarrows A. \]
+也可以直接把它描述为由以下构造子生成的高阶归纳类型 $A/R$：
+\index{set-quotient|(defstyle}%
+\indexsee{quotient of sets}{set-quotient}%
+\indexsee{type!quotient}{set-quotient}%
+\begin{itemize}
+\item 一个函数 $q:A\to A/R$；
+\item 对每个 $a,b:A$，若有 $R(a,b)$，则给出相等 $q(a)=q(b)$；且
+\item $0$-截断构造子：对所有 $x,y:A/R$ 和 $r,s:x=y$，有 $r=s$。
+\end{itemize}
+我们有时把这个高阶归纳类型 $A/R$ 称为 $A$ 按 $R$ 的\define{集合商}，以强调它按定义产生一个集合。
+（同伦理论中还有更一般的“商”概念，但它们大多超出本书范围。
+不过，在 \cref{sec:rezk} 中，我们将考虑一个类型按 1-群胚取“商”，这是集合商的下一层级。）
+
+\begin{rmk}\label{rmk:quotient-of-non-set}
+  定义集合商及其大多数性质时，实际上并不需要 $A$ 是集合。
+  不过，这通常是最重要的情形。
+\end{rmk}
+
+\begin{lem}\label{thm:quotient-surjective}
+  函数 $q:A\to A/R$ 是满射。
+\end{lem}
+\begin{proof}
+  必须证明对任意 $x:A/R$，仅仅存在 $a:A$ 使得 $q(a)=x$。
+  使用 $A/R$ 的归纳原理。
+  第一个情形是平凡的：若 $x$ 是 $q(a)$，当然仅仅存在 $a$ 使得 $q(a)=q(a)$。
+  由于目标是纯命题，它自动尊重所有路径构造子，因此证明完成。
+\end{proof}
+
+现在可以证明集合商具有（集合）余等化子预期的泛性质。
+
+\begin{lem}\label{thm:quotient-ump}
+  对任意集合 $B$，与 $q$ 预复合给出一个等价
+  \[ \eqvspaced{(A/R \to B)}{\Parens{\sm{f:A\to B} \prd{a,b:A} R(a,b) \to (f(a)=f(b))}}.\]
+\end{lem}
+\begin{proof}
+  $\blank\circ q$ 的拟逆从右到左，正是 $A/R$ 的递归原理。
+  也就是说，给定 $f:A\to B$，并满足
+  \narrowequation{\prd{a,b:A} R(a,b) \to (f(a)=f(b)),} 我们定义 $\bar f:A/R\to B$，使得 $\bar f(q(a))\defeq f(a)$。
+  这个定义等式正说明 $(f\mapsto \bar f)$ 是 $(\blank\circ q)$ 的右逆。
+
+  要说明它也是左逆，必须证明对任意 $g:A/R\to B$ 和 $x:A/R$，有 $g(x) = \overline{g\circ q}(x)$。
+  由 \cref{thm:quotient-surjective}，仅仅存在 $a$ 使得 $q(a)=x$。
+  由于所需相等是纯命题，我们可以假设确实存在这样的 $a$；在这种情形下，$g(x) = g(q(a)) = \overline{g\circ q}(q(a)) = \overline{g\circ q}(x)$。
+\end{proof}
+
+当然，经典上通常考虑的是 $R$ 为\define{等价关系}的情形，即我们有
+\indexdef{relation!equivalence}%
+\indexsee{equivalence!relation}{relation, equivalence}%
+%
+\begin{itemize}
+\item \define{自反性}: $\prd{a:A} R(a,a)$,
+  \indexdef{reflexivity!of a relation}%
+  \indexdef{relation!reflexive}%
+\item \define{对称性}: $\prd{a,b:A} R(a,b) \to R(b,a)$, 且
+  \indexdef{symmetry!of a relation}%
+  \indexdef{relation!symmetric}%
+\item \define{传递性}: $\prd{a,b,c:C} R(a,b) \times R(b,c) \to R(a,c)$.
+  \indexdef{transitivity!of a relation}%
+  \indexdef{relation!transitive}%
+\end{itemize}
+%
+在这种情形下，集合商 $A/R$ 具有一些额外的好性质，如我们将在 \cref{sec:piw-pretopos} 中看到的；例如，有 $R(a,b) \eqvsym (\id[A/R]{q(a)}{q(b)})$。
+\symlabel{equivalencerelation}
+我们常把等价关系 $R(a,b)$ 中缀记作 $a\eqr b$。
+
+按等价关系取商也可用其他方式构造。
+集合论方法是考虑等价类的集合，把它看作 $A$ 的幂集\index{power set}的子集。
+在类型论中也可模仿这种“非谓述”构造。
+\index{impredicative!quotient}
+
+\begin{defn}
+  谓词 $P:A\to\prop$ 是关系 $R : A \times A \to \prop$ 的一个\define{等价类}
+  \indexdef{equivalence!class}%
+  ，如果仅仅存在 $a:A$ 使得对所有 $b:A$ 都有 $\eqv{R(a,b)}{P(b)}$。
+\end{defn}
+
+由于 $R$ 和 $P$ 是纯命题，等价 $\eqv{R(a,b)}{P(b)}$ 与两个蕴含 $R(a,b) \to P(b)$ 和 $P(b) \to R(a,b)$ 是同一回事。
+当然，对任意 $a:A$，有典范等价类 $P_a(b) \defeq R(a,b)$。
+
+\begin{defn}\label{def:VVquotient}
+  我们定义
+  \begin{equation*}
+    A\sslash R \defeq \setof{ P:A\to\prop | P \text{ 是 } R \text{ 的一个等价类}}.
+  \end{equation*}
+  函数 $q':A\to A\sslash R$ 定义为 $q'(a) \defeq P_a$。
+\end{defn}
+
+\begin{thm}
+  对 $A$ 上的任意等价关系 $R$，类型 $A\sslash R$ 等价于集合商 $A/R$。
+\end{thm}
+\begin{proof}
+  首先注意，若 $R(a,b)$，则由于 $R$ 是等价关系，对任意 $c:A$ 有 $R(a,c) \Leftrightarrow R(b,c)$。
+  因此由单价性有 $R(a,c) = R(b,c)$，进而由函数外延性有 $P_a=P_b$，即 $q'(a)=q'(b)$。
+  因而由 \cref{thm:quotient-ump}，得到诱导映射 $f:A/R \to A\sslash R$，使得 $f\circ q = q'$。
+
+  我们说明 $f$ 是单射且满射，从而是等价。
+  满射性直接来自 $q'$ 是满射这一事实；而后者本质上由 $A\sslash R$ 的定义成立。
+  对单射性，若 $f(x)=f(y)$，则为证明纯命题 $x=y$，由 $q$ 的满射性可假设 $x=q(a)$ 且 $y=q(b)$，其中 $a,b:A$。
+  于是对任意 $c:A$ 有 $R(a,c) = f(q(a))(c) = f(q(b))(c) = R(b,c)$，特别地 $R(a,b) = R(b,b)$。
+  但 $R(b,b)$ 有居留元，因为 $R$ 是等价关系；所以 $R(a,b)$ 也有居留元。
+  因此 $q(a)=q(b)$，从而 $x=y$。
+\end{proof}
+
+在 \cref{subsec:quotients} 中，我们将给出这个定理的另一种证明。
+注意，与 $A/R$ 不同，构造 $A\sslash R$ 会提升宇宙层级：若 $A:\UU_i$ 且 $R:A\to A\to \prop_{\UU_i}$，则在 $A\sslash R$ 的定义中还必须使用 $\prop_{\UU_i}$ 以包含所有等价类，所以 $A\sslash R : \UU_{i+1}$。
+当然，如果假设 \cref{subsec:prop-subsets} 中的命题重设宇宙公理，就可以避免这一点。
+
+\begin{rmk}\label{defn-Z}
+前两种构造给出了一般的商，但在具体情形中可能有更简单的构造。
+例如，可以把整数 \Z 定义为一个集合商
+\indexdef{integers}%
+\indexdef{number!integers}%
+%
+\[ \Z \defeq (\N \times \N)/{\eqr} \]
+%
+其中 $\eqr$ 是该等价关系定义为
+%
+\[ (a,b) \eqr (c,d) \defeq (a + d = b + c). \]
+%
+换言之，一对 $(a,b)$ 表示整数 $a-b$。
+不过，在这个情形中，等价类有\emph{典范代表元}：即形如 $(n,0)$ 或 $(0,n)$ 的代表元。
+\end{rmk}
+
+下面的引理说明，当这种情形发生时，我们并不需要上述任何一种一般商构造。
+（函数 $r:A\to A$ 称为\define{幂等的}
+\indexdef{function!idempotent}%
+\indexdef{idempotent!function}%
+，如果 $r\circ r = r$。）
+
+\begin{lem}\label{lem:quotient-when-canonical-representatives}
+  假设 $\eqr$ 是集合 $A$ 上的一个关系，且存在一个幂等函数 $r
+  : A \to A$ 使得 $\eqv{(r(x) = r(y))}{(x \eqr y)}$ 对所有 $x, y: A$.
+  （这蕴含 $\eqr$ 是等价关系。）
+  则类型
+  %
+  \begin{equation*}
+    (A/{\eqr}) \defeq \Parens{\sm{x : A} r(x) = x}
+  \end{equation*}
+  %
+  满足 $A$ 按~$\eqr$ 取集合商的泛性质，因而等价于它。
+  换言之，存在一个映射 $q : A \to (A/{\eqr})$，使得对每个集合 $B$，与 $q$ 预复合诱导等价
+  %
+  \begin{equation}
+    \label{eq:quotient-when-canonical}
+    \Parens{(A/{\eqr}) \to B} \eqvsym \Parens{\sm{g : A \to B} \prd{x, y : A} (x \eqr y) \to (g(x) = g(y))}.
+  \end{equation}
+\end{lem}
+
+\begin{proof}
+  令 $i : \prd{x : A} r(r(x)) = r(x)$ 见证 $r$ 的幂等性。
+  映射 $q : A \to (A/{\eqr})$ 定义为 $q(x) \defeq (r(x), i(x))$。
+  注意，由于 $A$ 是集合，有 $q(x)=q(y)$ 当且仅当 $r(x)=r(y)$，从而由假设，当且仅当 $x \eqr y$。
+  定义~\eqref{eq:quotient-when-canonical} 中从左到右的映射 $e$ 为
+  \[ e(f) \defeq (f \circ q, \nameless), \]
+  %
+  其中下划线 $\nameless$ 表示如下证明：若 $x, y : A$ 且 $x \eqr y$，则如上所见 $q(x)=q(y)$，因此 $f(q(x)) = f(q(y))$。
+  为说明 $e$ 是等价，考虑反向映射 $e'$，定义为
+  %
+  \[ e'(g, s) (x,p) \defeq g(x). \]
+  %
+  给定任意 $f : (A/{\eqr}) \to B$，
+  %
+  \[ e'(e(f))(x, p) \jdeq f(q(x)) \jdeq f(r(x), i(x)) = f(x, p) \]
+  %
+  其中最后一个相等成立，因为 $p : r(x) = x$，所以 $(x,p) = (r(x), i(x))$，这是由于 $A$ 是集合。
+  类似地，计算得
+  %
+  \[ e(e'(g, s)) \jdeq e(g \circ \proj{1}) \jdeq (g \circ \proj{1} \circ q, {\nameless}). \]
+  %
+  由于 $B$ 是集合，无需担心 $\nameless$ 部分；对第一分量，有
+  %
+  \[ g(\proj{1}(q(x))) \jdeq g(r(x)) = g(x), \]
+  %
+  其中最后一个等式成立，因为 $r(x) \eqr x$，且 $g$ 由假设 $s$ 尊重 $\eqr$。
+\end{proof}
+
+\begin{cor}\label{thm:retraction-quotient}
+  假设 $p:A\to B$ 是集合之间的收缩映射。
+  则 $B$ 是 $A$ 按如下等价关系 $\eqr$ 所取的商：
+  \[ (a_1 \eqr a_2) \defeq (p(a_1) = p(a_2)). \]
+\end{cor}
+\begin{proof}
+  假设 $s:B\to A$ 是 $p$ 的一个截面。
+  则 $s\circ p : A\to A$ 是一个幂等函数，并且对这个 $\eqr$ 满足 \cref{lem:quotient-when-canonical-representatives} 的条件；而 $s$ 诱导出从 $B$ 到其不动点集合的一个同构。
+\end{proof}
+
+\begin{rmk}\label{Z-quotient-by-canonical-representatives}
+\cref{lem:quotient-when-canonical-representatives} 可应用于 $\Z$，其中幂等函数 $r : \N \times \N \to \N \times \N$
+定义为
+%
+\begin{equation*}
+  r(a, b) =
+  \begin{cases}
+    (a - b, 0) & \text{if $a \geq b$,} \\
+    (0, b - a) & \text{otherwise.}
+  \end{cases}
+\end{equation*}
+%
+（即使在构造性背景下，这也是一个有效定义，因为 $\N$ 上的关系 $\geq$ 是可判定的。）
+因此，非负整数可典范地表示为 $(k,0)$，非正整数可表示为 $(0,m)$，其中 $k,m:\N$。
+这种分情形方式蕴含如下整数的“归纳原理”，它将在 \cref{cha:homotopy} 中有用。
+\index{natural numbers}%
+（照常，我们把自然数 $n$ 与相应非负整数识别起来，即与 $(n,0):\N\times\N$ 在 $\Z$ 中的像识别。）
+\end{rmk}
+
+\begin{lem}\label{thm:sign-induction}
+  \index{integers!induction principle for}%
+  \index{induction principle!for integers}%
+  假设 $P:\Z\to\type$ 是一个类型族，并且有
+  \begin{itemize}
+  \item $d_0: P(0)$,
+  \item $d_+: \prd{n:\N} P(n) \to P(\suc(n))$, 且
+  \item $d_- : \prd{n:\N} P(-n) \to P(-\suc(n))$.
+  \end{itemize}
+  则有 $f:\prd{z:\Z} P(z)$，使得
+  \begin{itemize}
+    \item $f(0) = d_0$,
+    \item $f(\suc(n)) = d_+(n,f(n))$ 对所有 $n:\N$, 且
+    \item $f(-\suc(n)) = d_-(n,f(-n))$ 对所有 $n:\N$.
+  \end{itemize}
+\end{lem}
+\begin{proof}
+  为本证明起见，令 $\Z$ 表示 $\sm{x:\N\times\N}(r(x)=x)$，其中 $r$ 是上面的幂等函数。
+  （之后可把结果传输到 $\Z$ 的任意等价定义上。）
+  令 $q:\N\times\N\to\Z$ 为商映射，如 \cref{lem:quotient-when-canonical-representatives} 中那样定义为 $q(x) = (r(x),i(x))$。
+  现在定义 $Q\defeq P\circ q:\N\times \N \to \type$。
+  沿适当相等传输给定数据，得到
+  \begin{align*}
+    d'_0 &: Q(0,0)\\
+    d'_+ &: \prd{n:\N} Q(n,0) \to Q(\suc(n),0)\\
+    d'_- &: \prd{n:\N} Q(0,n) \to Q(0,\suc(n)).
+  \end{align*}
+  还注意，由于 $q(n,m) = q(\suc(n),\suc(m))$，有诱导等价
+  \[e_{n,m}:\eqv{Q(n,m)}{Q(\suc(n),\suc(m))}.\]
+  于是可以对 $x$ 作双重归纳来构造 $g:\prd{x:\N\times \N} Q(x)$：
+  \begin{align*}
+    g(0,0) &\defeq d'_0,\\
+    g(\suc(n),0) &\defeq d'_+(n,g(n,0)),\\
+    g(0,\suc(m)) &\defeq d'_-(m,g(0,m)),\\
+    g(\suc(n),\suc(m)) &\defeq e_{n,m}(g(n,m)).
+  \end{align*}
+  现在有 $\proj1 : \Z \to \N\times\N$，并满足 $q\circ \proj1 = \idfunc$。
+  因而特别地有 $Q\circ \proj1 = P$，从而有一族等价 $s:\prd{z:\Z} \eqv{Q(\proj1(z))}{P(z)}$。
+  因此，可定义 $f(z) = s(z,g(\proj1(z)))$，得到 $f:\prd{z:\Z} P(z)$，并验证所需相等。
+\end{proof}
+
+我们有时用模式匹配语法表示由 \cref{thm:sign-induction} 得到的函数 $f:\prd{z:\Z} P(z)$，其中涉及三个情形 $d_0$、$d_+$ 和 $d_-$：
+\begin{align*}
+  f(0) &\defid d_0\\
+  f(\suc(n)) &\defid d_+(n,f(n))\\
+  f(-\suc(n)) &\defid d_-(n,f(-n))
+\end{align*}
+这里使用 $\defid$ 而不是 $\defeq$，正如我们对高阶归纳类型的路径构造子所做的那样，以表示 \cref{thm:sign-induction} 蕴含的“计算”规则只是命题相等。
+例如，用这种方式可以对任意整数 $n$ 定义一个环路的 $n$ 重连接。
+
+\begin{cor}\label{thm:looptothe}
+  \indexdef{path!concatenation!n-fold@$n$-fold}%
+  令 $A$ 为一个类型，且有 $a:A$ 与 $p:a=a$。
+  存在一个函数 $\prd{n:\Z} (a=a)$，记作 $n\mapsto p^n$，定义为
+  \begin{align*}
+    p^0 &\defid \refl{a}\\
+    p^{n+1} &\defid p^n \ct p
+    & &\text{for $n\ge 0$}\\
+    p^{n-1} &\defid p^n \ct \opp p
+    & &\text{for $n\le 0$.}
+  \end{align*}
+\end{cor}
+
+我们将在 \cref{sec:free-algebras,sec:field-rati-numb} 中进一步讨论整数。
+
+\index{set-quotient|)}%
+
+\section{代数}
+\label{sec:free-algebras}
+
+除了构造球面和胞腔复形这样的高维对象之外，高阶归纳类型在只处理集合时也非常有用。
+我们已经在 \cref{thm:set-pushout} 中看到一个例子：它们允许我们构造任意集合图式的余极限，而这在 \cref{cha:typetheory} 的基础类型论中做不到。
+研究带有代数结构的集合时，高阶归纳类型也很有用。
+
+本节以\emph{群}作为贯穿例子；它为大多数数学家所熟悉，也展示了本质现象（并且后面章节会用到）。
+不过，我们所说的大部分内容同样适用于任意代数结构。
+
+\index{monoid|(}%
+
+\begin{defn}
+  A \define{幺半群}
+  \indexdef{monoid}%
+  是一个集合 $G$，配备
+  \begin{itemize}
+  \item 一个\emph{乘法}
+    \indexdef{multiplication!in a monoid}%
+    \indexdef{multiplication!in a group}%
+    函数 $G\times G\to G$，中缀记作 $(x,y) \mapsto x\cdot y$；且
+  \item 一个\emph{单位元}
+    \indexdef{unit!of a monoid}%
+    \indexdef{unit!of a group}%
+    元素 $e:G$；使得
+  \item 对任意 $x:G$, 我们有 $x\cdot e = x$ 且 $e\cdot x = x$; 且
+  \item 对任意 $x,y,z:G$, 我们有 $x\cdot (y\cdot z) = (x\cdot y)\cdot z$.
+    \index{associativity!in a monoid}%
+    \index{associativity!in a group}%
+  \end{itemize}
+  A \define{群}
+  \indexdef{group}%
+  是一个幺半群 $G$，配备
+  \begin{itemize}
+  \item 一个\emph{取逆}函数 $i:G\to G$，记作 $x\mapsto \opp x$；使得
+    \index{inverse!in a group}%
+  \item 对任意 $x:G$ 我们有 $x\cdot \opp x = e$ 且 $\opp x \cdot x = e$.
+  \end{itemize}
+\end{defn}
+
+\begin{rmk}\label{rmk:infty-group}
+注意，我们要求群是集合。
+可以考虑更一般的“$\infty$-群”概念%
+\index{.infinity-group@$\infty$-group}
+，它不必是集合；但这会把我们带得太远。
+按当前定义，我们可以预期所得“群论”的行为类似于集合论数学中的群论（但要注意，除非假设 \LEM{}，它会是“构造性”的群论）。\index{mathematics!constructive}
+\end{rmk}
+
+\begin{eg}
+  自然数 \N 在加法下是幺半群，单位元为 $0$；在乘法下也是幺半群，单位元为 $1$。
+  若以显然方式定义整数 \Z 上的算术运算，则照常它们在加法下成群，在乘法下成幺半群（当然，也成环）。
+  例如，若 $u, v \in \Z$ 分别由 $(a,b)$ 和 $(c,d)$ 表示，则 $u + v$ 由 $(a + c, b + d)$ 表示，$-u$ 由 $(b, a)$ 表示，而 $u v$ 由 $(a c + b d, a d + b c)$ 表示。
+\end{eg}
+
+\begin{eg}\label{thm:homotopy-groups}
+  我们在 \cref{sec:equality} 中本质上已经观察到：若 $(A,a)$ 是带点类型，则其环路空间\index{loop space} $\Omega(A,a)\defeq (\id[A]aa)$ 拥有群的全部结构，只是它一般不是集合。
+  它应当是 \cref{rmk:infty-group} 所说意义下的“$\infty$-群”，但也可以通过截断把它变成群。
+  具体地，把基于 $a:A$ 的 $A$ 的\define{基本群}
+  \indexsee{group!fundamental}{fundamental group}%
+  \indexdef{fundamental!group}%
+  定义为
+  \[\pi_1(A,a)\defeq \trunc0{\Omega(A,a)}.\]
+  它继承群结构；例如，乘法 $\pi_1(A,a) \times \pi_1(A,a) \to \pi_1(A,a)$ 可从路径连接出发，对截断作双重归纳来定义。
+
+  更一般地，$(A,a)$ 的\define{第 $n$ 同伦群}
+  \index{homotopy!group}%
+  \indexsee{group!homotopy}{homotopy group}%
+  是 $\pi_n(A,a)\defeq \trunc0{\Omega^n(A,a)}$。
+  \index{loop space!iterated}%
+  当 $n\ge 1$ 时，有 $\pi_n(A,a) = \pi_1(\Omega^{n-1}(A,a))$，所以它也是群。
+  （当 $n=0$ 时，有 $\pi_0(A) \jdeq \trunc0 A$，它不是群。）
+  此外，Eckmann--Hilton 论证\index{Eckmann--Hilton argument}（\cref{thm:EckmannHilton}）蕴含若 $n\ge 2$，则 $\pi_n(A,a)$ 是\emph{阿贝尔}\index{group!abelian}群，即对所有 $x,y$ 有 $x\cdot y = y\cdot x$。
+  \cref{cha:homotopy} 将主要研究这些群。
+\end{eg}
+
+\index{algebra!free}%
+\index{free!algebraic structure}%
+群论中的一个重要概念，是由一个集合生成的\emph{自由群}，或更一般地，由生成元\index{generator!of a group}和关系\emph{表现}出的群。
+众所周知，在类型论中，\emph{某些}自由代数对象可用\emph{普通}归纳类型定义。
+\symlabel{lst-freemonoid}%
+\indexdef{type!of lists}%
+\indexsee{list type}{type, of lists}%
+\index{monoid!free|(}%
+例如，集合 $A$ 上的自由幺半群可识别为 $A$ 的元素所成的\emph{有限列表}\index{finite!lists, type of}类型 $\lst A$，它由以下构造子归纳生成：
+\begin{itemize}
+\item 一个构造子 $\nil:\lst A$, 且
+\item 对每个 $\ell:\lst A$ 且 $a:A$, 一个元素 $\cons(a,\ell):\lst A$.
+\end{itemize}
+有一个显然的包含 $\eta : A\to \lst A$，定义为 $a\mapsto \cons(a,\nil)$。
+$\lst A$ 上的幺半群运算是连接，递归定义为
+\begin{align*}
+  \nil \cdot \ell &\defeq \ell\\
+  \cons (a,\ell_1) \cdot \ell_2 &\defeq \cons(a, \ell_1\cdot\ell_2).
+\end{align*}
+用 $\lst A$ 的归纳原理不难证明，$\lst A$ 是集合，且列表连接满足结合律
+\index{associativity!of list concatenation}%
+并以 $\nil$ 为单位元。
+因此，$\lst A$ 是幺半群。
+
+\begin{lem}\label{thm:free-monoid}
+  \indexsee{free!monoid}{monoid, free}%
+  对任意集合 $A$，类型 $\lst A$ 是 $A$ 上的自由幺半群。
+  换言之，对任意幺半群 $G$，与 $\eta$ 复合给出一个等价
+  \[ \eqv{\hom_{\mathrm{Monoid}}(\lst A,G)}{(A\to G)}, \]
+  其中 $\hom_{\mathrm{Monoid}}(\blank,\blank)$ 表示幺半群同态的集合（即保持乘法和单位元的函数）。
+  \indexdef{homomorphism!monoid}%
+  \indexdef{monoid!homomorphism}%
+\end{lem}
+\begin{proof}
+  给定 $f:A\to G$，通过递归定义 $\bar{f}:\lst A \to G$：
+  \begin{align*}
+    \bar{f}(\nil) &\defeq e\\
+    \bar{f}(\cons(a,\ell)) &\defeq f(a) \cdot \bar{f}(\ell).
+  \end{align*}
+  通过归纳不难证明 $\bar{f}$ 是幺半群同态，并且 $f\mapsto \bar f$ 是 $(\blank\circ \eta)$ 的拟逆；见 \cref{ex:free-monoid}。
+\end{proof}
+
+\index{monoid!free|)}%
+
+自由幺半群的这种构造之所以可行，本质上是因为自由幺半群的元素有可计算的典范形式，即有限列表。
+然而，其他自由（以及由表现给出的）代数结构，例如群，其元素一般没有\emph{可计算}的典范形式。
+例如，在群表现中，词的相等在算法上\index{algorithm}不可判定。
+不过，我们仍可把自由代数对象描述为\emph{高阶}归纳类型，只需把所有公理性等式声明为路径构造子。
+
+\indexsee{free!group}{group, free}%
+\index{group!free|(}%
+例如，令 $A$ 为集合，定义高阶归纳类型 $\freegroup{A}$，具有如下生成元。
+\begin{itemize}
+\item 一个函数 $\eta:A\to \freegroup{A}$。
+\item 一个函数 $m: \freegroup{A} \times \freegroup{A} \to \freegroup{A}$。
+\item 一个元素 $e:\freegroup{A}$。
+\item 一个函数 $i:\freegroup{A} \to \freegroup{A}$。
+\item 对每个 $x,y,z:\freegroup{A}$，一个相等 $m(x,m(y,z)) = m(m(x,y),z)$。
+\item 对每个 $x:\freegroup{A}$，相等 $m(x,e) = x$ 和 $m(e,x) = x$。
+\item 对每个 $x:\freegroup{A}$，相等 $m(x,i(x)) = e$ 和 $m(i(x),x) = e$。
+\item $0$-截断构造子：对任意 $x,y:\freegroup{A}$ 和 $p,q:x=y$，有 $p=q$。
+\end{itemize}
+第一个构造子说明 $A$ 映入 $\freegroup{A}$。
+接下来的三个构造子给出 $\freegroup{A}$ 的群运算：乘法、单位元和取逆。
+再后面的三个构造子断言群公理：结合性\index{associativity}、单位律和逆元律。
+最后一个构造子断言 $\freegroup{A}$ 是集合。
+
+因此，$\freegroup{A}$ 是一个群。
+并且不难证明：
+
+\begin{thm}
+  \index{universal!property!of free group}%
+  $\freegroup{A}$ 是 $A$ 上的自由群。
+  换言之，对任意（集合）群 $G$，与 $\eta:A\to \freegroup{A}$ 复合决定一个等价
+  \[ \hom_{\mathrm{Group}}(\freegroup{A},G) \eqvsym (A\to G) \]
+  其中 $\hom_{\mathrm{Group}}(\blank,\blank)$ 表示两个群之间群同态的集合。
+  \indexdef{group!homomorphism}%
+  \indexdef{homomorphism!group}%
+\end{thm}
+\begin{proof}
+  高阶归纳类型 $\freegroup{A}$ 的递归原理\emph{恰好}说，若 $G$ 是群且有 $f:A\to G$，则有 $\bar{f}:\freegroup{A} \to G$。
+  它的计算规则说 $\bar{f}\circ \eta \jdeq f$，并且 $\bar f$ 是群同态。
+  因此，$(\blank\circ \eta) :  \hom_{\mathrm{Group}}(\freegroup{A},G) \to (A\to G)$ 有右逆。
+  用 $\freegroup{A}$ 的归纳原理也不难说明它有左逆。
+\end{proof}
+
+\index{acceptance}
+值得退一步看看我们刚刚做了什么。
+我们证明了任意集合上的自由群存在，却\emph{没有}给出它的显式构造。
+本质上，我们只需写下它应满足的泛性质。
+在集合论中，可以通过调用伴随函子定理\index{adjoint!functor theorem}这样的黑箱得到类似结果；而类型论把这种构造内置进数学基础中。
+
+当然，有时也需要自由代数结构的具体描述。
+对自由群来说，可以用商给出一个。
+考虑 $\lst{A+A}$，其中在 $A+A$ 中把 $\inl(a)$ 记作 $a$，把 $\inr(a)$ 记作 $\hat{a}$（意在代表 $a$ 的形式逆）。
+$\lst{A+A}$ 的元素就是 $A$ 上自由群的\emph{词}。
+
+\begin{thm}
+  令 $A$ 为集合，并令 $\freegroupx{A}$ 为 $\lst{A+A}$ 按如下关系取集合商：
+  \begin{align*}
+    (\dots,a_1,a_2,\widehat{a_2},a_3,\dots) &=
+    (\dots,a_1,a_3,\dots)\\
+    (\dots,a_1,\widehat{a_2},a_2,a_3,\dots) &=
+    (\dots,a_1,a_3,\dots).
+  \end{align*}
+  则 $\freegroupx{A}$ 也是集合 $A$ 上的自由群。
+\end{thm}
+\begin{proof}
+  首先说明 $\freegroupx{A}$ 是群。
+  我们已经看到 $\lst{A+A}$ 是幺半群；声称这个幺半群结构下降到商上。
+  通过双重商递归定义 $\freegroupx{A} \times \freegroupx{A} \to \freegroupx{A}$；只需检查给定关系生成的等价关系被列表连接保持。
+  类似地，通过商归纳证明结合律和单位律。
+
+  为了在 $\freegroupx{A}$ 上定义逆，先对列表递归定义 $\mathsf{reverse}:\lst B\to\lst B$：
+  \begin{align*}
+    \mathsf{reverse}(\nil) &\defeq \nil,\\
+    \mathsf{reverse}(\cons(b,\ell))&\defeq \mathsf{reverse}(\ell)\cdot \cons(b,\nil).
+  \end{align*}
+  现在通过商递归定义 $i:\freegroupx{A}\to \freegroupx{A}$，它在列表 $\ell:\lst{A+A}$ 上的作用是交换 $A$ 的两个副本并反转列表。
+  这保持该关系，因此下降到商上。
+  还可以通过归纳证明对 $x:\freegroupx{A}$ 有 $i(x) \cdot x = e$。
+  首先，商归纳允许我们假设 $x$ 来自某个 $\ell:\lst{A+A}$，然后作列表归纳；若把商映射记为 $q:\lst{A+A}\to \freegroupx{A}$，各情形为
+  \begin{align*}
+    i(q(\nil)) \ct q(\nil) &= q(\nil) \ct q(\nil)\\
+    &= q(\nil)\\
+    i(q(\cons(a,\ell))) \ct q(\cons(a,\ell)) &= i(q(\ell)) \ct q(\cons(\hat{a},\nil)) \ct q(\cons(a,\ell))\\
+    &= i(q(\ell)) \ct q(\cons(\hat{a},\cons(a,\ell)))\\
+    &= i(q(\ell)) \ct q(\ell)\\
+    &= q(\nil). \tag{由归纳假设}
+  \end{align*}
+  （这里省略了若干关于列表连接行为等的相当显然的引理。）
+
+  这完成了 $\freegroupx{A}$ 是群的证明。
+  现在若 $G$ 是任意群并给定函数 $f:A\to G$，可定义 $A+A\to G$：在 $A$ 的第一个副本上取 $f$，在第二个副本上取 $f$ 后接 $G$ 的取逆映射。
+  由于 $G$ 是幺半群，可得到幺半群同态 $\lst{A+A} \to G$。
+  又由于 $G$ 是群，这个映射尊重该关系，因此下降为映射 $\freegroupx{A}\to G$。
+  不难证明它是群同态，并且是唯一一个限制到 $A$ 上等于 $f$ 的群同态。
+\end{proof}
+
+\index{monoid|)}%
+
+若 $A$ 有可判定相等\index{decidable!equality}（例如，若假设排中律），则定义 $\freegroupx{A}$ 的商可由 \cref{lem:quotient-when-canonical-representatives} 中的一个幂等函数得到。
+回忆词只是 $\lst{A+A}$ 的一个元素；称一个词是\define{约化的}
+\indexdef{reduced word in a free group}
+，如果它不含形如 $(a,\hat a)$ 或 $(\hat a,a)$ 的相邻对。
+当 $A$ 有可判定相等时，不难定义一个词的\define{约化}
+\index{reduction!of a word in a free group}%
+，它是生成相应商的幂等函数；细节留给读者。
+
+若 $A\defeq \unit$，则它有可判定相等，而一个约化词必须全由 $\ttt$ 组成，或全由 $\hat{\ttt}$ 组成。
+因此，$\unit$ 上的自由群等价于整数 \Z，其中 $0$ 对应 $\nil$，正整数 $n$ 对应由 $n$ 个 $\ttt$ 组成的约化词，负整数 $(-n)$ 对应由 $n$ 个 $\hat{\ttt}$ 组成的约化词。
+当然，也可以直接证明 \Z 具有 $\freegroup{\unit}$ 的泛性质。
+
+\begin{rmk}\label{thm:freegroup-nonset}
+  在 $\freegroup{A}$ 与 $\freegroupx{A}$ 的构造以及它们泛性质的证明中，没有任何地方使用了 $A$ 是集合的假设。
+  因此，实际上可以在任意类型上构造自由群。
+  比较泛性质可知 $\eqv{\freegroup{A}}{\freegroup{\trunc0A}}$。
+\end{rmk}
+
+\index{group!free|)}%
+
+\index{algebra!colimits of}%
+也可以用高阶归纳类型构造代数对象的余极限。
+例如，设 $f:G\to H$ 和 $g:G\to K$ 是群同态。
+它们在群范畴中的推出称为\define{带合并的自由积}
+\indexdef{amalgamated free product}%
+\indexdef{free!product!amalgamated}%
+$H *_G K$，可构造为由以下构造子生成的高阶归纳类型：
+\begin{itemize}
+\item 函数 $h:H\to H *_G K$ 和 $k:K\to H *_G K$。
+\item 群的运算和公理，像 $\freegroup{A}$ 的定义中那样。
+\item 断言 $h$ 与 $k$ 是群同态的公理。
+\item 对 $x:G$，有 $h(f(x)) = k(g(x))$。
+\item $0$-截断构造子。
+\end{itemize}
+另一方面，也可以把它显式构造为 $\lst{H+K}$ 按如下关系取集合商：
+\begin{align*}
+  (\dots, x_1, x_2, \dots) &= (\dots, x_1\cdot x_2, \dots)
+  & &\text{for $x_1,x_2:H$}\\
+  (\dots, y_1, y_2, \dots) &= (\dots, y_1\cdot y_2, \dots)
+  & &\text{for $y_1,y_2:K$}\\
+  (\dots, 1_G, \dots) &= (\dots, \dots) &&  \\
+  (\dots, 1_H, \dots) &= (\dots, \dots) &&  \\
+  (\dots, f(x), \dots) &= (\dots, g(x), \dots)
+  & &\text{for $x:G$.}
+\end{align*}
+证明留给读者。
+在 $G$ 是平凡群的特殊情形中，最后一个关系不必要，于是得到\define{自由积}
+\indexdef{free!product}%
+$H*K$，即群范畴中的余积。
+（这个记号不幸地与 \cref{sec:colimits} 中类型的\emph{接合}记号冲突，但上下文通常能消除歧义。）
+
+\index{presentation!of a group}%
+注意，由\emph{表现}定义的群可看作余极限的一个特例。
+假设给定一个集合（或更一般的类型）$A$，以及一对函数 $R\rightrightarrows \freegroup{A}$。
+把 $R$ 看作“关系”的类型，这两个函数把每个关系分别指定为要令其相等的两个词。
+例如，在表现 $\langle a \mid a^2 = e \rangle$ 中，有 $A\defeq \unit$ 和 $R\defeq \unit$，而两个态射 $R\rightrightarrows \freegroup{A}$ 分别选出列表 $(a,a)$ 和空列表 $\nil$。
+于是由自由群的泛性质，得到一对群同态 $\freegroup{R} \rightrightarrows \freegroup{A}$。
+它们在群范畴中的余等化子可像推出那样构造，正是由这个表现给出的群。
+
+\mentalpause
+
+注意，这类构造只适用于\emph{代数}理论，\index{theory!algebraic}即其公理都是关于给定签名\index{signature!of an algebraic theory}中的变量、常量和运算的（全称量化）等式的理论。
+它们也可以修改后用于所谓\emph{本质代数理论}：\index{theory!essentially algebraic}其中某些运算只在由先前运算之间相等所指定的定义域上部分定义。
+但它们不适用于域论；在域论中，“取逆”运算只在由先前运算之间的\emph{分离性} $\#$ 指定的定义域 $\setof{x | x \mathrel{\#} 0}$ 上部分定义，见 \cref{RD-inverse-apart-0}。
+事实上，众所周知，域范畴没有初始对象。
+\index{initial!field}%
+
+另一方面，这些构造同样适用于\emph{无穷元}\index{infinitary!algebraic theory}代数理论，其中“运算”可以取得无限多个输入。
+在这种情形中，除非假设选择公理，否则任意表现的自由代数或代数余极限未必能作为简单商得到。
+这意味着高阶归纳类型显著增强了构造性类型论（未必体现在证明论强度上，而是体现在实际表达能力上），并且在某些方面确实强于不带选择公理的 Zermelo--Fraenkel\index{set theory!Zermelo--Fraenkel} 集合论~\cite{blass:freealg}。
+% 我们将 see an 例 of this in \cref{sec:ordinals}.
+
+
+\section{平展引理}
+\label{sec:flattening}
+
+如我们将在 \cref{cha:homotopy} 中看到的，把高阶归纳类型与单价性结合起来会产生很有力的结果。
+其主要机制是：若 $W$ 是一个高阶归纳类型，且 \UU 是一个类型宇宙，则可以用 $W$ 的递归原理定义类型族 $P:W\to \UU$。
+当递归原理处理 $W$ 的路径构造子时，我们需要在 \UU 中给出路径，而这正是单价性发挥作用的地方。
+
+例如，假设有一个类型 $X$ 和一个自等价 $e:\eqv X X$。
+那么可以用 $\Sn^1$-递归定义类型族 $P:\Sn^1 \to \UU$：
+\begin{equation*}
+  P(\base) \defeq X
+  \qquad\text{and}\qquad
+  \ap P\lloop \defid \ua(e).
+\end{equation*}
+于是类型 $X$ 作为基点上方的纤维 $P(\base)$ 出现。
+自等价 $e$ 在 $P$ 中稍微隐蔽一些，但如下引理说明它可以通过沿 \lloop 传输提取出来。
+
+\begin{lem}\label{thm:transport-is-given}
+  给定 $B:A\to\type$、$x,y:A$、一条路径 $p:x=y$ 以及等价 $e:\eqv{B(x)}{B(y)}$，若 $\ap{B}p = \ua(e)$，则对任意 $u:B(x)$ 有
+  \begin{align*}
+    \transfib{B}{p}{u} &= e(u).
+  \end{align*}
+\end{lem}
+\begin{proof}
+  应用 \cref{thm:transport-is-ap}，我们有
+  \begin{align*}
+    \transfib{B}{p}{u} &= \idtoeqv(\ap{B}p)(u)\\
+    &= \idtoeqv(\ua(e))(u)\\
+    &= e(u).\qedhere
+  \end{align*}
+\end{proof}
+
+我们之前已经见过通过递归定义的类型族：在 \cref{sec:compute-coprod,sec:compute-nat} 中，我们用它们刻画普通归纳类型的恒等类型。
+在 \cref{cha:homotopy} 中，我们将用类似思想计算高阶归纳类型的同伦群。
+
+本节描述一个关于这类类型族的一般引理，它在后文会很有用。
+我们称它为\define{平展引理}：
+\indexdef{flattening lemma}%
+\indexdef{lemma!flattening}%
+它说，如果 $P:W\to\UU$ 像上面那样递归定义，那么其总空间 $\sm{x:W} P(x)$ 等价于一个“平展后”的高阶归纳类型；后者的构造子可由 $W$ 的构造子和 $P$ 的定义推出。
+（从范畴论角度看，$\sm{x:W} P(x)$ 是 $P$ 的“Grothendieck\index{Grothendieck construction} 构造”，而平展引理把它的泛性质表达为一个“松弛\index{lax colimit}余极限”。不过，由于同伦类型论中的类型（如 $W$）在范畴论上对应 $\infty$-群胚（所有路径均可逆），在此情形下松弛余极限与伪余极限相同。）
+
+这里证明平展引理的一个一般情形，它直接推出许多特例，并提示证明其他情形的方法。
+假设有 $A,B:\type$ 和 $f,g:B\to{}A$，且高阶归纳类型 $W$ 由以下构造子生成：
+\begin{itemize}
+\item $\cc:A\to{}W$ 且
+\item $\pp:\prd{b:B} (\cc(f(b))=_W\cc(g(b)))$.
+\end{itemize}
+因此，$W$ 是 $f$ 与 $g$ 的\define{（同伦）余等化子}
+\indexdef{coequalizer}%
+\indexdef{type!coequalizer}%
+。
+借助二元和（余积）与依赖和（$\Sigma$-类型），许多有趣的非递归高阶归纳类型都能表示成这种形式。所有点构造子都被打包进类型 $A$，所有路径构造子都被打包进类型 $B$。
+例如:
+\begin{itemize}
+\item 圆 $\Sn^1$ 可由 $A\defeq \unit$ 和 $B\defeq \unit$ 表示，其中 $f$ 与 $g$ 都是恒等映射。
+\item $j:X\to Y$ 与 $k:X\to Z$ 的推出可由 $A\defeq Y+Z$ 和 $B\defeq X$ 表示，其中 $f\defeq \inl \circ j$ 且 $g\defeq \inr\circ k$。
+\end{itemize}
+现在再假设
+\begin{itemize}
+\item $C:A\to\type$ 是 $A$ 上的一个类型族，且
+\item $D:\prd{b:B}\eqv{C(f(b))}{C(g(b))}$ 是 $B$ 上的一族等价。
+\end{itemize}
+递归定义类型族 $P : W\to\type$ 为
+\begin{align*}
+  P(\cc(a)) &\defeq C(a)\\
+  \map{P}{\pp(b)} &\defid \ua(D(b)).
+\end{align*}
+令 \Wtil 为由以下构造子生成的高阶归纳类型：
+\begin{itemize}
+\item $\cct:\prd{a:A} C(a) \to \Wtil$ 且
+\item $\ppt:\prd{b:B}{y:C(f(b))} (\cct(f(b),y)=_{\Wtil}\cct(g(b),D(b)(y)))$.
+\end{itemize}
+
+平展引理是:
+
+\begin{lem}[平展引理]\label{thm:flattening}
+  在上述情形中，我们有
+  \[ \eqvspaced{\Parens{\sm{x:W} P(x)}}{\widetilde{W}}. \]
+\end{lem}
+
+\index{universal!property!of dependent pair type}%
+如上所述，这个等价可看作表达 $\sm{x:W} P(x)$ 作为 $W$ 上 $P$ 的“松弛\index{lax colimit}余极限”的泛性质。
+它也可看作余极限的\emph{稳定性与下降}性质的一部分，而这一性质刻画高阶拓扑斯。%
+\index{.infinity1-topos@$(\infty,1)$-topos}%
+\index{stability!and descent}%
+
+对 \cref{thm:flattening} 的证明占据本节余下部分。
+它有些技术性，初读时可以跳过。
+但它也是“证明相关数学”的一个好例子，
+\index{mathematics!proof-relevant}%
+因此建议二读时再看。
+
+证明思路是说明 $\sm{x:W} P(x)$ 与 \Wtil 具有相同泛性质。
+先说明它带有 $\cct$ 和 $\ppt$ 的类似构造子。
+
+\begin{lem}\label{thm:flattening-cp}
+  存在函数
+  \begin{itemize}
+  \item $\cct':\prd{a:A} C(a) \to \sm{x:W} P(x)$ 且
+  \item $\ppt':\prd{b:B}{y:C(f(b))} \Big(\cct'(f(b),y)=_{\sm{w:W}P(w)}\cct'(g(b),D(b)(y))\Big)$.
+  \end{itemize}
+\end{lem}
+\begin{proof}
+  第一个函数很容易：定义 $\cct'(a,x) \defeq (\cc(a),x)$，并注意按定义 $P(\cc(a))\jdeq C(a)$。
+  对第二个函数，假设给定 $b:B$ 与 $y:C(f(b))$；我们必须给出一个相等
+  \[ (\cc(f(b)),y) = (\cc(g(b)),D(b)(y)). \]
+  由于有 $\pp(b):\cc(f(b))=\cc(g(b))$，由 $\Sigma$-类型中的相等，只需给出 $\trans{\pp(b)}{y} = D(b)(y)$。
+  这由 \cref{thm:transport-is-given} 以及 $P$ 的定义推出。
+\end{proof}
+
+如下引理说明，要定义 $\sm{w:W} P(w)$ 上一个类型族的截面，只需给出与 \Wtil 情形类似的数据。
+
+\begin{lem}\label{thm:flattening-rect}
+  假设 $Q:\big(\sm{x:W} P(x)\big) \to \type$ 是一个类型族，并且给定
+  \begin{itemize}
+  \item $c : \prd{a:A}{x:C(a)} Q(\cct'(a,x))$ 且
+  \item $p : \prd{b:B}{y:C(f(b))} \Big(\trans{\ppt'(b,y)}{c(f(b),y)} = c(g(b),D(b)(y))\Big)$. %_{Q(\cct'(g(b),D(b)(y)))}
+  \end{itemize}
+  则存在 $k:\prd{z:\sm{w:W} P(w)} Q(z)$，使得 $k(\cct'(a,x)) \jdeq c(a,x)$。
+\end{lem}
+\begin{proof}
+  假设给定 $w:W$ 与 $x:P(w)$；我们必须构造元素 $k(w,x):Q(w,x)$。
+  对 $w$ 归纳，只需考虑两个情形。
+  当 $w\jdeq \cc(a)$ 时，我们有 $x:C(a)$，因此 $c(a,x):Q(\cc(a),x)$ 正是所需。
+  （定义的这一部分也保证了所述计算规则成立。）
+
+  现在必须说明，对任意 $b:B$，这个定义在沿 $\pp(b)$ 传输时得到保持。
+  由于我们对每个 $w:W$ 定义的是类型为 $\prd{x:P(w)} Q(w,x)$ 的函数，由 \cref{thm:dpath-forall}，只需说明对任意 $y:C(f(b))$，有
+  \[ \transfib{Q}{\pairpath(\pp(b),\refl{\trans{\pp(b)}{y}})}{c(f(b),y)} = c(g(b),\trans{\pp(b)}{y}). \]
+  令 $q:\trans{\pp(b)}{y} = D(b)(y)$ 为由 \cref{thm:transport-is-given} 得到的路径。
+  则有
+  \begin{align}
+    c(g(b),\trans{\pp(b)}{y})
+    &= \transfib{x\mapsto Q(\cct'(g(b),x))}{\opp{q}}{c(g(b),D(b)(y))}
+    \tag{由 $\opp{\apdfunc{x\mapsto c(g(b),x)}(\opp q)}$} \\
+    &= \transfib{Q}{\apfunc{x\mapsto \cct'(g(b),x)}(\opp q)}{c(g(b),D(b)(y))}
+    \tag{由 \cref{thm:transport-compose}}.
+  \end{align}
+  因此，只需证明
+  \begin{multline*}
+    \Transfib{Q}{\pairpath(\pp(b),\refl{\trans{\pp(b)}{y}})}{c(f(b),y)} = {}\\
+    \Transfib{Q}{\apfunc{x\mapsto \cct'(g(b),x)}(\opp q)}{c(g(b),D(b)(y))}.
+  \end{multline*}
+  把右侧的传输移到另一边并合并两次传输后，这等价于
+  %
+  \begin{narrowmultline*}
+    \Transfib{Q}{\pairpath(\pp(b),\refl{\trans{\pp(b)}{y}}) \ct
+      \apfunc{x\mapsto \cct'(g(b),x)}(q)}{c(f(b),y)} =
+    \narrowbreak
+    c(g(b),D(b)(y)).
+  \end{narrowmultline*}
+  %
+  然而，我们有
+  \begin{multline*}
+    \pairpath(\pp(b),\refl{\trans{\pp(b)}{y}}) \ct \apfunc{x\mapsto \cct'(g(b),x)}(q)
+    = {} \\
+    \pairpath(\pp(b),\refl{\trans{\pp(b)}{y}}) \ct \pairpath(\refl{\cc(g(b))},q)
+    = \pairpath(\pp(b),q)
+    = \ppt'(b,y)
+  \end{multline*}
+  因而构造由假设 $p(b,y)$ 完成；它的类型正是
+  \[ \transfib{Q}{\ppt'(b,y)}{c(f(b),y)} = c(g(b),D(b)(y)). \qedhere \]
+\end{proof}
+
+\cref{thm:flattening-rect} \emph{几乎}给出了 $\sm{w:W}P(w)$ 与 \Wtil 相同的归纳原理。
+缺少的一点是等式 $\apdfunc{k}(\ppt'(b,y)) = p(b,y)$。
+为了证明这一点，需要分析 \cref{thm:flattening-rect} 的证明，而这当然就是 $k$ 的定义。
+
+这样做应当可行，但事实表明我们只需要非依赖递归原理的这些计算规则。
+因此，现在给出递归子的一个稍微简单些的直接构造，并证明其计算规则。
+
+\begin{lem}\label{thm:flattening-rectnd}
+  假设 $Q$ 是一个类型，并且有
+  \begin{itemize}
+  \item $c : \prd{a:A} C(a) \to Q$ 且
+  \item $p : \prd{b:B}{y:C(f(b))} \Big(c(f(b),y) =_Q c(g(b),D(b)(y))\Big)$.
+  \end{itemize}
+  则存在 $k:\big(\sm{w:W} P(w)\big) \to Q$，使得 $k(\cct'(a,x)) \jdeq c(a,x)$。
+\end{lem}
+\begin{proof}
+  如 \cref{thm:flattening-rect} 中那样，我们通过对 $w:W$ 归纳来定义 $k(w,x)$。
+  当 $w\jdeq \cc(a)$ 时，定义 $k(\cc(a),x)\defeq c(a,x)$。
+  现在由 \cref{thm:dpath-arrow}，只需对 $b:B$ 与 $y:C(f(b))$ 考虑复合路径
+  \begin{equation}\label{eq:flattening-rectnd}
+    \transfib{x\mapsto Q}{\pp(b)}{c(f(b),y)}
+    = c(g(b),\transfib{P}{\pp(b)}{y})
+  \end{equation}
+  %
+  它由如下复合定义：
+  %
+  \begin{align}
+    \transfib{x\mapsto Q}{\pp(b)}{c(f(b),y)}
+    &= c(f(b),y) \tag{由 \cref{thm:trans-trivial}}\\
+    &= c(g(b),D(b)(y)) \tag{由 $p(b,y)$}\\
+    &= c(g(b),\transfib{P}{\pp(b)}{y}). \tag{由 \cref{thm:transport-is-given}}
+  \end{align}
+  计算规则 $k(\cct'(a,x)) \jdeq c(a,x)$ 像前面一样按定义成立。
+\end{proof}
+
+对第二个计算规则，需要如下引理。
+
+\begin{lem}\label{thm:ap-sigma-rect-path-pair}
+  令 $Y:X\to\type$ 为类型族，且令 $k:(\sm{x:X}Y(x)) \to Z$ 由一个柯里化函数 $d:\prd{x:X} Y(x)\to Z$ 按分量定义为 $k(x,y) \defeq d(x)(y)$。
+  则对任意 $s:\id[X]{x_1}{x_2}$、任意 $y_1:Y(x_1)$ 与 $y_2:Y(x_2)$，以及路径 $r:\trans{s}{y_1}=y_2$，路径
+  \[\apfunc k (\pairpath(s,r)) :k(x_1,y_1) = k(x_2,y_2)\]
+  等于如下复合：
+  \begin{align}
+    k(x_1,y_1)
+    &\jdeq d(x_1)(y_1) \notag\\
+    &= \transfib{x\mapsto Z}{s}{d(x_1)(y_1)}
+    \tag{由 $\opp{\text{(\cref{thm:trans-trivial})}}$}\\
+    &= \transfib{x\mapsto Z}{s}{d(x_1)(\trans{\opp s}{\trans{s}{y_1}})}
+    \notag\\
+    &= \big(\transfib{x\mapsto (Y(x)\to Z)}{s}{d(x_1)}\big)(\trans{s}{y_1})
+    \tag{由~\eqref{eq:transport-arrow}}\\
+    &= d(x_2)(\trans{s}{y_1})
+    \tag{由 $\happly(\apdfunc{d}(s))(\trans{s}{y_1}$}\\
+    &= d(x_2)(y_2)
+    \tag{由 $\apfunc{d(x_2)}(r)$}\\
+    &\jdeq k(x_2,y_2).
+    \notag
+  \end{align}
+\end{lem}
+\begin{proof}
+  对 $s$ 和 $r$ 作路径归纳后，两个相等都化为自反性。
+\end{proof}
+
+乍看之下，\cref{thm:ap-sigma-rect-path-pair} 的陈述如此复杂，而证明却如此简单，可能有些出人意料。
+复杂性的原因在于要保证陈述良定：$\apfunc k (\pairpath(s,r))$ 与被声称等于它的复合路径必须有相同的起点和终点。
+一旦做到这一点，证明就只是简单的路径归纳。
+
+\begin{lem}\label{thm:flattening-rectnd-beta-ppt}
+  在 \cref{thm:flattening-rectnd} 的情形中，有 $\apfunc{k}(\ppt'(b,y)) = p(b,y)$。
+\end{lem}
+\begin{proof}
+  回忆 $\ppt'(b,y) \defeq \pairpath(\pp(b),q)$，其中 $q:\trans{\pp(b)}{y} = D(b)(y)$ 来自 \cref{thm:transport-is-given}。
+  因此，由于 $k$ 是按分量定义的，可用 \cref{thm:ap-sigma-rect-path-pair} 计算 $\apfunc{k}(\ppt'(b,y))$，其中
+  \begin{align*}
+    x_1 &\defeq \cc(f(b)) & y_1 &\defeq y\\
+    x_2 &\defeq \cc(g(b)) & y_2 &\defeq D(b)(y)\\
+    s &\defeq \pp(b)      &   r &\defeq q.
+  \end{align*}
+  柯里化函数 $d:\prd{w:W} P(w) \to Q$ 是通过对 $w:W$ 归纳定义的；
+  要应用 \cref{thm:ap-sigma-rect-path-pair}，需要理解 $\apfunc{d(x_2)}(r)$ 和 $\happly(\apdfunc{d}(s),\trans s {y_1})$。
+
+  对第一个，由于 $d(\cc(a),x)\jdeq c(a,x)$，有
+  \[ \apfunc{d(x_2)}(r) \jdeq \apfunc{c(g(b),-)}(q). \]
+  对第二个，$W$ 的归纳原理的计算规则告诉我们，$\apdfunc{d}(\pp(b))$ 等于复合~\eqref{eq:flattening-rectnd} 沿 \cref{thm:dpath-arrow} 的等价所得之物。
+  因此，\cref{thm:dpath-arrow} 中给出的计算规则蕴含 $\happly(\apdfunc{d}(\pp(b)),\trans {\pp(b)}{y})$ 等于复合
+  \begin{align}
+    \big(\trans{\pp(b)}{c(f(b),-)}\big)(\trans {\pp(b)}{y})
+    &= \trans{\pp(b)}{c(f(b),\trans{\opp {\pp(b)}}{\trans {\pp(b)}{y}})}
+    \tag{由~\eqref{eq:transport-arrow}}\\
+    &= \trans{\pp(b)}{c(f(b),y)}
+    \notag \\
+    &= c(f(b),y)
+    \tag{由 \cref{thm:trans-trivial}}\\
+    &= c(g(b),D(b)(y))
+   \tag{由 $p(b,y)$}\\
+    &= c(g(b),\trans{\pp(b)}{y}).
+    \tag{由 $\opp{\apfunc{c(g(b),-)}(q)}$}
+  \end{align}
+  最后，把 $\apfunc{d(x_2)}(r)$ 和 $\happly(\apdfunc{d}(s),\trans s {y_1})$ 的这些值代入 \cref{thm:ap-sigma-rect-path-pair}，可见所有路径都成对消去，只留下 $p(b,y)$。
+\end{proof}
+
+现在终于可以证明平展引理。
+
+\begin{proof}[\cref{thm:flattening} 的证明]
+  用 \Wtil 的递归原理，以 $\cct'$ 和 $\ppt'$ 作为输入数据，定义 $h:\Wtil \to \sm{w:W}P(w)$。
+  类似地，用 \cref{thm:flattening-rectnd} 的递归原理，以 $\cct$ 和 $\ppt$ 作为输入数据，定义 $k:(\sm{w:W}P(w)) \to \Wtil$。
+
+  一方面，必须说明对任意 $z:\Wtil$ 有 $k(h(z))=z$。
+  对 $z$ 归纳，只需考虑 \Wtil 的两个构造子。
+  但有
+  \[k(h(\cct(a,x))) \jdeq k(\cct'(a,x)) \jdeq \cct(a,x)\]
+  按定义成立；类似地，
+  \[\ap k{\ap h{\ppt(b,y)}} = \ap k{\ppt'(b,y)} = \ppt(b,y) \]
+  这使用 $\Wtil$ 的命题计算规则和 \cref{thm:flattening-rectnd-beta-ppt}。
+
+  另一方面，必须说明对任意 $z:\sm{w:W}P(w)$ 有 $h(k(z))=z$。
+  这基本相同，只需用 \cref{thm:flattening-rect} 对 $\sm{w:W}P(w)$ 作“归纳”，并使用相同的计算规则。
+\end{proof}
+
+\section{高阶归纳定义的一般语法}
+\label{sec:naturality}
+
+在 \cref{sec:strictly-positive} 中，我们讨论了一个拟议的“归纳定义”可接受所需的条件，即构造子中所有对正在定义类型的归纳出现都必须是“严格正”的。\index{strict!positivity}
+本节说明\emph{高阶}归纳定义还需要的额外条件。
+寻找有效高阶归纳定义的一般语法描述是当前研究课题，而且迄今提出的所有方案在本质上都有些技术性；因此我们只给出一般性描述，而不给出精确定义。
+幸运的是，实践中似乎从不遇到边界情形。
+
+与普通归纳定义一样，高阶归纳定义由一个\emph{构造子}列表指定，其中每个构造子都是一个（依赖）函数。
+为简单起见，可以要求每个构造子的输入满足与普通归纳类型构造子的输入相同的条件。
+特别地，它们只能严格正地包含正在定义的类型。
+注意，这会排除 \cref{sec:hittruncations} 中给出的 $0$-截断这样的定义，因为其中某个构造子的输入不仅包含正在定义的归纳类型，还包含它的恒等类型。
+也许可以扩展语法以允许这类定义；不过，在 \cref{sec:truncations} 中我们会给出 $0$-截断的另一种构造，其构造子满足这个更严格的条件。
+
+这样一来，普通归纳定义和高阶归纳定义之间唯一的差别是：构造子的\emph{输出}类型可以不是正在定义的类型（比如 $W$），而是它的某个恒等类型，如 $\id[W]uv$，或更一般地，是迭代恒等类型，如 $\id[({\id[W]uv})]pq$。
+因此，给出一个高阶归纳定义时，不仅要指定每个构造子的输入，还要指定表达式 $u$ 和 $v$（或 $u$、$v$、$p$、$q$ 等），它们决定正在构造路径的源\index{source!of a path constructor}和目标\index{target!of a path constructor}。
+
+重要的是，这些表达式可以引用 $W$ 的\emph{其他}构造子。
+例如，在 $\Sn^1$ 的定义中，构造子 $\lloop$ 的 $u$ 和 $v$ 都是前一个构造子 $\base$。
+为了使这有意义，我们要求高阶归纳类型的构造子按\emph{顺序}指定，并允许每个构造子的源和目标表达式 $u$ 与 $v$ 引用先前的构造子，但不能引用后面的构造子。
+（当然，在实践中任何归纳定义的构造子都会按某种顺序写下，但对普通归纳类型而言这个顺序无关紧要。）
+
+注意，这个顺序不一定是“维度”的顺序：原则上，一个 1-维路径构造子可以引用一个 2-维构造子，因而需要排在它之后。
+不过，我们没有给 0-维构造子（点构造子）任何引用先前构造子的方式，所以它们不妨全都放在最前面。
+如果用轮毂-辐条构造（\cref{sec:hubs-spokes}）把所有构造子化为点和 1-路径，那么也可假设所有点构造子在前，随后是所有 1-路径构造子，但 1-路径构造子之间的顺序仍然重要。
+
+剩下的问题是，$u$ 和 $v$ 可以是哪类表达式？
+我们也许希望它们可以是任何涉及先前构造子的表达式。
+然而，如下例子表明，这个朴素想法行不通。
+
+\begin{eg}\label{eg:unnatural-hit}
+  考虑一族函数 $f:\prd{X:\type} (X\to X)$。
+  当然，$f_X$ 对所有 $X$ 都可以只是 $\idfunc[X]$，但也可能存在其他这样的 $f$。
+  例如，没有什么阻止 $f_{\bool}:\bool\to\bool$ 成为非恒等自同构\index{automorphism!of 2, nonidentity@of $\bool$, nonidentity}（见 \cref{ex:unnatural-endomorphisms}）。
+
+  现在假设试图定义一个由以下构造子生成的高阶归纳类型 $K$：
+  \begin{itemize}
+  \item 两个元素 $a,b:K$, 且
+  \item 一条路径 $\sigma:f_K(a)=f_K(b)$。
+  \end{itemize}
+  $K$ 的归纳原理会说什么？
+  我们会假设有一个类型族 $P:K\to\type$，当然还需要 $x:P(a)$ 和 $y:P(b)$。
+  剩余数据应是一条位于 $\sigma$ 上方的 $P$ 中依赖路径，因此必须连接 $P(f_K(a))$ 的某个元素和 $P(f_K(b))$ 的某个元素。
+  但这些元素可能是什么呢？
+  我们知道 $P(a)$ 和 $P(b)$ 分别由 $x$ 与 $y$ 居住，但这对 $P(f_K(a))$ 和 $P(f_K(b))$ 毫无说明。
+\end{eg}
+
+显然，为了使定义合理，需要对 $u$ 和 $v$ 施加某种条件。
+似乎正如每个构造子的定义域都要求（除其他条件外）是\emph{协变函子}，对表达式 $u$ 和 $v$ 的适当条件应是它们定义\emph{自然变换}。
+精确说明这一要求超出本书范围；但非形式地说，它意味着 $u$ 和 $v$ 只能涉及所有类型间函数都会保持的运算。
+
+例如，允许 $u$ 和 $v$ 引用路径连接，如 \cref{sec:cell-complexes} 中环面的最后一个构造子那样，因为类型论中的所有函数都保持路径连接（差一个同伦）。
+然而，不允许它们引用 \cref{eg:unnatural-hit} 中函数 $f$ 这样的运算，因为它未必自然：可能存在函数 $g:X\to Y$ 使得 $f_Y \circ g \neq g\circ f_X$。
+（单价性蕴含 $f_X$ 必须关于所有\emph{等价}自然，但未必关于非等价函数自然。）
+
+自然性的直觉只能粗略指导何时允许一个高阶归纳定义。
+即使本书能精确规定这类定义的允许形式，这种规定也很可能很快过时，因为理论的新扩展仍在不断探索。
+例如，\cref{sec:circle} 中提到的用“依赖 $n$-环路\index{loop!dependent n-@dependent $n$-}”表现 $n$-球面，以及 \cref{cha:real-numbers} 中使用的“高阶归纳-递归定义”，都是本书写作期间引入的新想法。
+我们鼓励读者谨慎地实验。
+
+
+\sectionNotes
+
+高阶归纳类型的一般思想，是 Andrej Bauer、Peter Lumsdaine、Mike Shulman 和 Michael Warren 在 2011 年 Oberwolfach 会议的讨论中形成的；不过，在更早的工作中也已经出现过一些特殊情形的迹象。随后，Guillaume Brunerie 和 Dan Licata 对一般理论作出了重要贡献，特别是找到了在计算机证明助理
+\index{proof!assistant}
+中表示它们并用它们做同伦理论的方便方式（见 \cref{cha:homotopy}）。
+
+关于高阶归纳类型语法及其在高阶范畴模型中语义的一般讨论，可见~\cite{ls:hits}。
+和普通归纳类型一样，高阶归纳类型的模型可通过超限迭代过程构造；一句口号是：普通归纳类型描述\emph{自由}单子，而高阶归纳类型描述单子的\emph{表现}。\index{monad}
+路径构造子的引入还涉及模型范畴论中“右同伦”（用路径空间定义）与“左同伦”（用柱体定义）之间的等价；这个等价通常只精确到同伦，这给偏好路径构造子的命题计算规则提供了语义上的理由。
+
+这种偏好的另一个（暂时的）理由来自现有计算机实现的限制。
+\Coq 和 \Agda 这样的证明助理\index{proof!assistant}内建了普通归纳类型，但尚未内建高阶归纳类型。
+我们当然可以通过假设大量公理来引入它们，但这样只能得到命题计算规则。
+不过，Dan Licata 有一个技巧，可用私有数据类型实现高阶归纳类型；这会给点构造子带来判断计算规则，但不会给路径构造子带来判断计算规则。
+
+\cref{sec:circle,sec:suspension} 中用环路空间和悬挂给出高维球面的类型论描述，主要归功于 Brunerie 和 Licata；Hou 给出了使用 $n$-维路径\index{path!n-@$n$-}的另一种描述的类型论版本。
+用轮毂和辐条把高阶路径约化为一维路径（\cref{sec:hubs-spokes}），归功于 Lumsdaine 和 Shulman。
+把截断描述为高阶归纳类型归功于 Lumsdaine；$(-1)$-截断与~\cite{ab:bracket-types} 的“括号类型”密切相关。
+平展引理首先由 Brunerie 以一般形式给出。
+
+\index{set-quotient}
+商类型在外延类型论（例如 \NuPRL~\cite{constable+86nuprl-book}）中没有问题。
+它们常通过转到一个扩展的 setoid 系统来加入。\index{setoid}
+然而，在内涵类型论（同伦类型论的出发点）中，商是更棘手的问题，因为不能只加入新的命题相等而不说明它们应当如何表现。已有若干工作研究这个问题的解法~\cite{hofmann:thesis,Altenkirch1999,altenkirch+07ott}，也考虑过几种不同的商类型概念。用高阶归纳类型构造集合商，为我们采用的具体做法提供了理由（它类似于若干已有做法），因为它作为一般机制的一个实例出现。我们的构造尚未为所有与商相关的计算问题给出新解法，因为我们还缺少对一般高阶归纳类型的良好计算理解；但它确实意味着，关于高阶归纳类型计算解释的后续工作也会适用于这些商。用等价类构造商当然是标准的集合论思想，也是初等拓扑斯理论中熟知的一部分；它在类型论中的使用（至少对纯命题而言依赖单价性公理）由 Voevodsky 提出。内涵类型论中的商类型蕴含函数外延性这一事实由~\cite{hofmann:thesis} 证明，其灵感来自~\cite{carboni} 关于正合完备化的工作；\cref{thm:interval-funext} 是这类论证的一个改写。
+
+\sectionExercises
+
+\begin{ex}\label{ex:torus}
+  定义依赖路径的连接，证明依赖函数的作用保持连接，并写出环面 $T^2$ 的精确归纳原理及其计算规则。\index{torus}
+\end{ex}
+
+\begin{ex}\label{ex:suspS1}
+  使用 \cref{sec:circle} 中由 $\base$ 和 $\surf$ 给出的 $\Sn^2$ 的显式定义，证明 $\eqv{\susp \Sn^1}{\Sn^2}$。
+\end{ex}
+
+\begin{ex}\label{ex:torus-s1-times-s1}
+  证明 \cref{sec:cell-complexes} 中定义的环面 $T^2$ 等价于 $\Sn^1\times \Sn^1$。
+  （警告：这里的路径代数相当困难。）
+\end{ex}
+
+\begin{ex}\label{ex:nspheres}
+  定义依赖 $n$-环路\index{loop!dependent n-@dependent $n$-}以及依赖函数在 $n$-环路上的作用，并写出 \cref{sec:circle} 末尾定义的 $n$-球面的归纳原理。
+\end{ex}
+
+\begin{ex}\label{ex:susp-spheres-equiv}
+  使用 \cref{sec:circle} 中由 $\Omega^n$ 给出的 $\Sn^n$ 的定义，证明 $\eqv{\susp \Sn^n}{\Sn^{n+1}}$。
+\end{ex}
+
+\begin{ex}\label{ex:spheres-make-U-not-2-type}
+  证明：若类型 $\Sn^2$ 属于某个宇宙 \type，则 \type 不是 2-型。
+\end{ex}
+
+\begin{ex}\label{ex:monoid-eq-prop}
+  证明：若 $G$ 是一个幺半群且 $x:G$，则 $\sm{y:G}((x\cdot y = e) \times (y\cdot x =e))$ 是一个纯命题。
+  利用唯一选择原理（\cref{cor:UC}）推出：把群定义为这样一个幺半群是等价的，即对每个 $x:G$，仅仅存在一个 $y:G$ 使得 $x\cdot y = e$ 且 $y\cdot x=e$。
+\end{ex}
+
+\begin{ex}\label{ex:free-monoid}
+  证明：若 $A$ 是一个集合，则 $\lst A$ 是一个幺半群。
+  然后补全 \cref{thm:free-monoid} 的证明。\index{monoid!free}
+\end{ex}
+
+\begin{ex}\label{ex:unnatural-endomorphisms}
+  假设 \LEM{}，构造一个族 $f:\prd{X:\type}(X\to X)$，使得 $f_\bool:\bool\to\bool$ 是非恒等自同构。\index{automorphism!of 2, nonidentity@of $\bool$, nonidentity}
+\end{ex}
+
+\begin{ex}\label{ex:funext-from-interval}
+  说明 \cref{thm:interval-funext} 中构造的映射事实上是 $\happly$ 的拟逆，从而区间类型蕴含完整的函数外延性公理。
+  （你可能需要使用 \cref{ex:strong-from-weak-funext}。）
+\end{ex}
+
+\begin{ex}\label{ex:susp-lump}
+  证明悬挂的泛性质：
+  \[ \Parens{\susp A \to B} \eqvsym \Parens{\sm{b_n : B} \sm{b_s : B} (A \to (b_n = b_s)) } \]
+\end{ex}
+
+\begin{ex}\label{ex:alt-integers}
+  说明 $\eqv{\Z}{\N+\unit+\N}$。
+  说明若把 $\Z$ 定义为 $\N+\unit+\N$，则可得到带判断计算规则的 \cref{thm:sign-induction}。
+\end{ex}
+
+\begin{ex}\label{ex:trunc-bool-interval}
+  说明也可以用 $\brck \bool$ 代替 $\interval$ 来证明 \cref{thm:interval-funext}。
+\end{ex}
+
+\index{type!higher inductive|)}%
+
+% Local Variables:
+% TeX-master: "hott-online"
+% End:

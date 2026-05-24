@@ -1,0 +1,46 @@
+{
+  "bytes": {
+    "source": 2334,
+    "translated": 1957
+  },
+  "extra": {
+    "Cref": [],
+    "autoref": [],
+    "cite": [],
+    "cref": [],
+    "label": [],
+    "ref": []
+  },
+  "missing": {
+    "Cref": [],
+    "autoref": [],
+    "cite": [],
+    "cref": [],
+    "label": [],
+    "ref": []
+  },
+  "ok": true,
+  "source": "blurb.tex",
+  "source_commands": {
+    "Cref": [],
+    "autoref": [],
+    "cite": [],
+    "cref": [],
+    "label": [],
+    "ref": []
+  },
+  "structure": {
+    "bracket_errors": [],
+    "environment_errors": [],
+    "math_errors": []
+  },
+  "translated": "zh/blurb.tex",
+  "translated_commands": {
+    "Cref": [],
+    "autoref": [],
+    "cite": [],
+    "cref": [],
+    "label": [],
+    "ref": []
+  }
+}

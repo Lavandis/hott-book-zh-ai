@@ -1,0 +1,1249 @@
+\chapter{类型论}
+\label{cha:typetheory}
+
+\section{类型论与集合论}
+\label{sec:types-vs-sets}
+\label{sec:axioms}
+
+\index{type theory}
+同伦类型论首先是一种数学基础语言，即 Zermelo--Fraenkel\index{set theory!Zermelo--Fraenkel} 集合论之外的另一种选择。然而，它在若干重要方面的行为不同于集合论，而这需要一些适应。要仔细解释这些差异，就要求我们在这里比本书其余部分更形式化一些。正如引言中所说，我们的目标是以\emph{非形式}方式书写类型论；但对于习惯集合论的数学家而言，一开始多一些精确性有助于避免一些常见误解和错误。我们注意到，集合论基础有两个“层次”：一阶逻辑\index{first-order!logic}的演绎系统，以及在此系统内部表述的某个特定理论的公理，例如 ZFC。因此，集合论不仅关乎集合，更关乎集合（第二层的对象）与命题（第一层的对象）之间的相互作用。相比之下，类型论本身就是一个演绎系统：它不需要在任何上层结构（如一阶逻辑）中表述。集合论有两个基本概念，即集合和命题；类型论则只有一个基本概念：\emph{类型}。命题（我们可以证明、反驳、假设、否定等等的陈述\footnote{容易混淆的是，也有一种常见做法（可追溯到欧几里得）把“proposition”一词与“定理”同义使用。我们将限于逻辑学家的用法：按照这种用法，\emph{命题}是\emph{可受}证明支配的陈述，而\emph{定理}\indexfoot{定理}（或“引理”\indexfoot{引理}或“推论”\indexfoot{corollary}）是这种陈述中\emph{已经}被证明者。因此“$0=1$”及其否定“$\neg(0=1)$”都是命题，但只有后者是定理。}）通过第~\pageref{tab:pov} 页 \cref{tab:pov} 所示的对应，被认同为特定的类型。因此，\emph{证明一个定理}这种数学活动，被认同为\emph{构造一个对象}这种数学活动的一个特例；在这里，该对象是表示某个命题的类型的一个元素。\index{deductive system}%
+这引出了类型论与集合论之间的另一个差异；但要解释它，我们必须先稍微谈谈一般的演绎系统。非形式地说，一个演绎系统是一组用于推出称为\define{判断}之物的\define{规则}。\indexdef{rule}%
+\indexdef{judgment}%
+如果把演绎系统想成一个形式游戏，\index{game!deductive system as}%
+那么判断就是我们按照游戏规则所到达的“局面”。我们也可以把演绎系统想成某种代数理论；在这种情况下，判断是元素（类似群的元素），演绎规则是运算（类似群乘法）。从逻辑角度看，判断可视为“外部”陈述，存在于元理论中，而不同于理论自身的“内部”陈述。在一阶逻辑（集合论以此为基础）的演绎系统中，只有一种判断：某个给定命题有一个证明。也就是说，每个命题 $A$ 产生一个判断“$A$ 有一个证明”，而所有判断都是这种形式。一阶逻辑中的一条规则，例如“由 $A$ 与 $B$ 推出 $A\wedge B$”，实际上是一条“证明构造”的规则，它说：给定判断“$A$ 有一个证明”和“$B$ 有一个证明”，我们可以推出“$A\wedge B$ 有一个证明”。注意，判断“$A$ 有一个证明”与\emph{命题} $A$ 本身处在不同层次；后者是该理论的内部陈述。% In particular, we cannot manipulate it to construct propositions such as ``if $A$ has a proof, then $B$ does not have a proof'' --- unless we are using our set-theoretic foundation as a meta-theory with which to talk about some other axiomatic system.
+
+类型论的基本判断，类似于“$A$ 有一个证明”，写作“$a:A$”，读作“项 $a$ 具有类型 $A$”，或更宽松地读作“$a$ 是 $A$ 的一个元素”（在同伦类型论中，也可说“$a$ 是 $A$ 的一个点”）。\indexdef{term}%
+\indexdef{element}%
+\indexdef{point!of a type}%
+当 $A$ 是表示命题的类型时，$a$ 可称为 $A$ 可证性的一个\emph{见证}\index{witness!to the truth of a proposition}，或 $A$ 为真的\emph{证据}\index{evidence, of the truth of a proposition}（甚至可称为 $A$ 的一个\emph{证明}\index{proof}，但我们会尽量避免这种容易混淆的术语）。在这种情况下，类型论中可推出判断 $a:A$（对某个 $a$），恰好对应于一阶逻辑中可推出类似判断“$A$ 有一个证明”（模去所假设公理和数学编码方式的差异，这些我们将在全书中讨论）。另一方面，如果类型 $A$ 更像集合而不是命题来处理（尽管我们将看到，这种区分可能变得模糊），那么“$a:A$”可看作类似集合论陈述“$a\in A$”。然而，本质差异在于“$a:A$”是一个\emph{判断}，而“$a\in A$”是一个\emph{命题}。特别地，在类型论内部工作时，我们不能作出诸如“若 $a:A$，则并非 $b:B$”这样的陈述，也不能“反驳”判断“$a:A$”。对此一种好的理解方式是：在集合论中，“隶属”是两个预先存在的对象“$a$”与“$A$”之间可能成立也可能不成立的关系；而在类型论中，我们不能孤立地谈论一个元素“$a$”：每个元素\emph{按其本性}都是某个类型的元素，并且这个类型（一般而言）是唯一确定的。因此，当我们非形式地说“令 $x$ 为一个自然数”时，在集合论中这是“令 $x$ 为一个东西，并假设 $x\in\nat$”的简写；而在类型论中，“令 $x:\nat$”是一个原子陈述：我们不能在不指定类型的情况下引入变量。\index{membership}
+
+
+初看起来，这似乎是一种不舒服的限制，但可以说它更接近“令 $x$ 为一个自然数”的直观数学含义。实践中，似乎每当我们确实\emph{需要}“$a\in A$”成为命题而非判断时，总存在一个环境集合 $B$，其中 $a$ 已知为其元素，而 $A$ 已知为其子集。这种情况在类型论中也很容易表示：取 $a$ 为类型 $B$ 的一个元素，并取 $A$ 为 $B$ 上的一个谓词；见 \cref{subsec:prop-subsets}。类型论与集合论的最后一个差异是对相等的处理。数学中熟悉的相等概念是一个命题：例如，我们可以反驳一个相等，或把一个相等作为假设。由于在类型论中命题就是类型，这意味着相等是一个类型：对元素 $a,b:A$（即 $a:A$ 且 $b:A$），我们有一个类型“$\id[A]ab$”。（当然，在\emph{同伦}类型论中，这个相等命题可能以不熟悉的方式行动：见 \cref{sec:identity-types,cha:basics} 以及本书其余部分。）
+当 $\id[A]ab$ 有元素时，我们说 $a$ 与 $b$ \define{（命题地）相等}。\index{propositional!equality}%
+\index{equality!propositional}%
+
+然而，在类型论中还需要一种\emph{判断}层面的相等，它与判断“$x:A$”处在同一层次。\index{judgment}
+\symlabel{defn:judgmental-equality}%
+这称为\define{判断相等}
+\indexdef{equality!judgmental}%
+\indexdef{judgmental equality}%
+或\define{定义相等}，\indexdef{equality!definitional}%
+\indexsee{definitional equality}{equality, definitional}%
+我们把它写作 $a\jdeq b : A$，或简称 $a \jdeq b$。把它理解为“按定义相等”是有帮助的。例如，如果我们用方程 $f(x)=x^2$ 定义函数 $f:\nat\to\nat$，那么表达式 $f(3)$ 按定义等于 $3^2$。在理论内部，否定或假设一个按定义的相等没有意义；我们不能说“若 $x$ 按定义等于 $y$，则 $z$ 按定义不等于 $w$”。两个表达式是否按定义相等，只是展开定义的问题；特别地，这是算法上\index{algorithm}可判定的（尽管该算法必然是元理论的，而非理论内部的）。\index{decidable!definitional equality}
+
+随着类型论变得更复杂，判断相等可能比这更加微妙，但这是一个很好的起始直觉。换一种说法，如果我们把演绎系统看成代数理论，那么判断相等就是该理论中的相等，类似于群的元素之间的相等；唯一可能造成混淆的是，在类型论这个演绎系统\emph{内部}还有一个对象（即类型“$a=b$”）在内部表现为某种“相等”概念。我们\emph{需要}判断层面的相等，其原因是它可以控制另一种判断“$a:A$”。例如，假设我们已经给出了 $3^2=9$ 的一个证明，即对某个 $p$ 推出了判断 $p:(3^2=9)$。那么同一个见证 $p$ 应该也算作 $f(3)=9$ 的证明，因为 $f(3)$ \emph{按定义}就是 $3^2$。表示这一点的最佳方式，是一条规则：给定判断 $a:A$ 与 $A\jdeq B$，我们可以推出判断 $a:B$。因此，对我们而言，类型论将是一个基于两种判断形式的演绎系统：
+\begin{center}
+\medskip
+\begin{tabular}{cl}
+  \toprule
+  判断 & 含义\\
+  \midrule
+  $a : A$       & “$a$ 是类型 $A$ 的一个对象”\\
+  $a \jdeq b : A$ & “$a$ 与 $b$ 是类型 $A$ 中定义相等的对象”\\
+  \bottomrule
+\end{tabular}
+\medskip
+\end{center}
+%
+\symlabel{defn:defeq}%
+当引入一个定义相等，即定义某物等于另一物时，我们将使用符号“$\defeq$”。因此，上面对函数 $f$ 的定义会写成 $f(x)\defeq x^2$。由于判断不能组合成更复杂的陈述，符号“$:$”和“$\jdeq$”比其他任何东西都结合得更松。%
+\footnote{在形式化\indexfoot{mathematics!formalized}类型论中，逗号和横线符号可以结合得更松。例如，$x:A,y:B\vdash c:C$ 解析为 $((x:A),(y:B))\vdash (c:C)$。不过，在本书中我们直到 \cref{cha:rules} 才使用这种记号。}
+因此，例如“$p:\id{x}{y}$”应解析为“$p:(\id{x}{y})$”，这有意义，因为“$\id{x}{y}$”是一个类型；而不应解析为“$\id{(p:x)}{y}$”，后者毫无意义，因为“$p:x$”是一个判断，不能与任何东西相等。类似地，“$A\jdeq \id{x}{y}$”只能解析为“$A\jdeq(\id{x}{y})$”，尽管在这类极端情形中，无论如何都应加括号以帮助阅读。此外，稍后我们会采用常见记号，把相等链在一起，例如写 $a=b=c=d$ 来表示“$a=b$ 且 $b=c$ 且 $c=d$，从而 $a=d$”；我们也会把判断相等纳入这样的链中。上下文通常足以使意图清楚。这里或许也适合提一下，常见的数学记号“$f:A\to B$”表示 $f$ 是从 $A$ 到 $B$ 的函数，它可视为一个类型判断，因为我们用“$A\to B$”表示从 $A$ 到 $B$ 的函数类型（这是类型论中的标准做法；见 \cref{sec:pi-types}）。\index{assumption|(defstyle}%
+判断可以依赖形如 $x:A$ 的\emph{假设}，其中 $x$ 是变量
+\indexdef{variable}%
+而 $A$ 是类型。例如，在假设 $m,n : \nat$ 下，我们可以构造对象 $m + n : \nat$。另一个例子是，假设 $A$ 是一个类型，$x,y : A$，且 $p : \id[A]{x}{y}$，我们可以构造元素 $p^{-1} : \id[A]{y}{x}$。所有这类假设的集合称为\define{语境}；%
+\index{context}
+从拓扑观点看，它可被理解为“参数\index{parameter!space}空间”。事实上，从技术上说，语境必须是一个有序的假设列表，因为后面的假设可以依赖前面的假设：只有在类型 $A$ 中出现的任何变量的假设已经作出\emph{之后}，才能作出假设 $x:A$。如果假设 $x:A$ 中的类型 $A$ 表示一个命题，那么这个假设就是\emph{假设}的类型论版本：
+\indexdef{hypothesis}%
+我们假设命题 $A$ 成立。当类型被看作命题时，我们可以省略其证明的名字。因此，在上面的第二个例子中，我们也可以说：假设 $\id[A]{x}{y}$，我们可以证明 $\id[A]{y}{x}$。不过，由于我们在做“证明相关”的数学，\index{mathematics!proof-relevant}%
+我们将经常把证明作为对象再次引用。在上例中，例如，我们可能想确立 $p^{-1}$ 连同传递性和自反性的证明表现得像一个群胚；见 \cref{cha:basics}。注意，在\emph{假设}一词的这个意义下，我们可以假设一个命题相等（通过假设变量 $p:x=y$），但不能假设一个判断相等 $x\jdeq y$，因为它不是一个可以有元素的类型。然而，我们可以做一件看起来有点像假设判断相等的事情：如果我们有一个涉及变量 $x:A$ 的类型或元素，那么可以把任何特定元素 $a:A$ \emph{代入} $x$，从而得到一个更具体的类型或元素。我们有时会使用“现在假设 $x\jdeq a$”这样的说法来指代这种代入过程，尽管它并不是上面技术意义上的\emph{假设}。\index{assumption|)}%
+
+同理，我们也不能\emph{证明}一个判断相等，因为它不是一个可展示见证的类型。不过，我们有时会把判断相等作为定理的一部分来陈述，例如“存在 $f:A\to B$ 使得 $f(x)\jdeq y$”。这应理解为作出两个分离的判断：首先对某个元素 $f$ 作出判断 $f:A\to B$，然后再作出附加判断 $f(x)\jdeq y$。在本章其余部分，我们试图给出一种足以满足本书目的的类型论非形式介绍；更形式的说明见 \cref{cha:rules}。除了若干相当明显的规则（例如判断相等的东西总能互相替换\index{substitution}）之外，类型论的规则可以分组成\emph{类型形成子}。每个类型形成子都包含一种构造类型的方式（可能使用先前构造的类型），以及构造该类型元素并描述其行为的规则。在多数情况下，这些规则遵循相当可预期的模式，但我们不会在这里试图精确化；不过可见 \cref{sec:finite-product-types} 开头以及 \cref{cha:induction}。\index{type theory!informal}
+
+
+\index{axiom!versus rules}%
+\index{rule!versus axioms}%
+本章所给类型论的一个重要方面是，它完全由\emph{规则}组成，而没有任何\emph{公理}。在用判断描述演绎系统时，\emph{规则}使我们能够从若干其他判断推出一个判断，而\emph{公理}是我们一开始给定的判断。如果把演绎系统想成形式游戏，那么规则是游戏规则，而公理是起始局面。如果把演绎系统想成代数理论，那么规则是该理论的运算，而公理是该理论某个特定自由模型的\emph{生成元}。在集合论中，唯一的规则是一阶逻辑规则（例如允许我们从“$A$ 有一个证明”和“$B$ 有一个证明”推出“$A\wedge B$ 有一个证明”的规则）：关于集合行为的所有信息都包含在公理中。相比之下，在类型论中，通常是\emph{规则}包含所有信息，而不需要公理。例如，在 \cref{sec:finite-product-types} 中我们将看到，有一条规则允许我们从“$a:A$”和“$b:B$”推出判断“$(a,b):A\times B$”；而在集合论中，类似陈述会是配对公理的一个后果。只用规则来表述类型论的优点在于，规则是“过程性的”。特别地，这一性质使类型论良好的计算性质（例如“典范性”\index{canonicity}）成为可能，尽管它并不会自动保证这些性质。然而，虽然这种风格适用于传统类型论，我们还不理解如何以这种方式表述\emph{同伦}类型论所需的一切。特别地，在 \cref{sec:compute-pi,sec:compute-universe,cha:hits} 中，我们将不得不通过引入额外公理来扩充本章给出的类型论规则，尤其是\emph{单价性公理}。不过在本章中，我们限于传统的基于规则的类型论。
+\section{函数类型}
+\label{sec:function-types}
+
+\index{type!function|(defstyle}%
+\indexsee{function type}{type, function}%
+给定类型 $A$ 和 $B$，我们可以构造以 $A$ 为定义域、以 $B$ 为陪域的\define{函数}
+\index{function|(defstyle}%
+\indexsee{map}{function}%
+\indexsee{mapping}{function}%
+类型 $A \to B$。我们有时也把函数称为\define{映射}。\index{domain!of a function}%
+\index{codomain, of a function}%
+\index{function!domain of}%
+\index{function!codomain of}%
+\index{functional relation}%
+不同于集合论，函数不是被定义为函数性关系；相反，它们是类型论中的原始概念。我们通过规定可以用函数做什么、如何构造它们以及它们诱导哪些相等来解释函数类型。给定函数 $f : A \to B$ 和定义域中的元素 $a : A$，我们可以把该函数\define{应用}
+\indexdef{application!of function}%
+\indexdef{function!application}%
+\indexsee{evaluation}{application, of a function}
+到 $a$，得到陪域 $B$ 的一个元素，记为 $f(a)$，称为 $f$ 在 $a$ 处的\define{值}。\indexdef{value!of a function}%
+在类型论中常省略括号\index{parentheses}，把 $f(a)$ 简写为 $f\,a$，我们有时也会这样做。那么如何构造 $A \to B$ 的元素呢？有两种等价方法：
+直接定义，或使用
+$\lambda$-抽象。通过定义引入一个函数
+\indexdef{definition!of function, direct}%
+意味着我们给这个函数一个名字，比如 $f$，并说
+我们通过给出方程
+\begin{equation}
+  \label{eq:expldef}
+  f(x) \defeq \Phi
+\end{equation}
+来定义 $f : A \to B$，其中 $x$ 是变量
+\index{variable}%
+而 $\Phi$ 是一个可以使用 $x$ 的表达式。为了使这有效，我们必须在假设 $x:A$ 下检查 $\Phi : B$。现在我们可以通过把 $\Phi$ 中的变量 $x$ 替换为
+一个来计算 $f(a)$。作为例子，考虑函数 $f : \nat \to \nat$，它由
+$f(x) \defeq x+x$ 定义。（我们将在 \cref{sec:inductive-types} 中定义 $\nat$ 和 $+$。）
+那么 $f(2)$ 判断相等于 $2+2$。如果我们不想给函数引入名字，可以使用
+\define{$\lambda$-抽象}。\index{lambda abstraction@$\lambda$-abstraction|defstyle}%
+\indexsee{function!lambda abstraction@$\lambda$-abstraction}{$\lambda$-abstraction}%
+\indexsee{abstraction!lambda-@$\lambda$-}{$\lambda$-abstraction}%
+给定如上那样类型为 $B$、并可使用 $x:A$ 的表达式 $\Phi$，我们写 $\lam{x:A} \Phi$ 来表示由~\eqref{eq:expldef} 定义的同一函数。于是有
+\[ (\lamt{x:A}\Phi) : A \to B. \]
+对于前一段中的例子，我们有类型判断
+\[ (\lam{x:\nat}x+x) : \nat \to \nat. \]
+再举一例，对任意类型 $A$ 和 $B$ 以及任意元素 $y:B$，我们有一个\define{常值函数}
+\indexdef{constant!function}%
+\indexdef{function!constant}%
+$(\lam{x:A} y): A\to B$。我们通常省略 $\lambda$-抽象中变量 $x$ 的类型，写作 $\lam{x}\Phi$，因为从函数 $\lam x \Phi$ 具有类型 $A\to B$ 这一判断可以推断出类型 $x:A$。按约定，变量绑定“$\lam{x}$”的“作用域”
+\indexdef{variable!scope of}%
+\indexdef{scope}%
+是表达式其余的整个部分，除非用括号\index{parentheses}限定。因此，例如 $\lam{x} x+x$ 应解析为 $\lam{x} (x+x)$，而不是 $(\lam{x}x)+x$（在这个例子中后者无论如何也类型不合）。另一种等价记号是
+\symlabel{mapsto}%
+\[ (x \mapsto \Phi) : A \to B. \]
+\symlabel{blank}%
+我们有时也会在表达式 $\Phi$ 中用空位“$\blank$”代替变量，以表示一个隐式的 $\lambda$-抽象。例如，$g(x,\blank)$ 是 $\lam{y} g(x,y)$ 的另一种写法。现在，$\lambda$-抽象是一个函数，因此我们可以把它应用到参数 $a:A$。于是有如下\define{计算规则}\indexdef{computation rule!for function types}\footnote{使用这个相等通常称为\define{$\beta$-转换}
+\indexsee{beta-conversion@$\beta$-conversion}{$\beta$-reduction}%
+\indexsee{conversion!beta@$\beta$-}{$\beta$-reduction}%
+或\define{$\beta$-约化}。%
+\index{beta-reduction@$\beta$-reduction|footstyle}%
+\indexsee{reduction!beta@$\beta$-}{$\beta$-reduction}%
+}，它是一个定义相等：
+\[(\lamu{x:A}\Phi)(a) \jdeq \Phi'\]
+其中 $\Phi'$ 是把 $\Phi$ 中所有出现的 $x$ 都替换为 $a$ 后得到的表达式。继续上面的例子，我们有
+%
+\[ (\lamu{x:\nat}x+x)(2) \jdeq 2+2. \]
+%
+注意，由任意函数 $f:A\to B$，我们都可以构造 lambda 抽象函数 $\lam{x} f(x)$。由于按定义它就是“把 $f$ 应用到其参数的函数”，我们认为它与 $f$ 定义相等：\footnote{使用这个相等通常称为\define{$\eta$-转换}
+\indexsee{eta-conversion@$\eta$-conversion}{$\eta$-expansion}%
+\indexsee{conversion!eta@$\eta$-}{$\eta$-expansion}%
+或\define{$\eta$-展开。\index{eta-expansion@$\eta$-expansion|footstyle}%
+\indexsee{expansion, eta-@expansion, $\eta$-}{$\eta$-expansion}%
+}}
+\[ f \jdeq (\lam{x} f(x)). \]
+这个相等是\define{函数类型的唯一性原理}\indexdef{uniqueness!principle!for function types}，因为它表明 $f$ 由其各点取值唯一决定。带显式参数的函数定义可通过 $\lambda$-抽象归约为简单定义：也就是说，我们可以把
+通过
+\[ f(x) \defeq \Phi \]
+给出的 $f: A\to B$ 的定义读作
+\[ f \defeq \lamu{x:A}\Phi.\]
+
+在涉及变量的计算中，当把一个变量替换为一个同样涉及变量的表达式时，我们必须小心，因为我们希望保持表达式的绑定结构。所谓\emph{绑定结构}\indexdef{binding structure}，是指由 $\lambda$、$\Pi$ 和 $\Sigma$（后两者我们很快会遇到）这类绑定子在变量引入处与变量使用处之间产生的不可见联系。例如，考虑定义为
+\[ f(x) \defeq \lamu{y:\nat} x + y. \] 
+的 $f : \nat \to (\nat \to \nat)$。现在如果我们在某处已经假设了 $y : \nat$，那么 $f(y)$ 是什么？
+若只是天真地把定义 $f(x)$ 的表达式“$\lam{y}x+y$”中所有 $x$ 都替换为 $y$，得到 $\lamu{y:\nat} y + y$，那就是错误的，因为这意味着 $y$ 被\define{捕获}了。\indexdef{capture, of a variable}%
+\indexdef{variable!captured}%
+先前，被代入的\index{substitution} $y$ 指的是我们的假设；但现在它指的是 $\lambda$-抽象的参数。因此，这种天真的代入会破坏绑定结构，使我们能够进行语义上不可靠的计算。那么这个例子中 $f(y)$ \emph{究竟}是什么？
+注意，表达式 $\lamu{y:\nat} x + y$ 中的 $y$ 这类绑定（或“哑”）变量
+\indexdef{variable!bound}%
+\indexdef{variable!dummy}%
+\indexsee{bound variable}{variable, bound}%
+\indexsee{dummy variable}{variable, bound}%
+只有局部意义，可以一致地替换为任何其他变量，同时保持绑定结构。确实，$\lamu{y:\nat} x + y$ 被规定为判断相等\footnote{使用这个相等通常称为\define{$\alpha$-转换。\indexfoot{alpha-conversion@$\alpha $-conversion}
+\indexsee{conversion!alpha@$\alpha$-}{$\alpha$-conversion}
+}}于
+$\lamu{z:\nat} x + z$。由此可知，$f(y)$ 判断相等于 $\lamu{z:\nat} y + z$，这就回答了我们的问题。（除了 $z$ 以外，也可使用任何不同于 $y$ 的变量，得到相等的结果。）
+
+当然，这对任何数学家都应是熟悉的：这与如下事实是同一现象：若 $f(x) \defeq \int_1^2 \frac{dt}{x-t}$，则 $f(t)$ 不是 $\int_1^2 \frac{dt}{t-t}$，而是 $\int_1^2 \frac{ds}{t-s}$。$\lambda$-抽象绑定哑变量的方式，与积分完全相同。我们已经看到如何定义一个变量的函数。定义多变量函数的一种方法是使用稍后将引入的笛卡尔积；带参数 $A$ 和 $B$、取值于 $C$ 的函数可给定类型
+$f : A \times B \to C$。然而，还有一种避免使用积类型的选择，称为\define{柯里化}
+\indexdef{currying}%
+\indexdef{function!currying of}%
+（得名于数学家 Haskell Curry）。\index{programming}%
+
+柯里化的思想是，把具有两个输入 $a:A$ 与 $b:B$ 的函数表示为一个函数：它接收\emph{一个}输入 $a:A$，返回\emph{另一个函数}，后者再接收第二个输入 $b:B$ 并返回结果。也就是说，我们把二变量函数看作属于迭代函数类型 $f : A \to (B \to C)$。我们也可不写括号\index{parentheses}，写作 $f : A \to B \to C$，默认约定是向右结合\index{associativity!of function types}。于是给定 $a : A$ 与 $b : B$，我们可以先把 $f$ 应用到 $a$，再把结果应用到 $b$，得到
+$f(a)(b) : C$。为了避免括号泛滥，我们允许把 $f(a)(b)$ 写成 $f(a,b)$，即使其中并没有涉及积。当完全省略函数参数周围的括号时，我们把 $(f\,a)\,b$ 写作 $f\,a\,b$，此时默认结合性改为向左，使得 $f$ 按正确顺序应用于其参数。我们对带显式参数的定义的记法扩展到这种情况：可以通过给出方程
+\[ f(x,y) \defeq \Phi\]
+来定义一个有名函数 $f : A \to B \to C$，其中在假设 $x:A$ 与 $y:B$ 下有 $\Phi:C$。使用 $\lambda$-抽象\index{lambda abstraction@$\lambda$-abstraction}，这对应于
+\[ f \defeq \lamu{x:A}{y:B} \Phi, \]
+也可写作
+\[ f \defeq x \mapsto y \mapsto \Phi. \] 
+我们也可以通过写多个空位来隐式抽象多个变量，例如 $g(\blank,\blank)$ 表示 $\lam{x}{y} g(x,y)$。三个或更多参数函数的柯里化是刚才所述内容的直接推广。\index{type!function|)}%
+\index{function|)}%
+
+
+\section{宇宙与族}
+\label{sec:universes}
+
+到目前为止，我们一直非形式地使用“$A$ 是一个类型”这一表达。现在我们要通过引入\define{宇宙}使它更精确。\index{type!universe|(defstyle}%
+\indexsee{universe}{type, universe}%
+宇宙是其元素为类型的类型。正如在朴素集合论中，我们可能希望有一个包含自身在内的所有类型的宇宙 $\UU_\infty$（即 $\UU_\infty : \UU_\infty$）。然而，也如集合论中一样，这是不可靠的；也就是说，我们可以从中推出每个类型都有元素，包括表示命题“假”的空类型（见 \cref{sec:coproduct-types}）。例如，使用把集合作为树的表示，我们可以直接编码 Russell 悖论\index{paradox} \cite{coquand:paradox}。%  or alternatively, in order to avoid the use of
+% inductive types to define trees, we can follow Girard \cite{girard:paradox} and encode the Burali-Forti paradox,
+% which shows that the collection of all ordinals cannot be an ordinal.
+
+为避免悖论，我们引入一个宇宙层级
+\indexsee{hierarchy!of universes}{type, universe}%
+\[ \UU_0 : \UU_1 : \UU_2 : \cdots \]
+其中每个宇宙 $\UU_i$ 都是下一个宇宙
+$\UU_{i+1}$ 的元素。此外，我们假设宇宙是\define{累积的}，\indexdef{type!universe!cumulative}%
+\indexdef{cumulative!universes}%
+即第 $i^{\mathrm{th}}$ 个宇宙的所有元素也都是第 $(i+1)^{\mathrm{st}}$ 个宇宙的元素，也就是说若
+$A:\UU_i$，则同样有 $A:\UU_{i+1}$。这很方便，但有一个略不愉快的后果：元素不再有唯一类型，并且还会带来一些这里无需关心的微妙问题；见本章注记。当我们说 $A$ 是一个类型时，意思是它属于某个宇宙
+$\UU_i$。我们通常希望避免显式提及层级
+\indexdef{universe level}%
+\indexsee{level}{universe level 或 $n$-type}%
+\indexsee{type!universe!level}{universe level}%
+$i$，而只是假设这些层级可以用一致方式赋予；因此我们可写 $A:\UU$，省略层级。这样我们甚至可以写 $\UU:\UU$，它可读作 $\UU_i:\UU_{i+1}$，其中指标被留作隐式。以这种风格书写宇宙称为\define{典型歧义}。\indexdef{typical ambiguity}%
+它很方便，但也有些危险，因为它允许我们写出看起来有效、却重现自指悖论的证明。若对某个论证是否正确有疑问，检查它的方法就是尝试给其中出现的所有宇宙一致地赋予层级。当假设某个宇宙 \UU 时，我们可把属于 \UU 的类型称为\define{小类型}。\indexdef{small!type}%
+\indexdef{type!small}%
+
+为了刻画随给定类型 $A$ 变化的一族类型，我们使用陪域为宇宙的函数 $B : A \to \UU$。这些函数称为\define{类型族}（有时也称为\emph{依赖类型}）；
+\indexsee{family!of types}{type, family of}%
+\indexdef{type!family of}%
+\indexsee{type!dependent}{type, family of}%
+\indexsee{dependent!type}{type, family of}%
+它们对应于集合论中使用的集合族。\symlabel{fin}%
+类型族的一个例子是有限集族 $\Fin : \nat \to \UU$，其中 $\Fin(n)$ 是一个恰有 $n$ 个元素的类型。（我们还不能\emph{定义}族 $\Fin$；但很快就可以，见 \cref{ex:fin}。）
+我们可把 $\Fin(n)$ 的元素记为 $0_n,1_n,\dots,(n-1)_n$，用下标强调：当 $n$ 不同于 $m$ 时，$\Fin(n)$ 的元素不同于 $\Fin(m)$ 的元素，并且它们都不同于普通自然数（普通自然数将在 \cref{sec:inductive-types} 中引入）。\index{finite!sets, family of}%
+
+类型族一个更平凡（但非常重要）的例子是位于类型 $B:\UU$ 处的\define{常值}类型族
+\indexdef{constant!type family}%
+\indexdef{type!family of!constant}%
+，它当然就是常值函数 $(\lam{x:A} B):A\to\UU$。作为一个\emph{非}例子，在我们的类型论版本中没有类型族“$\lam{i:\nat} \UU_i$”。事实上，没有足够大的宇宙可作为它的陪域。此外，我们甚至不把宇宙 $\UU_i$ 的指标 $i$ 与类型论中的自然数 $\nat$ 认同（后者将在 \cref{sec:inductive-types} 中引入）。\index{type!universe|)}%
+
+\section{依赖函数类型（\texorpdfstring{$\Pi$}{Π}-类型）}
+\label{sec:pi-types}
+
+\index{type!dependent function|(defstyle}%
+\index{function!dependent|(defstyle}%
+\indexsee{dependent!function}{function, dependent}%
+\indexsee{type!Pi-@$\Pi$-}{type, dependent function}%
+\indexsee{Pi-type@$\Pi$-type}{type, dependent function}%
+在类型论中，我们经常使用函数类型的一个更一般版本，称为\define{$\Pi$-类型}或\define{依赖函数类型}。$\Pi$-类型的元素是函数，其陪域类型可以随函数所应用到的定义域元素而变化；这样的函数称为\define{依赖函数}。名称“$\Pi$-类型”来自这种类型也可看成给定类型上的笛卡尔积。给定类型 $A:\UU$ 和族 $B:A \to \UU$，我们可以构造依赖函数的类型 $\prd{x:A}B(x) : \UU$。这个类型有许多替代记号，例如
+\[ \tprd{x:A} B(x) \qquad \dprd{x:A}B(x) \qquad \lprd{x:A} B(x). \]
+如果 $B$ 是常值族，那么依赖积类型就是普通函数类型：
+\[\tprd{x:A} B \jdeq (A \to B).\]
+事实上，$\Pi$-类型的所有构造都是普通函数类型相应构造的推广。\indexdef{definition!of function, direct}%
+我们可以通过显式定义引入依赖函数：要定义 $f : \prd{x:A}B(x)$，其中 $f$ 是要定义的依赖函数的名字，我们需要一个表达式 $\Phi : B(x)$，它可以涉及变量 $x:A$，\index{variable}%
+并写作
+\[ f(x) \defeq \Phi \qquad \mbox{对 $x:A$}.\]
+或者，我们可以使用\define{$\lambda$-抽象}%
+\index{lambda abstraction@$\lambda$-abstraction|defstyle}%
+\begin{equation}
+  \label{eq:lambda-abstraction}
+  \lamu{x:A} \Phi \ :\ \prd{x:A} B(x).
+\end{equation}
+\indexdef{application!of dependent function}%
+\indexdef{function!dependent!application}%
+与非依赖函数一样，我们可以把依赖函数 $f : \prd{x:A}B(x)$ \define{应用}到参数 $a:A$，得到元素 $f(a):B(a)$。相等规则也与普通函数类型相同；也就是说，我们有如下计算规则：
+\index{computation rule!for dependent function types}%
+给定 $a:A$，有 $f(a) \jdeq \Phi'$ 且
+$(\lamu{x:A} \Phi)(a) \jdeq \Phi'$，其中 $\Phi' $ 是把 $\Phi$ 中所有出现的 $x$ 都替换为 $a$ 后得到的（像往常一样避免变量捕获）。类似地，对任意 $f:\prd{x:A} B(x)$，我们有唯一性原理 $f\jdeq (\lam{x} f(x))$。\index{uniqueness!principle!for dependent function types}%
+
+例如，回忆，\cref{sec:universes} 中有一个类型族 $\Fin:\nat\to\UU$，其取值是标准有限集，元素为 $0_n,1_n,\dots,(n-1)_n : \Fin(n)$。于是有一个依赖函数 $\fmax : \prd{n:\nat} \Fin(n+1)$，它返回每个非空有限类型的“最大”元素，即 $\fmax(n) \defeq n_{n+1}$。\index{finite!sets, family of}%
+正如 $\Fin$ 本身一样，我们现在还不能定义 $\fmax$，但很快可以；见 \cref{ex:fin}。另一类现在就可以定义的重要依赖函数类型，是在给定宇宙上\define{多态}
+\indexdef{function!polymorphic}%
+\indexdef{polymorphic function}%
+的函数。多态函数是这样一种函数：它把类型作为其参数之一，然后作用于该类型的元素（或由该类型构造出的其他类型的元素）。\symlabel{idfunc}%
+\indexdef{function!identity}%
+\indexdef{identity!function}%
+一个例子是多态恒等函数 $\idfunc : \prd{A:\UU} A \to A$，定义为 $\idfunc{} \defeq \lam{A:\type}{x:A} x$。（像 $\lambda$-抽象一样，$\Pi$ 会自动作用域\index{scope}覆盖表达式其余部分，除非用括号限定；因此 $\idfunc : \prd{A:\UU} A \to A$ 意味着 $\idfunc : \prd{A:\UU} (A \to A)$。这个约定虽在数学中不常见，却在类型论中很常见。）
+
+我们有时把依赖函数的某些参数写作下标。例如，我们也可等价地把多态恒等函数定义为 $\idfunc[A](x) \defeq x$。此外，如果某个参数可由上下文推断出来，则可完全省略。例如，若 $a:A$，则写 $\idfunc(a)$ 不会有歧义，因为为了能应用到 $a$，$\idfunc$ 必须表示 $\idfunc[A]$。另一个稍不平凡的多态函数例子，是把（柯里化的）二元函数的参数顺序交换的“交换”操作：
+\[ \mathsf{swap} : \prd{A:\UU}{B:\UU}{C:\UU} (A\to B\to C) \to (B\to A \to C). \]
+可定义为
+\[ \mathsf{swap}(A,B,C,g) \defeq \lam{b}{a} g(a)(b). \]
+也可把类型参数等价地写作下标：
+\[ \mathsf{swap}_{A,B,C}(g)(b,a) \defeq g(a,b). \]
+
+注意，正如普通函数的情形，我们使用柯里化来定义带多个参数的依赖函数（如 $\mathsf{swap}$）。不过在依赖情形下，第二个定义域可以依赖第一个，而陪域可以依赖二者。也就是说，给定 $A:\UU$ 以及类型族 $B : A \to \UU$ 和 $C : \prd{x:A}B(x) \to \UU$，我们可以构造具有两个参数的函数类型 $\prd{x:A}{y : B(x)} C(x,y)$。在 $B$ 为常值且等于 $A$ 的情况下，我们可以压缩记号，写作 $\prd{x,y:A}$；例如，$\mathsf{swap}$ 的类型也可写为
+\[ \mathsf{swap} : \prd{A,B,C:\UU} (A\to B\to C) \to (B\to A \to C). \]
+最后，给定 $f:\prd{x:A}{y : B(x)} C(x,y)$ 以及参数 $a:A$ 和 $b:B(a)$，我们有 $f(a)(b) : C(a,b)$，并且如前所述写为 $f(a,b) : C(a,b)$。\index{type!dependent function|)}%
+\index{function!dependent|)}%
+
+
+\section{积类型}
+\label{sec:finite-product-types}
+
+给定类型 $A,B:\UU$，我们引入类型 $A\times B:\UU$，称为它们的\define{笛卡尔积}。\indexsee{cartesian product}{type, product}%
+\indexsee{type!cartesian product}{type, product}%
+\index{type!product|(defstyle}%
+\indexsee{product!of types}{type, product}%
+我们还引入一个零元积类型，称为\define{单位类型} $\unit : \UU$。\indexsee{nullary!product}{type, unit}%
+\indexsee{unit!type}{type, unit}%
+\index{type!unit|(defstyle}%
+我们希望 $A\times B$ 的元素是对 $\tup{a}{b} : A \times B$，其中 $a:A$ 且 $b:B$；并希望 $\unit$ 的唯一元素是某个特定对象 $\ttt : \unit$。\indexdef{pair!ordered}%
+然而，不同于集合论中把有序对定义为特定集合、再把它们全都收集成笛卡尔积，在类型论中，有序对和函数一样是原始概念。\begin{rmk}\label{rmk:introducing-new-concepts}
+  在类型论中，引入一种新类型通常有一个一般模式。我们已在 \cref{sec:function-types,sec:pi-types} 中见过这个模式\footnote{上面对宇宙的描述是一个例外。}，所以值得强调其一般形式。为了规定一个类型，我们规定：
+  \begin{enumerate}
+  \item 如何通过\define{形成规则}形成这种新的类型。\indexdef{formation rule}%
+    \index{rule!formation}%  
+（例如，当 $A$ 是类型且 $B$ 是类型时，我们可形成函数类型 $A \to B$。当 $A$ 是类型且对 $x:A$ 有 $B(x)$ 是类型时，我们可形成依赖函数类型 $\prd{x:A} B(x)$。）
+
+  \item 如何构造该类型的元素。这些称为该类型的\define{构造子}或\define{引入规则}。\indexdef{constructor}%
+    \indexdef{rule!introduction}%
+    \indexdef{introduction rule}%
+    （例如，函数类型有一个构造子，即 $\lambda$-抽象。回忆直接定义如 $f(x)\defeq 2x$ 可等价地表述为
+    $\lambda$-抽象 $f\defeq \lam{x} 2x$。）
+
+    \item 如何使用该类型的元素。这些称为该类型的\define{消去子}或\define{消去规则}。\indexsee{rule!elimination}{eliminator}%
+    \indexsee{elimination rule}{eliminator}%
+    \indexdef{eliminator}%
+    （例如，函数类型有一个消去子，即函数应用。）
+
+  \item 
+    一条\define{计算规则}\indexdef{computation rule}\footnote{也称为\define{$\beta$-约化}\index{beta-reduction@$\beta$-reduction|footstyle}}，表达消去子如何作用于构造子。（例如，对于函数，计算规则说 $(\lamu{x:A}\Phi)(a)$ 判断相等于把 $\Phi$ 中的 $x$ 替换为 $a$。）
+
+  \item 
+    一个可选的\define{唯一性原理}\indexdef{uniqueness!principle}\footnote{也称为\define{$\eta$-展开}\index{eta-expansion@$\eta$-expansion|footstyle}}，表达映入或映出该类型的映射的唯一性。对某些类型，唯一性原理通过说明该类型的每个元素都由对它应用消去子所得结果唯一决定、并可由这些结果应用构造子重构，来刻画映入该类型的映射；这以对偶于计算规则的方式表达构造子如何作用于消去子。（例如，对于函数，唯一性原理说任意函数 $f$ 判断相等于“展开”的函数 $\lamu{x} f(x)$，因而由其取值唯一决定。）
+对其他类型，唯一性原理说从该类型\emph{出发}的每个映射（函数）都由某些数据唯一决定。（例子是 \cref{sec:coproduct-types} 中引入的余积类型，其唯一性原理在 \cref{sec:universal-properties} 中提到。）
+    
+    当唯一性原理不作为判断相等规则采用时，它往往仍可从该类型的其他规则推出为\emph{命题}相等。在这种情况下，我们称之为\define{命题唯一性原理}。\indexdef{uniqueness!principle, propositional}%
+    \indexsee{propositional!uniqueness principle}{uniqueness principle, propositional}%
+    （在后续章节中，我们也偶尔会遇到\emph{命题计算规则}。）
+    \indexdef{computation rule!propositional}%
+  \end{enumerate}
+\cref{sec:syntax-more-formally} 中的推理规则正是按此组织和命名；例如见 \cref{sec:more-formal-pi}，其中每种可能性都被实现。\end{rmk}
+
+构造对的方法很明显：给定 $a:A$ 和 $b:B$，我们可形成 $(a,b):A\times B$。类似地，构造 $\unit$ 的元素只有唯一方式，即有 $\ttt:\unit$。我们期望“$A\times B$ 的每个元素都是一个对”，这是积的唯一性原理；我们不把它断言为类型论规则，而稍后会把它证明为命题相等。现在，我们如何\emph{使用}对，即如何定义从积类型出发的函数？
+先考虑非依赖函数 $f : A\times B \to C$ 的定义。由于我们意图 $A\times B$ 的唯一元素是对，我们期望能通过规定 $f$ 作用于对 $\tup{a}{b}$ 时的结果来定义这样的函数。这些结果可通过给出函数 $g : A \to B \to C$ 来规定。因此，我们引入一条新规则（积的消去规则），它说对任意这样的 $g$，我们可由
+\[ f(\tup{a}{b}) \defeq g(a)(b). \]
+定义函数 $f : A\times B \to C$。这里避免写 $g(a,b)$，是为了强调 $g$ 不是积上的函数。（不过在本书后面，我们常会把积上的函数和柯里化的二变量函数都写作 $g(a,b)$。）
+这个定义方程就是积类型的计算规则\index{computation rule!for product types}。注意，在集合论中，我们会用 $A\times B$ 的每个元素都是有序对这一事实来论证上述 $f$ 的定义正当，因此只需在这类对上定义 $f$。相比之下，类型论把情况反转过来：我们假定只要指定了 $A\times B$ 上函数在对上的取值，这个函数就是良定义的；并且由此（更精确地说，由下面依赖函数的更一般版本）能够\emph{证明} $A\times B$ 的每个元素都是一个对。从范畴论观点看，我们可以说，我们把积 $A\times B$ 定义为已经引入的“指数” $B\to C$ 的左伴随。例如，我们可以推出\define{投影}
+\indexsee{function!projection}{projection}%
+\indexsee{component, of a pair}{projection}%
+\indexdef{projection!from cartesian product type}%
+函数
+\symlabel{defn:proj}%
+\begin{align*}
+  \fst & :  A \times B \to A \\
+  \snd & :  A \times B \to B
+\end{align*}
+及其定义方程
+\begin{align*}
+  \fst(\tup{a}{b}) & \defeq  a \\
+  \snd(\tup{a}{b}) & \defeq  b.
+\end{align*}
+%
+\symlabel{defn:recursor-times}%
+与其每次想定义函数时都调用这个函数定义原理，另一种方法是在一个泛情形中调用一次，然后在所有其他情形中直接应用所得函数。也就是说，我们可定义一个类型为
+\begin{equation}
+  \rec{A\times B} : \prd{C:\UU}(A \to B \to C) \to A \times B \to C
+\end{equation}
+的函数，带定义方程
+\[\rec{A\times B}(C,g,\tup{a}{b}) \defeq g(a)(b). \]
+于是，与其直接用定义方程定义 $\fst$ 与 $\snd$，我们可以定义
+\begin{align*}
+  \fst &\defeq \rec{A\times B}(A, \lam{a}{b} a)\\
+  \snd &\defeq \rec{A\times B}(B, \lam{a}{b} b).
+\end{align*}
+我们把函数 $\rec{A\times B}$ 称为积类型的\define{递归子}。\indexsee{recursor}{递归原理}%
+这里“递归子”这个名称有点不幸，因为并没有发生递归。它来自这样的事实：积类型是归纳类型一般框架的一个退化例子；而对自然数这类类型，递归子确实会是递归的。我们也可说笛卡尔积的\define{递归原理}，意指如上通过给出函数在对上的取值来定义 $f:A\times B\to C$。\index{recursion principle!for cartesian product}%
+
+我们把证明递归子可由投影推出、反之亦然作为简单习题留给读者。% Ex: Derive from projection
+
+\symlabel{defn:recursor-unit}%
+单位类型也有一个递归子：
+\[\rec{\unit} : \prd{C:\UU}C \to \unit \to C\]
+带定义方程
+\[ \rec{\unit}(C,c,\ttt) \defeq c. \]
+虽然我们把它包括进来以维持类型定义的模式，但 $\unit$ 的递归子完全无用，因为我们本可以通过简单地忽略 $\unit$ 类型的参数直接定义这样的函数。为了能够在积类型上定义\emph{依赖}函数，我们必须推广递归子。给定 $C: A \times B \to \UU$，我们可通过提供函数
+\narrowequation{
+ g : \prd{x:A}\prd{y:B} C(\tup{x}{y})
+}
+以及定义方程
+\[ f(\tup x y) \defeq g(x)(y). \] 
+来定义函数 $f : \prd{x : A \times B} C(x)$。例如，用这种方式我们可以证明命题唯一性原理：$A\times B$ 的每个元素都等于一个对。\index{uniqueness!principle, propositional!for product types}%
+具体地，我们可以构造函数
+\[ \uniq{A\times B} : \prd{x:A \times B} (\id[A\times B]{\tup{\fst {(x)}}{\snd {(x)}}}{x}). \]
+这里我们使用了恒等类型；它将在下面 \cref{sec:identity-types} 中引入。不过现在我们只需知道：对任意 $x:A$，有自反性元素 $\refl{x} : \id[A]{x}{x}$。给定这一点，我们可定义
+\label{uniquenessproduct}
+\[ \uniq{A\times B}(\tup{a}{b}) \defeq \refl{\tup{a}{b}}. \]
+这个构造可行，因为当 $x \defeq \tup{a}{b}$ 时，我们可以利用投影的定义方程计算
+\[ \tup{\fst(\tup{a}{b})}{\snd{(\tup{a}{b})}} \jdeq \tup{a}{b}. \]
+因此，\[ \refl{\tup{a}{b}} : \id{\tup{\fst(\tup{a}{b})}{\snd{(\tup{a}{b})}}}{\tup{a}{b}} \]
+是类型正确的，因为相等两边判断相等。更一般地，能够以这种方式定义依赖函数意味着：要证明一个性质对积的所有元素成立，只需对其规范元素，即有序对，证明它。当我们遇到自然数这类归纳类型时，类似性质将是用归纳法书写证明的能力。因此，如果像上面那样在泛情形中应用此原理一次，我们称所得函数为积类型的\define{归纳}：给定 $A,B : \UU$，有
+\symlabel{defn:induction-times}%
+\[ \ind{A\times B} : \prd{C:A \times B \to \UU}
+\Parens{\prd{x:A}{y:B} C(\tup{x}{y})} \to \prd{x:A \times B} C(x) \]
+带定义方程
+\[ \ind{A\times B}(C,g,\tup{a}{b}) \defeq g(a)(b). \]
+类似地，我们可说一个在对上定义的依赖函数是由笛卡尔积的\define{归纳原理}
+\index{induction principle}%
+\index{induction principle!for product}%
+得到的。容易看出，递归子只是族 $C$ 为常值时归纳的特例。由于归纳描述如何使用积类型的元素，归纳也称为\define{（依赖）消去子}，\indexsee{eliminator!of inductive type!dependent}{归纳原理}%
+而递归称为\define{非依赖消去子}。\indexsee{eliminator!of inductive type!non-dependent}{递归原理}%
+\indexsee{non-dependent eliminator}{递归原理}%
+\indexsee{dependent eliminator}{归纳原理}%
+
+% We can read induction propositionally as saying that a property which
+% is true for all pairs holds for all elements of the product type.
+
+单位类型的归纳比递归子更有用：
+\symlabel{defn:induction-unit}%
+\[ \ind{\unit} : \prd{C:\unit \to \UU} C(\ttt) \to \prd{x:\unit}C(x)\]
+带定义方程
+\[ \ind{\unit}(C,c,\ttt) \defeq c. \]
+归纳使我们能证明 $\unit$ 的命题唯一性原理，即断言其唯一元素为 $\ttt$。也就是说，我们可以构造
+\label{uniquenessunit}
+\[\uniq{\unit} : \prd{x:\unit} \id{x}{\ttt} \]
+使用定义方程
+\[\uniq{\unit}(\ttt) \defeq \refl{\ttt} \]
+或等价地使用归纳：
+\[\uniq{\unit} \defeq \ind{\unit}(\lamu{x:\unit} \id{x}{\ttt},\refl{\ttt}). \]
+
+\index{type!product|)}%
+\index{type!unit|)}%
+
+\section{依赖对类型（\texorpdfstring{$\Sigma$}{Σ}-类型）}
+\label{sec:sigma-types}
+
+\index{type!dependent pair|(defstyle}%
+\indexsee{type!dependent sum}{type, dependent pair}%
+\indexsee{type!Sigma-@$\Sigma$-}{type, dependent pair}%
+\indexsee{Sigma-type@$\Sigma$-type}{type, dependent pair}%
+\indexsee{sum!dependent}{type, dependent pair}%
+
+正如我们把函数类型（\cref{sec:function-types}）推广为依赖函数类型（\cref{sec:pi-types}），把 \cref{sec:finite-product-types} 中的积类型推广为允许一对的第二个分量的类型随第一个分量的选择而变化，往往也很有用。这称为\define{依赖对类型}，或\define{$\Sigma$-类型}，因为在集合论中它对应于给定类型上的指标和（余积或不交并意义下）。给定类型 $A:\UU$ 和族 $B : A \to \UU$，依赖对类型写作 $\sm{x:A} B(x) : \UU$。替代记号有
+\[ \tsm{x:A} B(x) \hspace{2cm} \dsm{x:A}B(x) \hspace{2cm} \lsm{x:A} B(x). \]
+像 $\lambda$-抽象和 $\Pi$ 这样的其他绑定构造一样，$\Sigma$ 会自动作用域\index{scope}覆盖表达式的其余部分，除非用括号限定；因此例如 $\sm{x:A} B(x) \to C$ 意味着 $\sm{x:A} (B(x) \to C)$。\symlabel{defn:dependent-pair}%
+\indexdef{pair!dependent}%
+构造依赖对类型元素的方法是配对：给定 $a:A$ 和 $b:B(a)$，有
+$\tup{a}{b} : \sm{x:A} B(x)$。如果 $B$ 是常值族，那么依赖对类型就是普通笛卡尔积类型：
+\[ \Parens{\sm{x:A} B} \jdeq (A \times B).\]
+$\Sigma$-类型上的所有构造都是积类型相应构造的直接推广，其中依赖函数常取代非依赖函数。例如，递归原理%
+\index{recursion principle!for dependent pair type}
+说，要定义从 $\Sigma$-类型出发的非依赖函数
+$f : (\sm{x:A} B(x)) \to C$，我们提供函数
+$g : \prd{x:A} B(x) \to C$，然后可通过定义方程
+\[ f(\tup{a}{b}) \defeq g(a)(b). \]
+定义 $f$。\indexdef{projection!from dependent pair type}%
+例如，我们可以推出 $\Sigma$-类型的第一投影：
+\symlabel{defn:dependent-proj1}%
+\begin{equation*}
+  \fst : \Parens{\sm{x : A}B(x)} \to A
+\end{equation*}
+由定义方程
+\begin{equation*}
+  \fst(\tup{a}{b}) \defeq a.
+\end{equation*}
+给出。然而，由于对
+\narrowequation{
+  (a,b):\sm{x:A} B(x)
+}
+的第二个分量的类型是 $B(a)$，第二投影必须是一个\emph{依赖}函数，其类型涉及第一投影函数：
+\symlabel{defn:dependent-proj2}%
+\[ \snd : \prd{p:\sm{x : A}B(x)}B(\fst(p)). \]
+因此我们需要 $\Sigma$-类型的\emph{归纳}原理%
+\index{induction principle!for dependent pair type}
+（“依赖消去子”）。这说的是，为构造一个从 $\Sigma$-类型到族 $C : (\sm{x:A} B(x)) \to \UU$ 的依赖函数，我们需要一个函数
+\[ g : \prd{a:A}{b:B(a)} C(\tup{a}{b}). \]
+于是可推出函数
+\[ f : \prd{p : \sm{x:A}B(x)} C(p) \]
+带定义方程\index{computation rule!for dependent pair type}
+\[ f(\tup{a}{b}) \defeq g(a)(b).\]
+令 $C(p)\defeq B(\fst(p))$，我们可定义
+\narrowequation{
+\snd : \prd{p:\sm{x : A}B(x)}B(\fst(p))
+}
+并具有显然的方程
+\[ \snd(\tup{a}{b})  \defeq  b. \]
+为确信这是正确的，我们注意到 $B (\fst(\tup{a}{b})) \jdeq B(a)$，这使用了 $\fst$ 的定义方程；而确实有 $b : B(a)$。我们可以把递归和归纳原理打包成 $\Sigma$ 的递归子：
+\symlabel{defn:recursor-sm}%
+\[ \rec{\sm{x:A}B(x)} : \dprd{C:\UU}\Parens{\tprd{x:A} B(x) \to C} \to
+\Parens{\tsm{x:A}B(x)} \to C \]
+带定义方程
+\[ \rec{\sm{x:A}B(x)}(C,g,\tup{a}{b}) \defeq g(a)(b) \]
+以及相应的归纳算子：
+\symlabel{defn:induction-sm}%
+\begin{narrowmultline*}
+  \ind{\sm{x:A}B(x)} : \narrowbreak
+    \dprd{C:(\sm{x:A} B(x)) \to \UU}
+    \Parens{\tprd{a:A}{b:B(a)} C(\tup{a}{b})}
+    \to \dprd{p : \sm{x:A}B(x)} C(p)
+\end{narrowmultline*}
+带定义方程
+\[ \ind{\sm{x:A}B(x)}(C,g,\tup{a}{b}) \defeq g(a)(b). \]
+如前，递归子是族 $C$ 为常值时归纳的特例。再举一例，考虑如下原理，其中 $A$ 与 $B$ 是类型，且 $R:A\to B\to \UU$：
+\[ \ac : \Parens{\tprd{x:A} \tsm{y :B} R(x,y)} \to
+\Parens{\tsm{f:A\to B} \tprd{x:A} R(x,f(x))}.
+\]
+我们可把 $R$ 看作 $A$ 与 $B$ 之间的“证明相关关系”
+\index{mathematics!proof-relevant}%
+，其中 $R(a,b)$ 是 $a:A$ 与 $b:B$ 相关的见证类型。那么 $\ac$ 直观地说：如果有一个依赖函数 $g$，给每个 $a:A$ 指派一个依赖对 $(b,r)$，其中 $b:B$ 且 $r:R(a,b)$，那么就有一个函数 $f:A\to B$，以及一个依赖函数，给每个 $a:A$ 指派 $R(a,f(a))$ 的一个见证。直觉告诉我们，只需把 $g$ 的值拆成其各分量。确实，使用刚定义的投影，我们可定义：
+\[ \ac(g) \defeq \Parens{\lamu{x:A} \fst(g(x)),\, \lamu{x:A} \snd(g(x))}. \]
+为验证它类型正确，注意若 $g:\prd{x:A} \sm{y :B} R(x,y)$，则有
+\begin{align*}
+\lamu{x:A} \fst(g(x)) &: A \to  B, \\
+\lamu{x:A} \snd(g(x)) &: \tprd{x:A} R(x,\fst(g(x))).
+\end{align*}
+此外，类型 $\prd{x:A} R(x,\fst(g(x)))$ 是把 \ac 的陪域中求和的类型族 $\lamu{f:A\to B} \tprd{x:A} R(x,f(x))$ 应用到函数 $\lamu{x:A} \fst(g(x))$ 的结果：
+\[ \tprd{x:A} R(x,\fst(g(x))) \jdeq
+\Parens{\lamu{f:A\to B} \tprd{x:A} R(x,f(x))}\big(\lamu{x:A} \fst(g(x))\big). \]
+因此，如所需，有
+\[ \Parens{\lamu{x:A} \fst(g(x)),\, \lamu{x:A} \snd(g(x))} : \tsm{f:A\to B} \tprd{x:A} R(x,f(x))\].
+
+如果把 $\Pi$ 读作“对所有”，把 $\Sigma$ 读作“存在”，那么函数 $\ac$ 的类型表达：
+\emph{若对所有 $x:A$ 都存在 $y:B$ 使得 $R(x,y)$，则存在函数 $f : A \to B$ 使得对所有 $x:A$ 都有 $R(x,f(x))$}。由于这听起来像选择公理的一个版本，函数 \ac 传统上称为\define{类型论选择公理}；正如我们刚才所示，它可直接由类型论规则证明，而不必作为公理采用。\index{axiom!of choice!type-theoretic}%
+不过注意，这里并没有真正涉及选择，因为选择已经在前提中给了我们：我们所要做的只是把它拆成两个函数，一个表示选择，另一个表示其正确性。在 \cref{sec:axiom-choice} 中，我们会给出另一个更接近通常版本的“选择公理”表述。依赖对类型常用于定义数学结构的类型，这类结构通常由若干相互依赖的数据片段组成。举个简单例子，假设我们想把\define{岩浆}\indexdef{magma}定义为一个类型 $A$ 连同一个二元运算 $m:A\to A\to A$。短语“连同”\index{together with}（以及同义的“配备有”\index{equipped with}）的精确含义是：“一个岩浆”是一个\emph{对} $(A,m)$，由类型 $A:\UU$ 与运算 $m:A\to A\to A$ 组成。由于这个对的第二个分量 $m$ 的类型 $A\to A\to A$ 依赖第一个分量 $A$，这种对属于一个依赖对类型。因此，定义“岩浆是类型 $A$ 连同二元运算 $m:A\to A\to A$”应读作把\emph{岩浆的类型}定义为
+\[ \mathsf{Magma} \defeq \sm{A:\UU} (A\to A\to A). \]
+给定一个岩浆，我们用第一投影 $\proj1$ 取出其底层类型（其“载体”\index{carrier}），用第二投影 $\proj2$ 取出其运算。当然，由两个以上数据片段构成的结构需要迭代对类型，它们可能只是部分依赖的；例如带点岩浆（带有基点 $e:A$ 的岩浆 $(A,m)$）的类型是
+\[ \mathsf{PointedMagma} \defeq \sm{A:\UU} (A\to A\to A) \times A. \]
+通常我们还希望在这种结构上施加公理，例如把带点岩浆变成幺半群或群。这也可用 $\Sigma$-类型来完成；见 \cref{sec:pat}。在本书其余部分，我们有时会显式给出这类定义，但最终我们相信读者能把它们从英文翻译为 $\Sigma$-类型。我们也通常遵循常见数学实践，用同一个字母表示这类结构及其载体（这相当于在记号中把适当的投影函数留作隐式）：也就是说，我们会说一个岩浆 $A$ 及其运算 $m:A\to A\to A$。注意，$\mathsf{PointedMagma}$ 的规范元素形如 $(A,(m,e))$，其中 $A:\UU$，$m:A\to A\to A$，且 $e:A$。由于这种迭代 $\Sigma$-类型频繁出现，我们使用有序三元组、四元组等等的通常记号来表示向右结合的嵌套对（可能是依赖的）。也就是说，有 $(x,y,z) \defeq (x,(y,z))$ 和 $(x,y,z,w)\defeq (x,(y,(z,w)))$，等等。\index{type!dependent pair|)}%
+
+\section{余积类型}
+\label{sec:coproduct-types}
+
+给定 $A,B:\UU$，我们引入它们的\define{余积}类型 $A+B:\UU$。\indexsee{coproduct}{type, coproduct}%
+\index{type!coproduct|(defstyle}%
+\indexsee{disjoint!sum}{type, coproduct}%
+\indexsee{disjoint!union}{type, coproduct}%
+\indexsee{sum!disjoint}{type, coproduct}%
+\indexsee{union!disjoint}{type, coproduct}%
+这对应于集合论中的\emph{不交并}，我们也可用这个名称称呼它。在类型论中，与函数和积的情况一样，余积必须是一个基本构造，因为没有预先给定的“类型的并”概念。我们还引入一个零元版本：\define{空类型 $\emptyt:\UU$}。\indexsee{nullary!coproduct}{type, empty}%
+\indexsee{empty type}{type, empty}%
+\index{type!empty|(defstyle}%
+
+$A+B$ 的元素有两种构造方式：或者是 $\inl(a) : A+B$，其中 $a:A$；或者是
+$\inr(b):A+B$，其中 $b:B$。（名称 $\inl$ 与 $\inr$ 分别是“左注入”和“右注入”的缩写。）
+没有任何方式可构造空类型的元素。\index{recursion principle!for coproduct}
+要构造非依赖函数 $f : A+B \to C$，我们需要函数 $g_0 : A \to C$ 和 $g_1 : B \to C$。于是 $f$ 由定义方程
+\begin{align*}
+  f(\inl(a)) &\defeq g_0(a), \\
+  f(\inr(b)) &\defeq g_1(b).
+\end{align*}
+定义。也就是说，函数 $f$ 由\define{分情形分析}定义。\indexdef{case analysis}%
+如前，我们可推出递归子：
+\symlabel{defn:recursor-plus}%
+\[ \rec{A+B} : \dprd{C:\UU}(A \to C) \to (B\to C) \to A+B \to C\]
+带定义方程
+\begin{align*}
+\rec{A+B}(C,g_0,g_1,\inl(a)) &\defeq g_0(a), \\
+\rec{A+B}(C,g_0,g_1,\inr(b)) &\defeq g_1(b).
+\end{align*}
+
+\index{recursion principle!for empty type}
+我们总能构造函数 $f : \emptyt \to C$，而无需给出任何定义方程，因为 \emptyt 没有元素可供定义 $f$ 的值。因此，$\emptyt$ 的递归子是
+\symlabel{defn:recursor-emptyt}%
+\[\rec{\emptyt} : \tprd{C:\UU} \emptyt \to C,\]
+它构造从空类型到任意其他类型的规范函数。逻辑上，它对应于原则 \textit{ex falso quodlibet}。\index{ex falso quodlibet@\textit{ex falso quodlibet}}
+
+\index{induction principle!for coproduct}
+要从余积构造依赖函数 $f:\prd{x:A+B}C(x)$，我们假定给定族
+$C: (A + B) \to \UU$，并要求
+\begin{align*}
+  g_0 &: \prd{a:A} C(\inl(a)), \\
+  g_1 &: \prd{b:B} C(\inr(b)).
+\end{align*}
+这产生带如下定义方程的 $f$：\index{computation rule!for coproduct type}
+\begin{align*}
+  f(\inl(a)) &\defeq g_0(a), \\
+  f(\inr(b)) &\defeq g_1(b).
+\end{align*}
+我们把这个方案打包成余积的归纳原理：
+\symlabel{defn:induction-plus}%
+\begin{narrowmultline*}
+  \ind{A+B} :
+  \dprd{C: (A + B) \to \UU}
+  \Parens{\tprd{a:A} C(\inl(a))} \to \narrowbreak
+  \Parens{\tprd{b:B} C(\inr(b))} \to \tprd{x:A+B}C(x). 
+\end{narrowmultline*}
+如前，递归子出现在族 $C$ 为常值的情形。\index{induction principle!for empty type}
+空类型的归纳原理
+\symlabel{defn:induction-emptyt}%
+\[ \ind{\emptyt} : \prd{C:\emptyt \to \UU}{z:\emptyt} C(z) \]
+给出一种从空类型出发定义平凡依赖函数的方法。% In the presence of $\eta$-equality it is derivable
+% from the recursor.
+% ex
+
+\index{type!coproduct|)}%
+\index{type!empty|)}%
+
+
+\section{布尔类型}
+\label{sec:type-booleans}
+
+\indexsee{boolean!type of}{type of booleans}%
+\index{type!of booleans|(defstyle}%
+布尔类型 $\bool:\UU$ 意图恰有两个元素
+$\bfalse,\btrue : \bool$。显然我们可以用余积
+% this one results in a warning message just because it's on the same page as the previous entry 
+% for {type!coproduct}, so it's not our fault
+\index{type!coproduct}%
+和单位\index{type!unit}类型把它构造成 $\unit + \unit$。然而，由于它使用频繁，我们在这里给出显式规则。事实上，我们还将观察到，也可以反过来从 $\Sigma$-类型和 $\bool$ 推出二元余积。\index{recursion principle!for type of booleans}
+为了推出函数 $f : \bool \to C$，我们需要 $c_0,c_1 : C$，并加入定义方程
+\begin{align*}
+  f(\bfalse) &\defeq c_0, \\
+  f(\btrue)  &\defeq c_1.
+\end{align*}
+递归子对应于函数式编程中的“若-则-否则”构造：
+\symlabel{defn:recursor-bool}%
+\[ \rec{\bool} : \prd{C:\UU}  C \to C \to \bool \to C \]
+带定义方程
+\begin{align*}
+  \rec{\bool}(C,c_0,c_1,\bfalse) &\defeq c_0, \\
+  \rec{\bool}(C,c_0,c_1,\btrue)  &\defeq c_1.
+\end{align*}
+
+\index{induction principle!for type of booleans}
+给定 $C : \bool \to \UU$，为了推出依赖函数
+$f : \prd{x:\bool}C(x)$，我们需要 $c_0:C(\bfalse)$ 和 $c_1 : C(\btrue)$；此时可给出定义方程
+\begin{align*}
+  f(\bfalse) &\defeq c_0, \\
+  f(\btrue)  &\defeq c_1.
+\end{align*}
+我们把它打包成归纳原理
+\symlabel{defn:induction-bool}%
+\[ \ind{\bool} : \dprd{C:\bool \to \UU}  C(\bfalse) \to C(\btrue)
+\to \tprd{x:\bool} C(x) \]
+带定义方程
+\begin{align*}
+  \ind{\bool}(C,c_0,c_1,\bfalse) &\defeq c_0, \\
+  \ind{\bool}(C,c_0,c_1,\btrue)  &\defeq c_1.
+\end{align*}
+
+作为例子，使用归纳原理，我们可以推出如预期那样，$\bool$ 的每个元素要么是 $\btrue$ 要么是 $\bfalse$。如前，为陈述这一点，我们使用尚未引入的相等类型，但只需要每个东西都由 $\refl{x}:x=x$ 等于自身这一事实。因此，我们构造
+\begin{equation}\label{thm:allbool-trueorfalse}
+  \prd{x:\bool}(x=\bfalse)+(x=\btrue),
+\end{equation}
+的一个元素，即一个函数，它给每个 $x:\bool$ 指派一个相等 $x=\bfalse$ 或一个相等 $x=\btrue$。我们使用 \bool 的归纳原理定义这个元素，其中 $C(x) \defeq (x=\bfalse)+(x=\btrue)$；
+两个输入分别是 $\inl(\refl{\bfalse}) : C(\bfalse)$ 和 $\inr(\refl{\btrue}):C(\btrue)$。换言之，我们在~\eqref{thm:allbool-trueorfalse} 中的元素是
+\[ \ind{\bool}\big(\lam{x}(x=\bfalse)+(x=\btrue),\, \inl(\refl{\bfalse}),\, \inr(\refl{\btrue})\big). \]
+
+我们已经提到，$\Sigma$-类型可视为类似指标不交并，而余积是二元不交并。自然会期待二元不交并 $A+B$ 可构造成以二元素类型 \bool 为指标的一个不交并。为此，我们需要类型族 $P:\bool\to\type$，使得 $P(\bfalse)\jdeq A$ 且 $P(\btrue)\jdeq B$。确实，我们正可由 $\bool$ 的递归原理得到这样的族。\index{type!family of}%
+（利用宇宙 $\UU$ 本身是一个类型这一事实，通过归纳和递归来定义\emph{类型族}，是类型论中一个微妙而重要的方面。）
+因此，我们本可以定义
+\index{type!coproduct}%
+\[ A + B \defeq \sm{x:\bool} \rec{\bool}(\UU,A,B,x) \]
+并令
+\begin{align*}
+  \inl(a) &\defeq \tup{\bfalse}{a}, \\
+  \inr(b) &\defeq \tup{\btrue}{b}.
+\end{align*}
+我们把从这个定义推出余积类型的归纳原理作为习题留给读者。（另见 \cref{ex:sum-via-bool,sec:appetizer-univalence}。）
+
+我们可以把同一思想应用于积和 $\Pi$-类型：本可以定义
+\[ A \times B \defeq \prd{x:\bool}\rec{\bool}(\UU,A,B,x). \]
+于是可使用 \bool 的归纳来构造对：
+\[ \tup{a}{b} \defeq \ind{\bool}(\rec{\bool}(\UU,A,B),a,b) \]
+而投影只是直接的应用：
+\begin{align*}
+  \fst(p) &\defeq p(\bfalse), \\
+  \snd(p) &\defeq p(\btrue).
+\end{align*}
+以这种方式定义的二元积的归纳原理的推出稍微更复杂，并且需要函数外延性；我们将在 \cref{sec:compute-pi} 中引入它。此外，我们不会得到相同的判断相等；见 \cref{ex:prod-via-bool}。这是把一种类型编码为另一种类型时反复出现的问题；我们将在 \cref{sec:htpy-inductive} 中回到这一点。我们偶尔会把 $\bool$ 的元素 $\bfalse$ 和 $\btrue$ 分别称为“假”和“真”。不过请注意，不同于经典\index{mathematics!classical}数学，我们不把 $\bool$ 的元素用作真值
+\index{value!truth}%
+或命题。（相反，我们把命题认同为类型；见 \cref{sec:pat}。）
+特别地，类型 $A \to \bool$ 通常不是 $A$ 的幂集\index{power set}；它只表示 $A$ 的“可判定”子集（见 \cref{cha:logic}）。\index{decidable!subset}%
+
+\index{type!of booleans|)}%
+
+
+\section{自然数}
+\label{sec:inductive-types}
+
+\indexsee{type!of natural numbers}{natural numbers}%
+\index{natural numbers|(defstyle}%
+\indexsee{number!natural}{natural numbers}%
+到目前为止，我们有通过抽象运算构造新类型的规则；但为了做具体数学，我们还需要一些具体类型，例如数的类型。其中最基本的是自然数类型 $\nat : \UU$；一旦有了它，我们就可以构造整数、有理数、实数等等（见 \cref{cha:real-numbers}）。$\nat$ 的元素由 $0 : \nat$\indexdef{zero} 和后继\indexdef{successor}运算 $\suc : \nat \to \nat$ 构造。表示自然数时，我们采用通常的十进记号：$1 \defeq \suc(0)$，$2 \defeq \suc(1)$，$3 \defeq \suc(2)$，\dots。自然数的本质性质是，我们可以用递归定义函数，并用归纳作证明；在这里，“递归”和“归纳”已有更熟悉的含义。\index{recursion principle!for natural numbers}%
+要通过递归从自然数构造非依赖函数 $f : \nat \to C$，只需提供起点 $c_0 : C$ 和“下一步”函数 $c_s : \nat \to C \to C$。这产生带定义方程的 $f$：\index{computation rule!for natural numbers}
+\begin{align*}
+  f(0) &\defeq c_0, \\
+  f(\suc(n)) &\defeq c_s(n,f(n)).
+\end{align*}
+我们说 $f$ 由\define{原始递归}定义。\indexdef{primitive!recursion}%
+\indexdef{recursion!primitive}%
+
+作为例子，我们看如何定义一个把其参数加倍的自然数函数。此时有 $C\defeq \nat$。首先需要给出 $\dbl(0)$ 的值，这很容易：令 $c_0 \defeq 0$。接着，为计算自然数 $n$ 的 $\dbl(\suc(n))$ 的值，我们先计算 $\dbl(n)$ 的值，然后执行两次后继运算。这由递推式\index{recurrence} $c_s(n,y) \defeq \suc(\suc(y))$ 捕捉。注意，$c_s$ 的第二个参数 $y$ 代表\emph{递归调用}\index{recursive call} $\dbl(n)$ 的结果。因此，以这种方式通过原始递归定义 $\dbl:\nat\to\nat$，我们得到定义方程：
+\begin{align*}
+  \dbl(0) &\defeq 0\\
+  \dbl(\suc(n)) &\defeq \suc(\suc(\dbl(n))).
+\end{align*}
+这确实有正确的计算行为：例如，有
+\begin{align*}
+  \dbl(2) &\jdeq \dbl(\suc(\suc(0)))\\
+  & \jdeq c_s(\suc(0), \dbl(\suc(0))) \\
+                 & \jdeq \suc(\suc(\dbl(\suc(0)))) \\
+                 & \jdeq \suc(\suc(c_s(0,\dbl(0)))) \\
+                 & \jdeq \suc(\suc(\suc(\suc(\dbl(0))))) \\
+                 & \jdeq \suc(\suc(\suc(\suc(c_0)))) \\
+                 & \jdeq \suc(\suc(\suc(\suc(0))))\\
+                 &\jdeq 4.
+\end{align*}
+我们也可用原始递归定义多变量函数，方法是柯里化并允许 $C$ 是函数类型。\indexdef{addition!of natural numbers}
+例如，我们定义加法 $\add : \nat \to \nat \to \nat$，其中 $C \defeq \nat \to \nat$，并给出如下“起点”和“下一步”数据：
+\begin{align*}
+  c_0 & : \nat \to \nat \\
+  c_0 (n) & \defeq n \\
+  c_s & : \nat \to (\nat \to \nat) \to (\nat \to \nat) \\
+  c_s(m,g)(n) & \defeq \suc(g(n)).
+\end{align*}
+于是得到 $\add : \nat \to \nat \to \nat$，满足定义相等
+\begin{align*}
+  \add(0,n) &\jdeq n \\
+  \add(\suc(m),n) &\jdeq \suc(\add(m,n)). 
+\end{align*}
+像往常一样，我们把 $\add(m,n)$ 写作 $m+n$。读者可验证 $2+2\jdeq 4$。% ex: define multiplication and exponentiation.
+
+如前面的情形，我们可以把原始递归原理打包成递归子：
+\[\rec{\nat}  : \dprd{C:\UU} C \to (\nat \to C \to C) \to \nat \to C \]
+带定义方程
+\symlabel{defn:recursor-nat}%
+\begin{align*}
+\rec{\nat}(C,c_0,c_s,0)  &\defeq c_0, \\
+\rec{\nat}(C,c_0,c_s,\suc(n)) &\defeq c_s(n,\rec{\nat}(C,c_0,c_s,n)).
+\end{align*}
+%ex derive rec from it
+使用 $\rec{\nat}$，我们可把 $\dbl$ 和 $\add$ 表示如下：
+\begin{align}
+\dbl &\defeq \rec\nat\big(\nat,\, 0,\, \lamu{n:\nat}{y:\nat} \suc(\suc(y))\big) \label{eq:dbl-as-rec}\\
+\add &\defeq \rec{\nat}\big(\nat \to \nat,\, \lamu{n:\nat} n,\, \lamu{m:\nat}{g:\nat \to \nat}{n :\nat} \suc(g(n))\big).
+\end{align}
+当然，只使用原始递归原理可定义的所有函数都是\emph{可计算的}。（不过，高阶函数类型，即以其他函数为参数的函数，确实意味着我们能定义超过通常原始递归函数的函数；例如见 \cref{ex:ackermann}。）
+这适合构造性数学；
+\index{mathematics!constructive}%
+在 \cref{sec:intuitionism,sec:axiom-choice} 中，我们将看到如何扩充类型论，使我们可以定义更一般的数学函数。\index{induction principle!for natural numbers}
+现在我们遵循与其他类型相同的方法，把原始递归推广到依赖函数，从而得到\emph{归纳原理}。因此，假定给定族 $C : \nat \to \UU$、元素 $c_0 : C(0)$ 以及函数 $c_s : \prd{n:\nat} C(n) \to C(\suc(n))$；于是我们可构造 $f : \prd{n:\nat} C(n)$，带定义方程：\index{computation rule!for natural numbers}
+\begin{align*}
+  f(0) &\defeq c_0, \\
+  f(\suc(n)) &\defeq c_s(n,f(n)).
+\end{align*}
+也可把它打包成单个函数
+\symlabel{defn:induction-nat}%
+\[\ind{\nat}  : \dprd{C:\nat\to \UU} C(0) \to \Parens{\tprd{n : \nat} C(n) \to C(\suc(n))} \to \tprd{n : \nat} C(n) \]
+带定义方程
+\begin{align*}
+\ind{\nat}(C,c_0,c_s,0)  &\defeq c_0, \\
+\ind{\nat}(C,c_0,c_s,\suc(n)) &\defeq c_s(n,\ind{\nat}(C,c_0,c_s,n)).
+\end{align*}
+这里我们终于看到了与经典归纳证明概念的联系。回忆在类型论中，我们用类型表示命题，并通过给出相应类型的元素来证明命题。特别地，自然数的一个\emph{性质}由类型族 $P:\nat\to\type$ 表示。从这个观点看，上述归纳原理说：如果能证明 $P(0)$，并且对任意 $n$，在假设 $P(n)$ 下能证明 $P(\suc(n))$，那么对所有 $n$ 都有 $P(n)$。这当然正是自然数归纳证明的通常原理。\index{associativity!of addition!of natural numbers}
+作为例子，考虑如何表示 $+$ 结合律的一个显式证明。（我们实际上不会以这种风格写出证明，但它是理解归纳在类型论中如何形式表示的有用例子。）
+为推出
+\[\assoc : \prd{i,j,k:\nat} \id{i + (j + k)}{(i + j) + k}, \]
+只需提供
+\[ \assoc_0 :  \prd{j,k:\nat} \id{0 + (j + k)}{(0+ j) + k} \]
+以及
+\begin{narrowmultline*}
+  \assoc_s  : \prd{i:\nat} \left(\prd{j,k:\nat} \id{i + (j + k)}{(i + j) + k}\right)
+   \narrowbreak
+   \to \prd{j,k:\nat} \id{\suc(i) + (j + k)}{(\suc(i) + j) + k}.
+\end{narrowmultline*}
+为推出 $\assoc_0$，回忆，$0+n \jdeq n$，因此 $0 + (j + k) \jdeq j+k \jdeq (0+ j) + k$。所以可直接设
+\[ \assoc_0(j,k) \defeq \refl{j+k}. \]
+对于 $\assoc_s$，回忆，$+$ 的定义给出 $\suc(m)+n \jdeq \suc(m+n)$，因此
+\begin{align*}
+   \suc(i) + (j + k)  &\jdeq \suc(i+(j+k)) \qquad\text{且}\\
+   (\suc(i)+j)+k &\jdeq \suc((i+j)+k).
+\end{align*}
+于是 $\assoc_s$ 的输出类型等价于 $\id{\suc(i+(j+k))}{\suc((i+j)+k)}$。但其输入（“归纳假设”）
+\index{hypothesis!inductive}%
+\index{inductive!hypothesis}%
+给出 $\id{i+(j+k)}{(i+j)+k}$，所以只需调用这样一个事实：若两个自然数相等，则它们的后继也相等。（我们将在 \cref{lem:map} 中用恒等类型的归纳原理证明这个显然事实。）
+我们把后一事实称为
+$\apfunc{\suc} : %\prd{m,n:\nat}
+(\id[\nat]{m}{n}) \to (\id[\nat]{\suc(m)}{\suc(n)})$，于是可定义
+\[\assoc_s(i,h,j,k) \defeq \apfunc{\suc}(%n+(j+k),(n+j)+k,
+h(j,k)). \]
+把这些与 $\ind{\nat}$ 结合起来，就得到结合律的证明。\index{natural numbers|)}%
+
+
+\section{模式匹配与递归}
+\label{sec:pattern-matching}
+
+\index{pattern matching|(defstyle}%
+\indexsee{matching}{pattern matching}%
+\index{definition!by pattern matching|(}%
+自然数相比迄今考虑的类型引入了一个额外的微妙之处。例如，在余积的情形中，我们可以用递归子定义函数 $f:A+B\to C$：
+\[ f \defeq \rec{A+B}(C, g_0, g_1) \]
+也可以给出定义方程：
+\begin{align*}
+  f(\inl(a)) &\defeq g_0(a)\\
+  f(\inr(b)) &\defeq g_1(b).
+\end{align*}
+要从前一种 $f$ 的表达转到后一种，只需使用递归子的计算规则。反过来，给定任意定义方程
+\begin{align*}
+  f(\inl(a)) &\defeq \Phi_0\\
+  f(\inr(b)) &\defeq \Phi_1
+\end{align*}
+其中 $\Phi_0$ 和 $\Phi_1$ 分别是可涉及变量
+\index{variable}%
+$a$ 与 $b$ 的表达式，我们可使用 $\lambda$-抽象\index{lambda abstraction@$\lambda$-abstraction}，把这些方程等价地表达为递归子形式：
+\[ f\defeq \rec{A+B}(C, \lam{a} \Phi_0, \lam{b} \Phi_1).\]
+然而，在自然数的情形中，像 $\dbl$ 这样的函数的“定义方程”
+\begin{align}
+  \dbl(0) &\defeq 0 \label{eq:dbl0}\\
+  \dbl(\suc(n)) &\defeq \suc(\suc(\dbl(n)))\label{eq:dblsuc}
+\end{align}
+在右侧涉及\emph{函数 $\dbl$ 自身}。不过，我们仍希望能够用这些方程而不是~\eqref{eq:dbl-as-rec} 作为 \dbl 的定义，因为它们方便且可读得多。解决方法是把~\eqref{eq:dblsuc} 右侧表达式“$\dbl(n)$”读作递归调用的结果；在形如 $\dbl\defeq \rec{\nat}(\nat,c_0,c_s)$ 的定义中，它就是 $c_s$ 的第二个参数。更一般地，如果我们有一个函数 $f:\nat\to C$ 的“定义”，例如
+\begin{align*}
+  f(0) &\defeq \Phi_0\\
+  f(\suc(n)) &\defeq \Phi_s
+\end{align*}
+其中 $\Phi_0$ 是类型 $C$ 的表达式，而 $\Phi_s$ 是类型 $C$ 的表达式，可以涉及变量 $n$ 以及符号“$f(n)$”，那么可把它翻译为定义
+\[ f \defeq \rec{\nat}(C,\,\Phi_0,\,\lam{n}{r} \Phi_s') \]
+其中 $\Phi_s'$ 是把 $\Phi_s$ 中所有出现的“$f(n)$”替换为新变量 $r$ 后得到的。这种通过递归定义函数（或更一般地，通过归纳定义依赖函数）的风格非常方便，我们经常采用。它称为通过\define{模式匹配}定义。当然，它很类似计算机程序员定义递归函数的方式：函数体中确实包含对自身的递归调用。然而，与程序员不同，我们所能进行的递归调用种类受到限制：为了使这种定义能用递归原理重新表达，正在定义的函数 $f$ 只能以复合符号“$f(n)$”的一部分出现在 $f(\suc(n))$ 的函数体中。否则，我们就能写出荒谬的函数，例如
+\begin{align*}
+  f(0)&\defeq 0\\
+  f(\suc(n)) &\defeq f(\suc(\suc(n))).
+\end{align*}
+如果程序员写出这样的函数，它会在任何正输入上永远调用自身，陷入无限循环而永不返回值。然而在数学中，若要配得上\emph{函数}这个名称，它必须总是给每个输入值关联一个唯一的输出值，所以这是不可接受的。当我们在 \cref{cha:induction,cha:hits,cha:real-numbers} 中引入更复杂的归纳类型时，这一点会更加重要。每当引入一种新的归纳定义时，我们总是先推出它的归纳原理。只有在那之后，我们才引入可作为归纳原理简写而得到正当化的适当“模式匹配”形式。\index{pattern matching|)}%
+\index{definition!by pattern matching|)}%
+
+\section{命题即类型}
+\label{sec:pat}
+
+\index{proposition!as types|(defstyle}%
+\index{logic!propositions as types|(}%
+正如引言中所说，在类型论中，表明一个命题为真对应于展示与该命题对应的类型的一个元素。\index{evidence, of the truth of a proposition}%
+\index{witness!to the truth of a proposition}%
+\index{proof|(}
+我们把这个类型的元素视为该命题为真的\emph{证据}或\emph{见证}。（它们有时甚至称为\emph{证明}，但这个术语可能误导，因此我们通常避免使用。）
+不过，一般来说，我们不会显式构造见证；相反，我们用普通数学散文给出证明，使之能够翻译成某个类型的元素。这与经典集合论中的推理没有不同；在那里，我们也不期待看到用谓词逻辑规则和集合论公理写出的显式推导。然而，类型论关于证明的观点在若干重要方面仍然不同。类型论逻辑的基本原则是：一个命题不仅仅是真的或假的，而是可以看作其所有可能真值见证的集合。在这种观念下，证明不只是数学交流的手段，而本身就是数学对象，与数、映射、群等等更熟悉的对象处在同等地位。因此，既然类型分类可用的数学对象并支配它们如何相互作用，命题无非就是特殊的类型，即元素为证明的类型。\index{propositional!logic}%
+\index{logic!propositional}%
+使这种认同可行的基本观察是，命题上的\emph{逻辑}运算（用英文表达）与其对应见证类型上的\emph{类型论}运算之间有如下自然对应。\index{false}%
+\index{true}%
+\index{conjunction}%
+\index{disjunction}%
+\index{implication}%
+\begin{center}
+\medskip
+\begin{tabular}{ll}
+  \toprule
+  英文 & 类型论\\
+  \midrule
+  真 & $\unit$ \\
+  假 & $\emptyt$ \\
+  $A$ 且 $B$ & $A \times B$ \\
+  $A$ 或 $B$ & $A + B$ \\
+  若 $A$ 则 $B$ & $A \to B$ \\
+  $A$ 当且仅当 $B$ & $(A \to B) \times (B \to A)$ \\
+  非 $A$ &  $A \to \emptyt$ \\
+  \bottomrule
+\end{tabular}
+\medskip
+\end{center}
+
+这个对应的要点是，在每种情况下，构造和使用右侧类型元素的规则，都对应于关于左侧命题推理的规则。例如，证明形如“$A$ 且 $B$”的陈述的基本方式，是证明 $A$ 并且也证明 $B$；而构造 $A\times B$ 的元素的基本方式，是给出一对 $(a,b)$，其中 $a$ 是 $A$ 的元素（或见证），$b$ 是 $B$ 的元素（或见证）。如果我们想使用“$A$ 且 $B$”来证明其他东西，则可以自由地使用 $A$ 和 $B$；这类似于 $A\times B$ 的归纳原理允许我们通过使用 $A$ 的元素和 $B$ 的元素来构造从它出发的函数。类似地，证明蕴涵\index{implication}“若 $A$ 则 $B$”的基本方式是假设 $A$ 并证明 $B$；而构造 $A\to B$ 的元素的基本方式，是给出一个表达式，它表示 $B$ 的一个元素（见证），并可涉及类型 $A$ 的一个未指定变量元素（见证）。使用蕴涵“若 $A$ 则 $B$”的基本方式，是在已知 $A$ 时推出 $B$；这类似于我们可以把函数 $f:A\to B$ 应用到 $A$ 的一个元素，从而产生 $B$ 的一个元素。我们强烈鼓励读者完成这样一个练习：验证支配其他类型构造子的规则合理地翻译成逻辑。特别值得注意的是，空类型 $\emptyt$ 对应于假。\index{false}
+在逻辑地说话时，我们把 $\emptyt$ 的一个元素称为\define{矛盾}：
+\indexdef{contradiction}%
+因此没有办法证明一个矛盾，%
+\footnote{更精确地说，没有证明矛盾的\emph{基本}方式，即 \emptyt 没有构造子。如果我们的类型论不一致，那么会有某种更复杂的方式构造 \emptyt 的元素。}
+而从矛盾可以推出任何东西。我们还把类型 $A$ 的\define{否定}
+\indexdef{negation}%
+定义为
+%
+\begin{equation*}
+  \neg A \ \defeq\ A \to \emptyt.
+\end{equation*}
+%
+因此，$\neg A$ 的一个见证是函数 $A \to \emptyt$，我们可通过假设 $x : A$ 并推出~$\emptyt$ 的一个元素来构造它。\index{proof!by contradiction}%
+\index{logic!constructive vs classical}
+注意，虽然我们得到的逻辑如引言所讨论是“构造性的”，但这种“反证法”（假设 $A$ 并推出矛盾，从而得出 $\neg A$）在构造上完全有效：它只是调用“否定”的\emph{含义}。不被允许的“反证法”是：假设 $\neg A$ 并推出矛盾，从而证明 $A$。构造性地，这样的论证只允许我们得出 $\neg\neg A$，读者可验证，从 $\neg\neg A$（即从 $(A\to \emptyt)\to\emptyt$）到 $A$ 并没有显然的方法。\mentalpause
+
+上面对逻辑联结词到类型形成运算的翻译称为\define{命题即类型}：它给出一种把用英文写出的命题及其证明翻译为类型及其元素的方法。例如，假设我们想证明如下重言式（“De Morgan 律”之一）：
+\index{law!de Morgan's|(}%
+\index{de Morgan's laws|(}%
+\begin{equation}\label{eq:tautology1}
+  \text{\emph{“若非 $A$ 且非 $B$，则非（$A$ 或 $B$）”}.}
+\end{equation}
+这个事实的普通英文证明可能如下。\begin{quote}
+  假设非 $A$ 且非 $B$，并且还假设 $A$ 或 $B$；我们将推出矛盾。分两种情形。若 $A$ 成立，则由于非 $A$，得到矛盾。类似地，若 $B$ 成立，则由于非 $B$，也得到矛盾。因此两种情形中都有矛盾，所以非（$A$ 或 $B$）。\end{quote}
+现在，根据上面给出的规则，对应于重言式~\eqref{eq:tautology1} 的类型是
+\begin{equation}\label{eq:tautology2}
+  (A\to \emptyt) \times (B\to\emptyt) \to (A+B\to\emptyt)
+\end{equation}
+所以我们应能把上述证明翻译为这个类型的一个元素。作为这种翻译如何工作的例子，让我们描述一位数学家阅读上述英文证明时，可能如何同时在头脑中构造~\eqref{eq:tautology2} 的一个元素。开头短语“假设非 $A$ 且非 $B$”翻译为定义一个函数，其中对其定义域 $(A\to\emptyt)\times (B\to\emptyt)$ 隐式应用笛卡尔积的递归原理。这引入了类型为 $A\to\emptyt$ 和 $B\to\emptyt$ 的无名变量
+\index{variable}%
+（假设）
+\index{hypothesis}%
+。翻译到类型论时，我们必须给这些变量命名；称它们为 $x$ 与 $y$。此时，我们对~\eqref{eq:tautology2} 的一个元素的部分定义可写为
+\[ f((x,y)) \defeq\; \Box\;:A+B\to\emptyt \]
+其中“洞” $\Box$ 的类型为 $A+B\to\emptyt$，表示剩下要完成的内容。（等价地，我们可用递归子而不是模式匹配写作 $f \defeq \rec{(A\to\emptyt)\times (B\to\emptyt)}(A+B\to\emptyt,\lam{x}{y} \Box)$。）
+下一句“还假设 $A$ 或 $B$；我们将推出矛盾”表示用一个函数定义填充此洞，引入另一个无名假设 $z:A+B$，得到证明状态：
+\[ f((x,y))(z) \defeq \;\Box\; :\emptyt. \]
+现在说“分两种情形”表示分情形，即应用余积 $A+B$ 的递归原理。若用递归子写，则为
+\[ f((x,y))(z) \defeq \rec{A+B}(\emptyt,\lam{a} \Box,\lam{b}\Box,z) \]
+若用模式匹配写，则为
+\begin{align*}
+  f((x,y))(\inl(a)) &\defeq \;\Box\;:\emptyt\\
+  f((x,y))(\inr(b)) &\defeq \;\Box\;:\emptyt.
+\end{align*}
+注意，在两种写法中，我们现在都有两个类型为 $\emptyt$ 的“洞”要填，分别对应两种情形中必须推出的矛盾。最后，从 $a:A$ 和 $x:A\to\emptyt$ 得出矛盾，只是把函数 $x$ 应用到 $a$；另一种情形类似。\index{application!of hypothesis or theorem}%
+（这里“应用函数”与“应用假设”或定理这两个短语恰好便利地重合。）
+因此，我们最终的定义是
+\begin{align*}
+  f((x,y))(\inl(a)) &\defeq x(a)\\
+  f((x,y))(\inr(b)) &\defeq y(b).
+\end{align*}
+
+作为习题，你应通过对任意类型 $A$ 和 $B$ 展示
+\[ ((A + B) \to \emptyt) \to (A \to \emptyt) \times (B \to \emptyt), \]
+的一个元素，验证逆向重言式\emph{“若非（$A$ 或 $B$），则（非 $A$）且（非 $B$）”}。\index{logic!classical vs constructive|(}
+然而，在这种解释下，并非所有经典\index{mathematics!classical}重言式都成立。例如，规则
+\emph{“若非（$A$ 且 $B$），则（非 $A$）或（非 $B$）”}无效：一般来说，我们不能构造对应类型
+\[ ((A \times B) \to \emptyt) \to (A \to \emptyt) + (B \to \emptyt).\]
+的元素。这反映出类型论中“自然”的命题即类型逻辑是\emph{构造性的}。这意味着它不包含某些经典原则，如排中律（\LEM{}）\index{excluded middle}
+或反证法，\index{proof!by contradiction}
+以及依赖它们的其他原则，例如这条 De Morgan 律实例。\index{law!de Morgan's|)}%
+\index{de Morgan's laws|)}%
+
+从哲学上说，构造性逻辑之所以这样命名，是因为它把自身限于可以\emph{有效}执行的构造，也就是具有计算意义的构造。不太精确地说，这意味着存在某种算法\index{algorithm}，逐步说明如何构造一个对象（并且作为特例，如何看出一个定理为真）。这要求排除 \LEM{}，因为没有用于判定任意命题为真或假的\emph{有效}\index{effective!procedure}过程。类型论逻辑的构造性意味着它具有内在的计算意义，这对计算机科学家很有兴趣。它也意味着类型论提供了\emph{公理自由}。\index{axiomatic freedom}
+例如，虽然默认情况下没有见证 \LEM{} 的构造，但逻辑仍与某个这样的见证存在相容（见 \cref{sec:intuitionism}）。因此，由于类型论并不\emph{否认} \LEM{}，我们可以一致地把它作为假设加入，并按传统方式不受限制地工作。在这个意义上，类型论丰富而不是限制了传统数学实践。我们鼓励不熟悉构造性逻辑的读者多做一些例子，以便熟悉它。一些建议见 \cref{ex:tautologies,ex:not-not-lem}。\index{logic!classical vs constructive|)}
+
+\mentalpause
+
+到目前为止，我们只讨论了命题逻辑。\index{quantifier}%
+\index{quantifier!existential}%
+\index{quantifier!universal}%
+\index{predicate!logic}%
+\index{logic!predicate}%
+现在考虑\emph{谓词}逻辑；其中除了“且”和“或”这样的逻辑联结词外，还有“存在”和“对所有”这样的量词。在这种情况下，类型扮演双重角色：它们既作为命题，也作为传统意义上的类型，即我们在其上量化的定义域。类型 $A$ 上的一个谓词表示为族 $P : A \to \UU$，给每个元素 $a : A$ 指派类型 $P(a)$，对应于 $P$ 对 $a$ 成立这一命题。我们现在用对量词的解释扩展上述翻译：
+\begin{center}
+  \medskip
+  \begin{tabular}{ll}
+    \toprule
+    英文 & 类型论\\
+    \midrule
+    对所有 $x:A$，$P(x)$ 成立 & $\prd{x:A} P(x)$ \\
+    存在 $x:A$ 使得 $P(x)$ & $\sm{x:A}$ $P(x)$ \\
+    \bottomrule
+  \end{tabular}
+  \medskip
+\end{center}
+如前，我们可以表明（构造性）谓词逻辑的重言式翻译为有元素的类型。例如，\emph{若对所有 $x:A$，$P(x)$ 且 $Q(x)$，则（对所有 $x:A$，$P(x)$）且（对所有 $x:A$，$Q(x)$）}翻译为
+\[ (\tprd{x:A} P(x) \times Q(x)) \to (\tprd{x:A} P(x)) \times (\tprd{x:A} Q(x)). \]
+这个重言式的非形式证明可能如下：
+\begin{quote}
+  假设对所有 $x$，$P(x)$ 且 $Q(x)$。首先，我们假设给定 $x$ 并证明 $P(x)$。由假设，我们有 $P(x)$ 且 $Q(x)$，因而有 $P(x)$。其次，我们假设给定 $x$ 并证明 $Q(x)$。同样由假设，我们有 $P(x)$ 且 $Q(x)$，因而有 $Q(x)$。\end{quote}
+第一句通过引入其假设的一个见证，开始把一个蕴涵定义为函数：\index{hypothesis}
+\[ f(p) \defeq \;\Box\; : (\tprd{x:A} P(x)) \times (\tprd{x:A} Q(x)). \]
+此时隐式使用配对构造子来产生积类型的元素；在这个例子中，“首先”和“其次”这两个词多少提示了这一点：
+\[ f(p) \defeq \Big( \;\Box\; : \tprd{x:A} P(x) \;,\; \Box\; : \tprd{x:A}Q(x) \;\Big). \]
+短语“我们假设给定 $x$ 并证明 $P(x)$”现在表示按通常方式定义一个\emph{依赖}函数，为其输入引入变量
+\index{variable}%
+。由于这是在配对构造子内部，自然把它写成 $\lambda$-抽象\index{lambda abstraction@$\lambda$-abstraction}：
+\[ f(p) \defeq \Big( \; \lam{x} \;\big(\Box\; : P(x)\big) \;,\; \Box\; : \tprd{x:A}Q(x) \;\Big). \]
+现在“我们有 $P(x)$ 且 $Q(x)$”调用假设，得到 $p(x) : P(x)\times Q(x)$，而“因而有 $P(x)$”隐式应用适当的投影：
+\[ f(p) \defeq \Big( \; \lam{x} \proj1(p(x))  \;,\; \Box\; : \tprd{x:A}Q(x) \;\Big). \]
+接下来的两句话以显然方式填充另一个洞：
+\[ f(p) \defeq \Big( \; \lam{x} \proj1(p(x))  \;,\; \lam{x} \proj2(p(x)) \; \Big). \]
+当然，我们作为例子使用的英文证明比数学家实践中通常使用的证明冗长得多；它们更像“证明入门”课程中使用的语言。实践中的数学家已经学会填补空隙，因此在实践中我们可以省略许多细节，本书通常也会这样做。不过，证明有效性的标准始终是它们可以被翻译回相应类型的元素的构造。\symlabel{leq-nat}%
+作为一个更具体的例子，考虑如何定义自然数的不等式。一个自然定义是：若存在 $k:\nat$ 使得 $n+k=m$，则 $n\le m$。（这里再次使用我们将在下一节引入的恒等类型，但我们不需要知道太多关于它们的内容。）
+在命题即类型翻译下，这会给出：
+\[ (n\le m) \defeq \sm{k:\nat} (\id{n+k}{m}). \]
+读者可由这个定义证明 $\le$ 的熟悉性质。对于严格不等式，有几种自然选择，例如
+\[ (n<m) \defeq \sm{k:\nat} (\id{n+\suc(k)}{m}) \]
+或
+\[ (n<m) \defeq (n\le m) \times \neg(\id{n}{m}). \]
+前者在构造性数学中更自然，但在这个情形中它实际上等价于后者，因为 $\nat$ 具有“可判定相等”（见 \cref{sec:intuitionism,prop:nat-is-set}）。\index{decidable!equality}%
+
+类型 $\sm{x:A} P(x)$ 还有另一种解释。由于它的一个元素是元素 $x:A$ 连同 $P(x)$ 成立的一个见证，所以与其把 $\sm{x:A} P(x)$ 看作命题“存在 $x:A$ 使得 $P(x)$”，我们也可把它看作“所有满足 $P(x)$ 的元素 $x:A$ 的类型”，即 $A$ 的一个“子类型”。\index{subtype}%
+
+我们将在 \cref{subsec:prop-subsets} 中回到这种解释。目前，我们注意到它允许我们把公理纳入 \cref{sec:sigma-types} 中讨论的数学结构类型的定义中。例如，假设我们想把\define{半群}\index{semigroup}定义为一个配备二元运算 $m:A\to A\to A$ 的类型 $A$（即岩浆\index{magma}），并且满足对所有 $x,y,z:A$ 都有 $m(x,m(y,z)) = m(m(x,y),z)$。后一命题由类型
+\[\prd{x,y,z:A} m(x,m(y,z)) = m(m(x,y),z),\]
+表示，因此半群的类型是
+\[ \semigroup \defeq \sm{A:\UU}{m:A\to A\to A} \prd{x,y,z:A} m(x,m(y,z)) = m(m(x,y),z), \]
+即 $\mathsf{Magma}$ 中由半群组成的子类型。从 $\semigroup$ 的一个元素中，我们可通过应用适当投影取出载体 $A$、运算 $m$ 和公理的见证。我们将在 \cref{sec:equality-of-structures} 中回到这个例子。还要注意，类型论中的宇宙可用来表示“高阶逻辑”，也就是说，我们可以对所有命题或所有谓词量化。例如，可把命题\emph{对所有性质 $P : A \to \UU$，若 $P(a)$ 则 $P(b)$}表示为
+\[ \prd{P : A \to \UU} P(a) \to P(b) \]
+其中 $A : \UU$ 且 $a,b : A$。然而，\emph{先验地}，这个命题位于不同的、更高的宇宙中；也就是说
+\[ \Parens{\prd{P : A \to \UU_i} P(a) \to P(b)} : \UU_{i+1}. \]
+我们将在 \cref{subsec:prop-subsets} 中回到这个问题。\mentalpause
+
+我们在这里描述的是一种“证明相关”的
+\index{mathematics!proof-relevant}%
+命题翻译，其中析取和存在陈述的证明携带一些信息。例如，如果我们有 $A+B$ 的一个元素，把它看作“$A$ 或 $B$”的见证，那么我们知道它来自 $A$ 还是来自 $B$。类似地，如果我们有 $\sm{x:A} P(x)$ 的一个元素，把它看作“存在 $x:A$ 使得 $P(x)$”的见证，那么我们知道元素 $x$ 是什么（它就是给定元素的第一投影）。作为这种逻辑的证明相关性质的后果，我们可能有“$A$ 当且仅当 $B$”（回忆这意味着 $(A\to B)\times (B\to A)$），而类型 $A$ 与 $B$ 却表现出不同的行为。例如，很容易验证“$\mathbb{N}$ 当且仅当 $\unit$”，但显然 $\mathbb{N}$ 与 $\unit$ 在重要方面不同。陈述“$\mathbb{N}$ 当且仅当 $\unit$”只告诉我们，\emph{当作为纯命题看待时}，类型 $\mathbb{N}$ 与 $\unit$ 表示同一个命题（在这个例子中是真命题）。我们有时通过说 $A$ 与 $B$ \define{逻辑等价}来表达“$A$ 当且仅当 $B$”。\indexdef{logical equivalence}%
+\indexdef{equivalence!logical}%
+这不同于将在 \cref{sec:basics-equivalences,cha:equivalences} 中引入的更强概念：\emph{类型的等价}；
+虽然 $\mathbb{N}$ 与 $\unit$ 逻辑等价，但它们不是等价类型。在 \cref{cha:logic} 中，我们将引入一类称为“纯命题”的类型，对它们而言，等价与逻辑等价重合。使用这些类型，我们将引入对上述逻辑的一种有时适当的修改，其中析取和存在中包含的附加信息被丢弃。最后，我们注意到，命题即类型对应也可反过来看，允许我们把任意类型 $A$ 视为命题，并通过展示 $A$ 的一个元素来证明它。有时我们会把这个命题表述为“$A$ 是\define{有元素的}”。\indexdef{inhabited type}%
+\indexsee{type!inhabited}{inhabited type}%
+也就是说，当我们说 $A$ 有元素时，意思是已经给出了 $A$ 的一个（特定）元素，只是我们选择不给它命名。类似地，说 $A$ \emph{无元素}，等同于给出 $\neg A$ 的一个元素。特别地，空类型 $\emptyt$ 显然无元素，因为 $\neg \emptyt \jdeq (\emptyt \to \emptyt)$ 由 $\idfunc[\emptyt]$ 给出。\footnote{这不应与类型论一致性这一陈述混淆；后者是一个\emph{元理论}主张，声称不可能通过遵循类型论规则获得 $\emptyt$ 的一个元素。\indexfoot{consistency}}
+
+\index{proof|)}%
+\index{proposition!as types|)}%
+\index{logic!propositions as types|)}%
+
+\section{恒等类型}
+\label{sec:identity-types}
+
+\index{type!identity|(defstyle}%
+\indexsee{identity!type}{type, identity}%
+\indexsee{type!equality}{type, identity}%
+\indexsee{equality!type}{type, identity}%
+虽然前面的构造可看作标准集合论构造的推广，但我们处理恒等的方式似乎是类型论特有的。按照命题即类型的观念，同一类型中两个元素 $a,b:A$ 相等这一\emph{命题}必须对应于某个\emph{类型}。由于这个命题依赖于 $a$ 和 $b$ 是什么，这些\define{相等类型}或\define{恒等类型}必须是依赖于 $A$ 的两个拷贝的类型族。我们可把这个族写为 $\idtypevar{A}:A\to A\to\type$（不要与恒等函数 $\idfunc[A]$ 混淆），于是 $\idtype[A]ab$ 是表示 $a$ 与 $b$ 之间相等命题的类型。不过，一旦熟悉命题即类型，也可方便地用标准相等符号表示这一点；因此“$\id{a}{b}$”也将作为类型 $\idtype[A]ab$ 的记号，该类型对应于 $a$ 等于 $b$ 这一命题。为清楚起见，我们也可写“$\id[A]{a}{b}$”来指定类型 $A$。若有 $\id[A]{a}{b}$ 的一个元素，我们可说 $a$ 与 $b$ \define{相等}，或有时说\define{命题相等}，以强调这不同于 \cref{sec:types-vs-sets} 中讨论的判断相等 $a\jdeq b$。\indexdef{equality!propositional}%
+\indexdef{propositional!equality}%
+
+正如我们在 \cref{sec:pat} 中指出“或”和“存在”的命题即类型版本可能包含比命题为真这一事实更多的信息一样，没有什么阻止类型 $\id{a}{b}$ 也包含更多信息。事实上，这正是同伦解释的基石：我们把 $\id{a}{b}$ 的见证看作空间 $A$ 中 $a$ 与 $b$ 之间的\emph{路径}\indexdef{path}或\emph{等价}。正如空间中两点之间可能有多条路径，两个对象相等的见证也可能不止一个。换句话说，我们可把 $\id{a}{b}$ 看作 $a$ 与 $b$ 的\emph{认同}\indexdef{identification}类型，并且 $a$ 与 $b$ 可能有许多不同方式被认同。我们将在 \cref{cha:basics} 中回到这种解释；现在先关注恒等类型的基本规则。就像本章考虑的所有其他类型一样，它将有形成、引入、消去和计算的规则，它们在形式上以完全相同的方式行动。形成规则说，给定类型 $A:\UU$ 和两个元素 $a,b:A$，我们可以在同一宇宙中形成类型 $(\id[A]{a}{b}):\UU$。构造 $\id{a}{b}$ 元素的基本方式，是知道 $a$ 与 $b$ 是同一个东西。因此，引入规则是一个依赖函数
+\[\refl{} : \prd{a:A} (\id[A]{a}{a})\]
+称为\define{自反性}，\indexdef{reflexivity!of equality}%
+它说 $A$ 的每个元素都（以指定方式）等于自身。我们把 $\refl{a}$ 看作点 $a$ 处的常值路径\indexdef{path!constant}\indexsee{loop!constant}{path, constant}。特别地，这意味着如果 $a$ 与 $b$ \emph{判断地}相等，即 $a\jdeq b$，那么我们也有元素 $\refl{a} : \id[A]{a}{b}$。这是类型正确的，因为 $a\jdeq b$ 意味着类型 $\id[A]{a}{b}$ 也判断相等于 $\id[A]{a}{a}$，后者是 $\refl{a}$ 的类型。恒等类型的归纳原理（即消去规则）是类型论中最微妙的部分之一，对同伦解释至关重要。我们先考虑它的一个重要后果，即“相等者可相互替换”的原则，表述如下：
+\index{indiscernibility of identicals}%
+\index{equals may be substituted for equals}%
+\begin{description}
+\item[同一者不可分辨性：]
+对每个族
+\[
+C : A \to \UU
+\]
+有一个函数
+\[
+f : \prd{x,y:A}{p:\id[A] x y} C(x) \to C(y)
+\]
+使得
+\[
+f(x,x,\refl{x}) \defeq \idfunc[C(x)].
+\]
+\end{description}
+这说的是，每个类型族 $C$ 都尊重相等，也就是说，把 $C$ 应用于 $A$ 中\emph{相等}的元素，会得到所得类型之间的一个函数。显示的相等陈述自反性所关联的函数是恒等函数（并且我们将看到，一般而言，函数 $f(x,y,p): C(x) \to C(y)$ 总是类型的一个等价）。同一者不可分辨性可看作恒等类型的一个递归原理，类似于上面对布尔值和自然数给出的递归原理。正如 $\rec{\nat}$ 对某种任意其他类型 $C$ 给出一个指定映射 $\nat\to C$，同一者不可分辨性给出从 $\id[A] x y$ 到 $A$ 上某些其他自反二元关系的指定映射，即对某个一元谓词 $C(x)$ 形如 $C(x) \to C(y)$ 的关系。我们也可相对于更一般形式 $C(x,y)$ 的自反关系表述一个更一般的递归原理。然而，为完全刻画恒等类型，我们必须把这个递归原理推广为归纳原理，它不仅考虑从 $\id[A] x y$ 出发的映射，也考虑其上的族。换句话说，我们不仅考虑允许相等者相互替换，也把相等的证据 $p$ 纳入考虑。\subsection{路径归纳}
+
+\index{generation!of a type, inductive|(}
+恒等类型的归纳原理称为\define{路径归纳}，\index{path!induction|(}%
+\index{induction principle!for identity type|(}%
+这是鉴于将在 \cref{cha:basics} 引言中解释的同伦解释。它可看作陈述恒等类型族由形如 $\refl{x}: \id{x}{x}$ 的元素自由生成。\begin{description}
+\item[路径归纳：] 
+  给定族
+  \[ C : \prd{x,y:A} (\id[A]{x}{y}) \to \UU \]
+  和函数
+  \[ c :  \prd{x:A} C(x,x,\refl{x}),\]
+  则有函数
+  \[ f : \prd{x,y:A}{p:\id[A]{x}{y}} C(x,y,p) \]
+  使得
+  \[ f(x,x,\refl{x}) \defeq c(x). \]
+\end{description}
+
+注意，正如积、余积、自然数等等的归纳原理一样，路径归纳允许我们定义展示适当计算行为的\emph{指定}函数。正如我们有\emph{这个}由递归从 $c_0:C$ 和 $c_s:\nat \to C \to C$ 定义的函数 $f:\nat\to C$，并且它还满足 $f(0)\jdeq c_0$ 和 $f(\suc(n))\jdeq c_s(n,f(n))$，我们也有\emph{这个}由路径归纳从 $c :  \prd{x:A} C(x,x,\refl{x})$ 定义的函数 $f : \dprd{x,y:A}{p:\id[A]{x}{y}} C(x,y,p)$，并且它还满足 $f(x,x,\refl{x}) \jdeq c(x)$。为理解这个原则的含义，先考虑 $C$ 不依赖 $p$ 的较简单情形。于是有 $C:A\to A\to \UU$，可把它视为依赖于 $A$ 的两个元素的谓词。我们关心的是，对某对元素 $x,y:A$，命题 $C(x,y)$ 何时成立。在这种情况下，路径归纳的假设说我们知道对所有 $x:A$，$C(x,x)$ 成立，即把 $C$ 作用于对 $x,x$ 时得到一个真命题；所以 $C$ 是一个自反关系。结论告诉我们，只要 $\id{x}{y}$，$C(x,y)$ 就成立。这正是上面提到的自反关系的更一般递归原理。该规则的一般归纳形式还允许 $C$ 依赖见证 $p:\id{x}{y}$，即 $x$ 与 $y$ 之间恒等性的见证。在前提中，我们不仅把 $x,y$ 替换为 $x,x$，也同时把 $p$ 替换为自反性：要证明一个性质对所有元素 $x,y$ 以及它们之间的路径 $p : \id{x}{y}$ 成立，只需考虑元素为 $x,x$ 且路径为 $\refl{x}: \id{x}{x}$ 的所有情形。如果我们仅把类型看作集合，那么不清楚这带来什么；但由于 $x$ 与 $y$ 之间可能有许多不同认同 $p : \id{x}{y}$，在考虑类型 $\id[A]{x}{y}$ 上的族时追踪它们就是有意义的。在 \cref{cha:basics} 中我们将看到，这对同伦解释非常重要。如果把路径归纳打包成单个函数，它具有如下形式：
+\symlabel{defn:induction-ML-id}%
+\begin{narrowmultline*}
+  \indid{A} :  \dprd{C : \prd{x,y:A} (\id[A]{x}{y}) \to \UU}
+  \Parens{\tprd{x:A} C(x,x,\refl{x})} \to 
+  \narrowbreak
+  \dprd{x,y:A}{p:\id[A]{x}{y}}   C(x,y,p)
+\end{narrowmultline*}
+带相等\index{computation rule!for identity types}
+\[ \indid{A}(C,c,x,x,\refl{x}) \defeq c(x). \]
+函数 $ \indid{A}$ 传统上称为 $J$。\indexsee{J@$J$}{induction principle for identity type}%
+我们将在 \cref{lem:transport} 中表明同一者不可分辨性是路径归纳的一个实例，并给它新的名称和记号。\mentalpause
+
+给定证明 $p : \id{a}{b}$，路径归纳要求我们把 $a$ 和 $b$ \emph{二者}都替换为同一个未知元素 $x$；因此，为了对 $A$ 中所有成对相等的元素定义族
+$C$ 的一个元素，只需在对角线上定义它。然而，在某些证明中，使用方程 $p : \id{a}{b}$ 时，把所有出现的 $b$ 替换为 $a$（或反过来）更简单，因为剩下的证明有时对相等中提到的特定元素 $a$ 来做比对一般未知的~$x$ 来做更容易。这激发了恒等类型的第二个归纳原理，它说类型族 $\id[A]{a}{x}$ 由元素 $\refl{a} : \id{a}{a}$ 生成。如下所示，这第二个原则等价于第一个；它只是有时更方便的表述。\index{path!induction based}%
+\index{induction principle!for identity type!based}%
+\begin{description}
+\item[带基点路径归纳：] 
+  固定元素 $a:A$，并假设给定族
+  \[ C : \prd{x:A} (\id[A]{a}{x}) \to \UU \]
+  和元素
+  \[ c : C(a,\refl{a}). \]
+  则得到函数
+  \[ f : \prd{x:A}{p:\id{a}{x}} C(x,p) \]
+  使得
+  \[ f(a,\refl{a}) \defeq c.\]
+\end{description}
+
+这里 $C(x,p)$ 是一个类型族，其中 $x$ 是 $A$ 的元素，而 $p$ 是恒等类型 $\id[A]{a}{x}$ 的元素，$a$ 在 $A$ 中固定。带基点路径归纳原则说，要对所有 $x$ 与 $p$ 定义这个族的一个元素，只需考虑 $x$ 是 $a$ 且 $p$ 是 $\refl{a} : \id{a}{a}$ 的情形。打包成函数后，带基点路径归纳变为：
+\symlabel{defn:induction-PM-id}%
+\begin{align*}
+  \indidb{A} :  \dprd{a:A}{C : \prd{x:A} (\id[A]{a}{x}) \to \UU}
+  C(a,\refl{a}) \to \dprd{x:A}{p : \id[A]{a}{x}} C(x,p) 
+\end{align*}
+带相等
+\[ \indidb{A}(a,C,c,a,\refl{a}) \defeq c. \]
+%\[ g(x)(x,\refl{x}) \defeq d(x) \]
+
+下面，我们证明路径归纳与带基点路径归纳等价。正因如此，我们有时会不严格地也把带基点路径归纳简称为“路径归纳”，依赖读者从证明形式推断所指原则。\begin{rmk}\label{rmk:the-only-path-is-refl}
+  直观上，自然数的归纳原理表达这样一个事实：每个自然数要么是 $0$，要么形如 $\suc(n)$（对某个自然数 $n$），因此如果我们对这些情形（第二种情形带归纳假设）证明了某性质，就已对所有自然数证明了它。类似地，$A+B$ 的归纳原理表达这样一个事实：$A+B$ 的每个元素要么形如 $\inl(a)$，要么形如 $\inr(b)$，等等。把同样读法应用于路径归纳，我们可能会说路径归纳表达了每条路径都形如 \refl{a}，因此如果我们对自反性路径证明了某性质，就已对所有路径证明了它。  然而，在路径的同伦解释语境中，这种读法非常令人困惑，因为两个元素 $a$ 与 $b$ 可能有许多不同方式被认同，因而恒等类型可能有许多不同元素！
+  怎么可能既有许多不同路径，同时又有一个归纳原理断言唯一的路径是自反性？
+
+关键观察是，被归纳定义的不是恒等\emph{类型}，而是恒等\emph{族}。特别地，路径归纳说的是，当 $x,y$ 在 $A$ 的所有元素上变化时，类型族 $(\id[A]{x}{y})$ 由形如 $\refl{x}$ 的元素归纳定义。这意味着，要给出依赖于恒等族的一个\emph{泛}元素 $(x,y,p)$ 的任意其他族 $C(x,y,p)$ 的元素，只需考虑形如 $(x,x,\refl{x})$ 的情形。在同伦解释中，这说的是三元组 $(x,y,p)$ 的类型，其中 $x$ 与 $y$ 是路径 $p$ 的端点（换言之，$\Sigma$-类型 $\sm{x,y:A}(\id{x}{y})$），由每点 $x$ 处的常值环路\index{path!constant}归纳生成。正如我们将在 \cref{cha:basics} 中看到的，在同伦理论中，对应于 $\sm{x,y:A}(\id{x}{y})$ 的空间是\emph{自由路径空间}，即 $A$ 中端点可变的路径空间；事实上，该空间的任意点都同伦于某点处的常值环路，因为我们可以沿给定路径把其一个端点缩回去。类型论中类似事实也成立：我们可对 $p:x=y$ 作路径归纳，证明 $\id[\sm{x,y:A}(\id{x}{y})]{(x,y,p)}{(x,x,\refl{x})}$。类似地，带基点路径归纳说的是，对固定 $a:A$，当 $y$ 在 $A$ 的所有元素上变化时，类型族 $(\id[A]{a}{y})$ 由元素 $\refl{a}$ 归纳定义。因此，要给出依赖于这个族的泛元素 $(y,p)$ 的任意其他族 $C(y,p)$ 的元素，只需考虑情形 $(a,\refl{a})$。同伦地，这表达了从某个选定点出发的路径空间（该点处的\emph{带基点路径空间}，类型论上为 $\sm{y:A} (\id{a}{y})$）可缩到该选定点上的常值环路。同样，对应事实在类型论中也成立：我们可对 $p:a=y$ 作带基点路径归纳，证明 $\id[\sm{y:A}(\id{a}{y})]{(y,p)}{(a,\refl{a})}$。还要注意，按照 \cref{sec:pat} 中提到的 $\Sigma$-类型作为子类型的解释，类型 $\sm{y:A}(\id{a}{y})$ 可看作“$A$ 中所有等于 $a$ 的元素的类型”，即“单点\index{type!singleton}子集” $\{a\}$ 的类型论版本。路径归纳和带基点路径归纳都不能给出一种方法来构造族 $C(p)$ 的元素，其中 $p$ 有\emph{两个固定端点} $a$ 与 $b$。特别地，对于依赖于环路的族 $C: (\id[A]{a}{a}) \to \UU$，我们\emph{不能}应用路径归纳而只考虑 $C(\refl{a})$ 的情形；因此也不能证明所有环路都是自反性。所以，归纳定义恒等族并不禁止恒等类型的特定实例中存在非自反性路径。换句话说，路径 $p:\id{x}{x}$ 作为 $(\id{x}{x})$ 的元素，可能不等于自反性，但对 $(x,p)$ 作为 $\sm{y:A}(\id{x}{y})$ 的元素，仍会等于对 $(x,\refl{x})$。作为拓扑例子，考虑穿孔圆盘 \narrowequation{\setof{ (x,y) | 0 < x^2+y^2 < 2 }} 中的一条环路，它从 $(1,0)$ 出发，绕 $(0,0)$ 处的孔一圈后回到 $(1,0)$。如果两个端点都固定在 $(1,0)$，这条环路就不能在穿孔圆盘内变形为常值路径，正如一根绕柱子的绳子若我们抓住两端就无法拉回。然而，如果允许一个端点变化，这条环路就能收缩回常值路径，正如只抓住绳子一端时总能把绳子收回来。\end{rmk}
+
+\index{path!induction|)}%
+\index{induction principle!for identity type|)}%
+\index{generation!of a type, inductive|)}
+
+\subsection{路径归纳与带基点路径归纳的等价性}
+
+上面引入的恒等类型两个归纳原理是等价的。很容易看出路径归纳可由带基点路径归纳推出。确实，假设路径归纳的前提：
+\begin{align*}
+C &: \prd{x,y:A}(\id[A]{x}{y}) \to \UU,\\
+c &: \prd{x:A} C(x,x,\refl{x}).
+\end{align*}
+现在，给定元素 $x:A$，我们可以实例化上述二者，得到
+\begin{align*}
+C' &: \prd{y:A} (\id[A]{x}{y}) \to \UU,  \\
+C' &\defeq C(x), \\
+c' &: C'(x,\refl{x}), \\
+c' &\defeq c(x).
+\end{align*}
+显然，$C'$ 与 $c'$ 符合带基点路径归纳的前提，因此可构造
+\begin{equation*}
+  g : \prd{y:A}{p : \id{x}{y}} C'(y,p)
+\end{equation*}
+带定义相等
+\[ g(x,\refl{x}) \defeq c'.\]
+现在观察 $g$ 的陪域等于 $C(x,y,p)$。因此，解除假设 $x:A$ 后，我们可推出函数
+\[ f : \prd{x,y:A}{p : \id[A]{x}{y}} C(x,y,p) \]
+并具有所需判断相等 $f(x,x,\refl{x}) \judgeq g(x,\refl{x}) \defeq c' \defeq c(x)$。此事实的另一个证明是观察到任何这样的 $f$ 都可作为 $\indid{A}$ 的一个实例得到，因此只需按如下方式用 $\indidb{A}$ 定义 $\indid{A}$：
+\[ \indid{A}(C,c,x,y,p) \defeq \indidb{A}(x,C(x),c(x),y,p). \]
+
+另一方向稍微棘手；不清楚如何使用路径归纳的某个特定实例来推出带基点路径归纳的某个特定实例。我们可以做的是构造路径归纳的一个实例，它一次性给出带基点路径归纳的所有可能实例。定义
+\begin{align*}
+D &: \prd{x,y:A} (\id[A]{x}{y}) \to \UU, \\
+D(x,y,p) &\defeq \prd{C : \prd{z:A} (\id[A]{x}{z}) \to \UU} C(x,\refl{x}) \to C(y,p).
+\end{align*}
+然后可构造函数
+\begin{align*}
+d &: \prd{x : A} D(x,x,\refl{x}), \\
+d &\defeq \lamu{x:A}\lamu{C:\prd{z:A}{p : \id[A]{x}{z}} \UU}\lam{c:C(x,\refl{x})} c
+\end{align*}
+于是使用路径归纳得到
+\[ f : \prd{x,y:A}{p:\id[A]{x}{y}} D(x,y,p) \]
+且 $f(x,x,\refl{x}) \defeq d(x)$。展开 $D$ 的定义，可展开 $f$ 的类型：
+\[ f : \prd{x,y:A}{p:\id[A]{x}{y}}{C : \prd{z:A} (\id[A]{x}{z}) \to \UU} C(x,\refl{x}) \to C(y,p). \]
+现在给定 $a:A$，以及 $x:A$ 和 $p:\id[A]{a}{x}$，我们可推出带基点路径归纳的结论：
+\[ f(a,x,p,C,c) : C(x,p). \]
+注意，我们也获得了正确的定义相等。另一个证明是观察到对带基点路径归纳的任何使用都是 $\indidb{A}$ 的一个实例，并定义
+\begin{narrowmultline*}
+\indidb{A}(a,C,c,x,p) \defeq \narrowbreak
+\indid{A}
+  \begin{aligned}[t]
+    \big(
+    &\big(\lamu{x,y:A}{p:\id[A]{x}{y}} \tprd{C : \prd{z:A} (\id[A]{x}{z}) \to \UU} C(x,\refl{x}) \to C(y,p) \big),\\
+    &(\lamu{x:A}{C:\prd{z:A} (\id[A]{x}{z}) \to \UU}{d:C(x,\refl{x})} d),
+     a, x, p\big)(C, c).
+   \end{aligned}
+\end{narrowmultline*}
+
+
+注意，上述构造使用了宇宙。也就是说，如果我们想用 $C : \prd{x:A} (\id[A]{a}{x}) \to \UU_i$ 来刻画 $\indidb{A}$，则需要使用带
+%
+\[ D:\prd{x,y:A} (\id[A]{x}{y}) \to \UU_{i+1} \]
+%
+的 $\indid{A}$，因为 $D$ 对给定类型的所有 $C$ 量化。虽然这与我们对宇宙的定义相容，但也可以不使用宇宙而推出 $\indidb{A}$：我们可以表明 $\indid{A}$ 蕴含 \cref{lem:transport,thm:contr-paths}，而这两个原则直接推出 $\indidb{A}$。我们把细节作为 \cref{ex:pm-to-ml} 留给读者。我们可以使用上述恒等类型的任一表述，来确立相等是等价关系、每个函数保持相等、每个族尊重相等。细节留到下一章；在那里，这些将会在同伦类型论的语境中推出并解释。\begin{rmk}\label{rmk:propeq-vs-jdeq}
+  我们强调，尽管命题相等有一些不熟悉的特征，它仍然是同伦类型论中数学的\emph{那个}相等。这种地位不属于判断相等；判断相等更确切地说是类型论规则的元理论特征。例如，\cref{sec:inductive-types} 中证明的自然数加法结合律是一个\emph{命题}相等，而不是判断相等。交换律也是如此（\cref{ex:add-nat-commutative}）。即使是非常简单的交换性 $n+1=1+n$，对泛 $n$ 而言也不是判断相等（尽管对任何具体 $n$ 它是判断相等的，例如 $3+1\jdeq 1+3$，因为二者都通过定义 $+$ 的计算规则判断相等于 $4$）。我们只能使用恒等类型来证明这类事实，因为只能以类型作为输出应用 \nat 的归纳原理（而不是以判断作为输出）。\end{rmk}
+
+\subsection{不等}
+\label{sec:disequality}
+
+最后，我们也谈谈\define{不等}，\indexdef{disequality}%
+即相等的否定：%
+\footnote{我们用“inequality”指 $<$ 和 $\leq$。另外，注意这是对\emph{命题}恒等类型的否定。当然，否定判断相等 $\jdeq$ 没有意义，因为判断不受逻辑运算支配。}
+%
+\begin{equation*}
+  (x \neq_A y) \ \defeq\ \lnot (\id[A]{x}{y}).
+\end{equation*}
+如果 $x\neq y$，我们说 $x$ 与 $y$ \define{不相等}
+\indexdef{unequal}%
+或\define{不等}。%
+正如否定一样，不等在这里的作用没有它在经典\index{mathematics!classical}数学中那么重要。例如，我们不能通过证明两个东西并非不等来证明它们相等；那将是经典双重否定律的应用，见 \cref{sec:intuitionism}。有时以正面方式表述不等是有用的。例如，在~\cref{RD-inverse-apart-0} 中我们将证明，实数 $x$ 有逆当且仅当它与~$0$ 的距离为正；这比 $x
+\neq 0$ 更强。\index{type!identity|)}%
+
+\sectionNotes
+
+这里给出的类型论是 Martin-L\"{o}f 直觉主义类型论~\cite{Martin-Lof-1972,Martin-Lof-1973,Martin-Lof-1979,martin-lof:bibliopolis} 的一个版本；它本身基于并受到 Brouwer \cite{beeson}、Heyting~\cite{heyting1966intuitionism}、Scott~\cite{scott70}、de 
+Bruijn~\cite{deBruijn-1973}、Howard~\cite{howard:pat}、Tait~\cite{Tait-1966,Tait-1968} 和 Lawvere~\cite{lawvere:adjinfound}\index{Lawvere} 的基础性工作的影响。\index{proof!assistant}%
+Martin-L\"{o}f 类型论的三个主要变体构成了类型论的 \NuPRL \cite{constable+86nuprl-book}、\Coq~\cite{Coq} 和
+\Agda \cite{norell2007towards} 计算机实现的基础。这里给出的理论在若干方面不同于这些表述，其中一些差异对同伦解释至关重要，另一些则是技术便利，或涉及尚未在同伦语境中研究过的概念。\index{type theory!intensional}%
+\index{type theory!extensional}%
+\index{intensional type theory}%
+\index{extensional!type theory}%
+最重要的是，这里描述的类型论来自 Martin-L\"{o}f 类型论的\emph{内涵}版本~\cite{Martin-Lof-1973}，而不是\emph{外延}版本~\cite{Martin-Lof-1979}。外延理论不区分判断相等与命题相等，而内涵理论把判断相等视为纯定义性的，并允许对恒等类型作更广泛的、证明相关的解释；这正是同伦解释的核心。从同伦观点看，外延类型论把自身限制在同伦离散集合（见 \cref{sec:basics-sets}）中，而内涵理论允许带有高维结构的类型。\NuPRL 系统~\cite{constable+86nuprl-book} 是外延的，而 \Coq~\cite{Coq} 与 \Agda~\cite{norell2007towards} 都是内涵的。在内涵类型论中，还有若干变体，它们在恒等证明的结构上不同。我们在这里依赖的最自由解释允许对相等作\emph{证明相关}解释；而更受限制的变体会施加诸如\emph{恒等证明唯一性
+  (UIP)}~\cite{Streicher93} 这样的限制，\indexsee{UIP}{uniqueness of identity proofs}%
+\index{uniqueness!of identity proofs}%
+它断言任意两个相等证明判断相等，以及\emph{公理 K}~\cite{Streicher93}，\index{axiom!Streicher's Axiom K}
+它断言相等的唯一证明是自反性（在判断相等意义下）。这些附加要求可以在 \Coq 和 \Agda\ 系统中选择性地施加。%(In the terminology of \cref{cha:hlevels} such as type theory is about $0$-truncated types.)
+
+内涵理论之间的另一个变化点是判断相等的强度，特别是关于函数类型对象时。这里我们把唯一性原理\index{uniqueness!principle}（$\eta$-转换）$f \jdeq \lam{x} f(x)$ 包含为判断相等原理。例如，在 \cref{sec:univalence-implies-funext} 中，这个原理用于表明单价性蕴含命题函数外延性。有时也会考虑其他类型的唯一性原理。例如，笛卡尔积 $A\times B$ 的唯一性原理\index{uniqueness!principle!for product types}会是我们在 \cref{sec:finite-product-types} 中构造的命题相等 $\uniq{A\times B}$ 的判断版本，它说 $u \jdeq (\proj1(u),\proj2(u))$。这以及依赖对的相应版本会是合理选择（我们没有采用），但不能包含所有这类规则，因为恒等类型的相应唯一性原理会使所有高阶同伦结构平凡化。所以我们\emph{被迫}把它排除在外，而问题于是变成界线应画在哪里。关于归纳类型，我们会在~\cref{sec:htpy-inductive} 中进一步讨论这些问题。对我们的目的而言，函数的（命题）相等被取为\emph{外延的}是重要的（这里的“外延”与上面使用的意义不同！）。这不是本章规则的后果；它将由 \cref{axiom:funext} 表达。\index{function extensionality}%
+这个决定对我们的目的很重要，因为它规定函数相等如数学中所预期。虽然我们把 \cref{axiom:funext} 作为公理包含进来，但它可由单价性公理和函数的唯一性原理\index{uniqueness!principle!for function types}推出（见 \cref{sec:univalence-implies-funext}），也可由区间类型的存在推出（见 \cref{thm:interval-funext}）。关于积、$\Sigma$-类型、余积、自然数等等归纳类型（见 \cref{cha:induction}），在归纳与递归的表述上还有额外选择。\index{pattern matching}%
+我们把\emph{归纳原理}作为基本，并把\emph{模式匹配}从它们推出；但也可以反过来做，见 \cref{cha:rules}。通常在后一种情况下，也允许\emph{深}模式匹配；见~\cite{Coquand92Pattern}。我们这样选择有几个理由。一个理由是，归纳原理是我们在范畴语义中自然得到的东西。另一个理由是，规定允许哪些（深）模式匹配相当棘手；
+例如，\Agda 的
+\index{proof!assistant!Agda@\textsc{Agda}}%
+模式匹配默认可证明公理 K，\index{axiom!Streicher's Axiom K}%
+尽管标志 \texttt{--without-K} 会阻止这一点~\cite{CDP14}。最后，深模式匹配对于\emph{高阶}归纳类型（见 \cref{cha:hits}）尚未被很好理解。因此，我们只会使用 \cref{sec:pattern-matching} 中描述的那类模式匹配，它们与归纳原理的应用直接等价。\index{proof!assistant!Coq@\textsc{Coq}}%
+不同于 \Coq 的类型论，我们不包含原始的命题类型。相反，如 \cref{sec:pat} 所讨论，我们采用\emph{命题即类型 (PAT)} 原则，把命题与类型认同。这最初由 de Bruijn~\cite{deBruijn-1973}、Howard~\cite{howard:pat}、Tait~\cite{Tait-1968} 和 Martin-L\"{o}f~\cite{Martin-Lof-1972} 提出。（我们的决定在 \cref{subsec:pat?,subsec:hprops} 中有更充分的解释。）
+
+不过，我们确实包含一个完整的累积宇宙层级，使得类型形成判断和相等判断成为宇宙的隶属判断和相等判断的实例。为方便起见，我们把宇宙的对象视为类型，而不是类型的编码；用 \cite{martin-lof:bibliopolis} 的术语说，这意味着我们使用“Russell 风格宇宙”，而非“Tarski 风格宇宙”。\index{type!universe!Tarski-style}%
+\index{type!universe!Russell-style}%
+另一种做法是使用 Tarski 风格宇宙，其中需要显式强制\index{coercion, universe-raising}函数，把宇宙的元素 $A:\UU$ 变为类型 $\mathsf{El}(A)$，并且只说非形式工作时省略这种强制。我们还把宇宙层级处理为累积的，即 $\UU_i$ 中的每个类型也属于每个 $j\geq i$ 的 $\UU_j$。形式实现累积性有不同方法：最简单的是只包含一条规则，若 $A:\UU_i$ 则 $A:\UU_j$。然而，这会产生一个恼人的后果：对类型族 $B:A\to \UU_i$，我们不能推出 $B:A\to\UU_j$，尽管可以推出 $\lam{a} B(a) : A\to\UU_j$。一种解决这个问题的更精细方法是引入由 $\UU_i<:\UU_j$ 生成的判断子类型关系 $<:$，但这会使类型论研究更复杂。另一种选择是包含显式强制函数 $\uparrow : \UU_i \to \UU_j$，在非形式工作时可省略它。宇宙也不必由自然数索引并线性排序。出于某些目的，更适合只假设每个宇宙都是某个更大宇宙的元素，并带有“有向性”性质：任意两个宇宙共同包含于某个更大的宇宙中。还有许多其他可能变化，例如包含一个包含所有 $\UU_i$ 的宇宙“$\UU_{\omega}$”（甚至更高的“大基数”类型宇宙），或把层级内化为类型族 $\lam{i} \UU_i$。后者实际上在 \Agda 中实现。恒等类型的路径归纳原则由 Martin-L\"{o}f~\cite{Martin-Lof-1973} 表述。Martin-L\"{o}f 类型论语境中的带基点路径归纳规则归功于 Paulin-Mohring \cite{Moh93}；它可看作 \NuPRL~\cite[Section~8.1]{constable+86nuprl-book} 中假设判断的“逐点函数性”\index{pointwise!functionality}概念的内涵推广。Martin-L\"{o}f 的规则蕴含 Paulin-Mohring 规则这一事实，由 Streicher 使用公理 K（见~\cref{sec:hedberg}）证明，由 Altenkirch 和 Goguen 按 \cref{sec:identity-types} 中的方式证明，最终由 Hofmann 不使用宇宙（如 \cref{ex:pm-to-ml} 中）证明；见~\cite[\S1.3 and Addendum]{Streicher93}。\sectionExercises
+
+\begin{ex}\label{ex:composition}
+  给定函数 $f:A\to B$ 和 $g:B\to C$，定义它们的\define{复合}
+  \indexdef{composition!of functions}%
+  \indexdef{function!composition}%
+ $g\circ f:A\to C$。\index{associativity!of function composition}%
+  证明有 $h \circ (g\circ f) \jdeq (h\circ g)\circ f$。\end{ex}
+
+\begin{ex}\label{ex:pr-to-rec}
+  只使用投影推出积的递归原理 $\rec{A\times B} $，并验证定义相等有效。对 $\Sigma$-类型做同样的事情。\end{ex}
+
+\begin{ex}\label{ex:pr-to-ind}
+  只使用投影和命题唯一性原理 $\uniq{A\times B}$，推出积的归纳原理 $\ind{A\times B}$。验证定义相等有效。把 $\uniq{A\times B}$ 推广到 $\Sigma$-类型，并对 $\Sigma$-类型做同样的事情。\emph{（这需要 \cref{cha:basics} 中的概念。）}
+\end{ex}
+
+\begin{ex}\label{ex:iterator}
+\index{iterator!for natural numbers}
+假设只给定自然数的\emph{迭代子}
+\[\ite : \prd{C:\UU} C \to (C \to C) \to \nat \to C \]
+带定义方程
+\begin{align*}
+\ite(C,c_0,c_s,0)  &\defeq c_0, \\
+\ite(C,c_0,c_s,\suc(n)) &\defeq c_s(\ite(C,c_0,c_s,n)),
+\end{align*}
+推出一个具有递归子 $\rec{\nat}$ 类型的函数。使用 $\nat$ 的归纳原理，证明递归子的定义方程对这个函数按命题成立。\end{ex}
+
+\begin{ex}\label{ex:sum-via-bool}
+\index{type!coproduct}%
+证明如果定义 $A + B \defeq \sm{x:\bool} \rec{\bool}(\UU,A,B,x)$，则可以给出 $\ind{A+B}$ 的一个定义，使得 \cref{sec:coproduct-types} 中陈述的定义相等成立。\end{ex}
+
+\begin{ex}\label{ex:prod-via-bool}
+\index{type!product}%
+证明如果定义 $A \times B \defeq \prd{x:\bool}\rec{\bool}(\UU,A,B,x)$，则可以给出 $\ind{A\times B}$ 的一个定义，使得 \cref{sec:finite-product-types} 中陈述的定义相等按命题成立（即使用相等类型）。\emph{（这需要函数外延性公理，它将在 \cref{sec:compute-pi} 中引入。）}
+\end{ex}
+
+\begin{ex}\label{ex:pm-to-ml}
+给出一种不使用宇宙、由 $\indid{A}$ 推出 $\indidb{A}$ 的替代推导。\emph{（使用后续章节中的概念最容易。）}
+\end{ex}
+
+\begin{ex}\label{ex:nat-semiring}
+  \index{multiplication!of natural numbers}%
+  使用 $\rec{\nat}$ 定义乘法和幂运算。只使用 $\ind{\nat}$ 验证 $(\nat,+,0,\times,1)$ 是一个半环\index{semiring}。你可能还需要使用相等的对称性和传递性，见 \cref{lem:opp,lem:concat}。\end{ex}
+
+\begin{ex}\label{ex:fin}
+  \index{finite!sets, family of}%
+  定义 \cref{sec:universes} 末尾提到的类型族 $\Fin : \nat \to \UU$，以及 \cref{sec:pi-types} 中提到的依赖函数 $\fmax : \prd{n:\nat} \Fin(n+1)$。\end{ex}
+
+\begin{ex}\label{ex:ackermann}
+  \indexdef{function!Ackermann}%
+  \indexdef{Ackermann function}%
+  证明 Ackermann 函数 $\ack : \nat \to \nat \to \nat$ 可只使用 $\rec{\nat}$ 定义，并满足如下方程：
+  \begin{align*}
+    \ack(0,n) &\jdeq \suc(n), \\
+    \ack(\suc(m),0) &\jdeq \ack(m,1), \\
+    \ack(\suc(m),\suc(n)) &\jdeq \ack(m,\ack(\suc(m),n)).
+  \end{align*}
+\end{ex}
+
+\begin{ex}\label{ex:neg-ldn}
+  证明对任意类型 $A$，有 $\neg\neg\neg A \to \neg A$。\end{ex}
+
+\begin{ex}\label{ex:tautologies}
+  使用命题即类型解释，推出以下重言式。\begin{enumerate}
+  \item 若 $A$，则（若 $B$ 则 $A$）。\item 若 $A$，则非（非 $A$）。\item 若（非 $A$ 或非 $B$），则非（$A$ 且 $B$）。\end{enumerate}
+\end{ex}
+
+\begin{ex}\label{ex:not-not-lem}
+  使用命题即类型，推出排中律的双重否定，即证明\emph{非（非（$P$ 或非 $P$））}。\end{ex}
+
+\begin{ex}\label{ex:without-K}
+  为什么恒等类型的归纳原理不允许我们构造一个函数 $f: \prd{x:A}{p:\id{x}{x}} (\id{p}{\refl{x}})$，并具有定义方程
+  \[ f(x,\refl{x}) \defeq \refl{\refl{x}} \quad ?\]
+\end{ex}
+
+\begin{ex}\label{ex:subtFromPathInd}
+  证明同一者不可分辨性可由路径归纳推出。\end{ex}
+
+\begin{ex}\label{ex:add-nat-commutative}
+  证明自然数加法是交换的：$\prd{i,j:\nat} (i+j=j+i)$。\end{ex}
+
+% Local Variables:
+% TeX-master: "hott-online"
+% End:

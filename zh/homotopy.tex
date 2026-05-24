@@ -1,0 +1,2501 @@
+\chapter{同伦理论}
+\label{cha:homotopy}
+
+\index{acceptance|(}
+
+本章中，我们在类型论内部发展一些同伦理论。我们使用 \cref{cha:basics} 中介绍的同伦理论的\emph{综合方法}：空间、点、路径和同伦都是基本概念，分别由类型、类型的元素，特别是恒等类型来表示。路径和同伦的代数结构则由类型上的自然 $\infty$-群胚
+\index{.infinity-groupoid@$\infty$-groupoid}%
+结构表示；该结构由恒等类型的规则生成。利用 \cref{cha:hits} 中介绍的高阶归纳类型，我们可以直接通过泛性质来描述空间。
+
+\index{synthetic mathematics}%
+这种综合方法有若干有趣之处。首先，它把具体模型（如拓扑空间\index{topological!space}或单纯集）\index{simplicial!sets}的优点，与同伦理论的抽象范畴框架（如 Quillen 模型范畴）\index{Quillen model category}的优点结合起来。一方面，我们的证明显得初等，并且具体地谈论类型中的点、路径和同伦。另一方面，我们的方法仍然抽象掉了这些对象的任何具体呈现；例如，路径连接的结合律是通过路径归纳证明的，而不是通过映射 $[0,1] \to X$ 的重参数化或填角条件证明的。类型论似乎是研究 $\infty$-群胚抽象同伦理论的一种很方便的方式：借助恒等类型的规则，我们可以避开许多 $\infty$-群胚定义中复杂的组合结构，只在具体证明中展开所需的那部分结构。
+
+类型论的抽象性质意味着，我们的证明会自动适用于多种语境。特别地，如前所述，同伦类型论可解释于 Kan\index{Kan complex} 单纯集\index{simplicial!sets}中，而后者是 $\infty$-群胚同伦理论的一个模型。因此，我们的证明适用于这个模型；再沿着从单纯集到拓扑空间的几何实现\index{geometric realization}函子转移，就给出了经典同伦理论中相应定理的证明。另一方面，虽然细节仍在发展中，我们也可以把类型论解释到许多其他类似 $\infty$-群胚范畴的范畴中，例如 $(\infty,1)$-拓扑斯\index{.infinity1-topos@$(\infty,1)$-topos}。因此，在类型论中证明一个结果，也会说明它在这些语境中成立。这种额外的一般性是普通范畴逻辑的众所周知的特征；单价基础把它也扩展到了同伦理论。
+
+其次，我们的综合方法启发了新的类型论方法和证明。有些证明相当直接地转写自经典证明；另一些则更有类型论风味，主要由 $\infty$-群胚运算的计算组成，其风格很接近计算机科学家用类型论推理程序的方式。使这些新证明成为可能的一个原因，似乎是类型论强调了同伦理论中不同于其他方法的方面：路径归纳、高阶归纳类型的泛性质等工具，在 Kan\index{Kan complex} 单纯集这样的语境中当然也存在，但类型论提升了它们的重要性，因为这些是在处理这些类型时唯一可用的原始工具。聚焦于这些工具，已经导向了对圆的万有覆盖和 Hopf 纤维化等熟悉构造的新描述；这些描述只使用高阶归纳类型的递归原理。它们非常直接，而本章许多证明都涉及对这类纤维化的计算。
+\index{mathematics!constructive}%
+我们证明的另一个新特点是它们是构造性的（假定单价性和高阶归纳类型是构造性的）；我们在
+\cref{sec:moreresults}.
+中描述其在球面同伦群上的一个应用。
+
+\index{mathematics!formalized}%
+\indexsee{formalization of mathematics}{mathematics, formalized}%
+第三，我们的综合方法很适合在 \Coq 和 \Agda 等证明助理\index{proof!assistant}中进行计算机检验。本章所述几乎所有证明都已经过计算机检验，其中许多最初就是在证明助理中给出的，随后才为本书“非形式化”。这些经计算机检验的证明在长度和工作量上与这里给出的非形式证明相当，有些情形甚至更短、更容易完成。
+
+\mentalpause
+
+在陈述我们的结果之前，我们先简要回顾同伦理论中的一些基本概念和定理，供不熟悉这些内容的读者参考。我们也会概述本章证明的结果。
+
+\index{classical!homotopy theory|(}%
+同伦理论是代数拓扑的一个分支，它使用群论等抽象代数工具来研究空间的性质。同伦论者研究的一个问题是如何判断两个空间是否“相同”，这里的“相同”指\emph{同伦等价}
+\index{homotopy!equivalence!topological}%
+（即来回的连续映射，其复合在同伦意义下等于恒等映射；这允许我们“校正”那些复合并不严格等于恒等的映射）。判断两个空间是否相同的一种常见方法，是计算与空间相关的\emph{代数不变量}，包括它的\emph{同伦群}、\emph{同调群}和\emph{上同调群}。
+\index{homology}%
+\index{cohomology}%
+同伦等价的空间具有同构的同伦群、（上）同调群；因此，如果两个空间有不同的这些群，它们就不同伦等价。所以，这些代数不变量提供了空间的整体信息，可用于区分空间，并补充连续性等概念提供的局部信息。例如，环面局部看起来像二维球面，但它有一个整体差异：它有一个洞，而这个差异会反映在这两个空间的同伦群中。
+
+同伦群最简单的例子是空间的\emph{基本群}
+\index{fundamental!group}%
+，记作 $\pi_1(X,x_0$)：给定空间 $X$ 及其中一点 $x_0$，可以构造一个群，其元素是 $x_0$ 处的环路（从 $x_0$ 到 $x_0$ 的连续路径）的同伦类，群运算由恒等路径（原地不动）、路径连接和路径反向给出。例如，$2$-球面的基本群是平凡的，而环面的基本群不是；这说明球面和环面不同伦等价。直观地说，球面上的每条环路都同伦于恒等环路，因为它围出的内部可以被填充。相比之下，环面上一条穿过洞的环路不同伦于恒等环路，因此基本群中存在非平凡元素。
+
+\index{homotopy!group}
+\emph{高阶同伦群}提供空间的更多信息。固定 $X$ 中一点 $x_0$，并考虑常值路径 $\refl{x_0}$。那么 $\refl{x_0}$ 与自身之间同伦的同伦类组成群 $\pi_2(X,x_0)$，它反映空间的二维结构。接着，$\pi_3(X,x_0$) 是同伦之间的同伦的同伦类所成的群，如此继续。代数拓扑的基本问题之一是\emph{计算空间 $X$ 的同伦群}，也就是给出 $\pi_k(X,x_0)$ 与某个更直接描述的群（例如由乘法表或呈示给出）之间的群同构。有些出人意料的是，即使对球面这样简单的空间，这也是一个很难的问题。从 \cref{tab:homotopy-groups-of-spheres} 可以看出，球面的高阶同伦群中出现了一些模式，但并没有一般公式，而且许多球面同伦群目前仍然未知。
+
+\bgroup
+% Colors for the table of homotopy groups of spheres
+\definecolor{xA}{\OPTcolormodel}{\OPTcolxA}
+\definecolor{xB}{\OPTcolormodel}{\OPTcolxB}
+\definecolor{xC}{\OPTcolormodel}{\OPTcolxC}
+\definecolor{xD}{\OPTcolormodel}{\OPTcolxD}
+\definecolor{xE}{\OPTcolormodel}{\OPTcolxE}
+\definecolor{xF}{\OPTcolormodel}{\OPTcolxF}
+\definecolor{xG}{\OPTcolormodel}{\OPTcolxG}
+\definecolor{xH}{\OPTcolormodel}{\OPTcolxH}
+\definecolor{xI}{\OPTcolormodel}{\OPTcolxI}
+\definecolor{xJ}{\OPTcolormodel}{\OPTcolxJ}
+\definecolor{xK}{\OPTcolormodel}{\OPTcolxK}
+\definecolor{xL}{\OPTcolormodel}{\OPTcolxL}
+\definecolor{xM}{\OPTcolormodel}{\OPTcolxM}
+
+\newcommand{\cA}{\colorbox{xG}{\hbox to 20pt {\hfil$0$\hfil}}}
+\newcommand{\cB}{\colorbox{xH}{\hbox to 20pt {\hfil$\Z$\hfil}}}
+\newcommand{\cC}{\colorbox{xI}{\hbox to 20pt {\hfil$\Z_{2}$\hfil}}}
+\newcommand{\cD}{\colorbox{xJ}{\hbox to 20pt {\hfil$\Z_{2}$\hfil}}}
+\newcommand{\cE}{\colorbox{xK}{\hbox to 20pt {\hfil$\Z_{24}$\hfil}}}
+\newcommand{\cF}{\colorbox{xL}{\hbox to 20pt {\hfil$0$\hfil}}}
+\newcommand{\cG}{\colorbox{xM}{\hbox to 20pt {\hfil$0$\hfil}}}
+\newcommand{\cH}{\colorbox{xF}{\hbox to 20pt {\hfil$0$\hfil}}}
+\newcommand{\cI}{\colorbox{xE}{\hbox to 20pt {\hfil$0$\hfil}}}
+\newcommand{\cJ}{\colorbox{xD}{\hbox to 20pt {\hfil$0$\hfil}}}
+\newcommand{\cK}{\colorbox{xC}{\hbox to 20pt {\hfil$0$\hfil}}}
+\newcommand{\cL}{\colorbox{xB}{\hbox to 20pt {\hfil$0$\hfil}}}
+\newcommand{\cM}{\colorbox{xA}{\hbox to 20pt {\hfil$0$\hfil}}}
+
+\begin{table}[htb]
+\centering\small
+\begin{tabular}{p{15pt}>{\centering\arraybackslash}p{\OPTspherescolwidth}>{\centering\arraybackslash}p{\OPTspherescolwidth}>{\centering\arraybackslash}p{\OPTspherescolwidth}>{\centering\arraybackslash}p{\OPTspherescolwidth}>{\centering\arraybackslash}p{\OPTspherescolwidth}>{\centering\arraybackslash}p{\OPTspherescolwidth}>{\centering\arraybackslash}p{\OPTspherescolwidth}>{\centering\arraybackslash}p{\OPTspherescolwidth}>{\centering\arraybackslash}p{\OPTspherescolwidth}}
+\toprule
+           & $\Sn^0$ & $\Sn^1$ & $\Sn^{2}$ & $\Sn^{3}$ & $\Sn^{4}$ & $\Sn^{5}$ & $\Sn^{6}$ & $\Sn^{7}$ & $\Sn^{8}$ \\ \addlinespace[3pt] \midrule
+$\pi_{1}$  & $0$     & $\Z$    & \cA       & \cH       & \cI       & \cJ       & \cK       & \cL       & \cM       \\ \addlinespace[3pt]
+$\pi_{2}$  & $0$     & $0$     & \cB       & \cA       & \cH       & \cI       & \cJ       & \cK       & \cL       \\ \addlinespace[3pt]
+$\pi_{3}$  & $0$     & $0$     & $\Z$      & \cB       & \cA       & \cH       & \cI       & \cJ       & \cK       \\ \addlinespace[3pt]
+$\pi_{4}$  & $0$     & $0$     & $\Z_{2}$  & \cC       & \cB       & \cA       & \cH       & \cI       & \cJ       \\ \addlinespace[3pt]
+$\pi_{5}$  & $0$     & $0$     & $\Z_{2}$  & $\Z_{2}$  & \cC       & \cB       & \cA       & \cH       & \cI       \\ \addlinespace[3pt]
+$\pi_{6}$  & $0$     & $0$     & $\Z_{12}$ & $\Z_{12}$ & \cD       & \cC       & \cB       & \cA       & \cH       \\ \addlinespace[3pt]
+$\pi_{7}$  & $0$     & $0$     & $\Z_{2}$  & $\Z_{2}$  & {\footnotesize $\Z {\times} \Z_{12}$} & \cD & \cC & \cB     & \cA    \\ \addlinespace[3pt]
+$\pi_{8}$  & $0$     & $0$     & $\Z_{2}$  & $\Z_{2}$  & $\Z_{2}^{2}$ & \cE & \cD & \cC & \cB \\ \addlinespace[3pt]
+$\pi_{9}$  & $0$     & $0$     & $\Z_{3}$  & $\Z_{3}$  & $\Z_{2}^{2}$ & $\Z_{2}$ & \cE & \cD & \cC \\ \addlinespace[3pt]
+$\pi_{10}$ & $0$     & $0$     & $\Z_{15}$ & $\Z_{15}$ & \footnotesize{$\Z_{24} {\times} \Z_{3}$} & $\Z_{2}$ & \cF & \cE & \cD \\ \addlinespace[3pt]
+$\pi_{11}$ & $0$     & $0$     & $\Z_{2}$  & $\Z_{2}$  & $\Z_{15}$ & $\Z_{2}$ & $\Z$ & \cF & \cE \\ \addlinespace[3pt]
+$\pi_{12}$ & $0$     & $0$     & $\Z_{2}^{2}$ & $\Z_{2}^{2}$ & $\Z_{2}$ & $\Z_{30}$ & $\Z_{2}$ & \cG & \cF \\ \addlinespace[3pt]
+$\pi_{13}$ & $0$     & $0$     & {\footnotesize $\Z_{12} {\times} \Z_{2}$} & {\footnotesize $\Z_{12} {\times} \Z_{2}$} & $\Z_{2}^{3}$ & $\Z_{2}$ & $\Z_{60}$ & $\Z_{2}$ & \cG \\ \addlinespace[3pt]
+%$\pi_{14}$ & $0$     & $0$     & $\Z_{84} {\times} \Z_{2}^{2}$ & $\Z_{84} {\times} \Z_{2}^{2}$ & {\footnotesize $\Z_{120} {\times} \Z_{12} {\times} \Z_{2}$} & $\Z_{2}^{3}$ & $\Z_{24} {\times} \Z_{2}$ & $\Z_{120}$ & $\Z_{2}$ \\ \addlinespace[3pt]
+%$\pi_{15}$ & $0$     & $0$     & $\Z_{2}^{2}$ & $\Z_{2}^{2}$ & $\Z_{84} {\times} \Z_{2}^{5}$ & $\Z_{72} {\times} \Z_{2}$ & $\Z_{2}^{3}$ & $\Z_{2}^{3}$ & $\Z {\times} \Z_{120}$ \\ \addlinespace[3pt]
+\bottomrule
+\end{tabular}
+
+\caption{球面的同伦群~\cite{wikipedia-groups}.\index{homotopy!group!of sphere}
+$n$ 维球面 $\Sn^n$ 的第 $k^{\textrm{th}}$ 个同伦群 $\pi_k$ 与每个条目中列出的群同构；其中 $\Z$ 是整数加法群，\index{integers} 而 $\Z_{m}$ 是 $m$ 阶循环群\index{group!cyclic}\index{cyclic group}。}
+\label{tab:homotopy-groups-of-spheres}
+\end{table}
+\egroup
+
+
+理解这种复杂性的一种方式，是通过 \cref{cha:basics} 中介绍的空间与 $\infty$-群胚
+\index{.infinity-groupoid@$\infty$-groupoid}%
+之间的对应。如 \cref{sec:circle} 所述，$2$-球面由一个带有一个点和一个二维环路的高阶归纳类型呈现。因此，人们可能会疑惑：类型 $\Sn ^2$ 没有生成三维胞腔的构造子，为什么 $\pi_3(\Sn ^2)$ 却是 $\Z$？事实表明，$\pi_3(\Sn ^2)$ 的生成元是用 \cref{thm:EckmannHilton} 证明中描述的交换律构造出来的：$\infty$-群胚的代数结构包含层级之间的非平凡相互作用，而这些相互作用产生了高阶同伦群的元素。
+
+\index{classical!homotopy theory|)}%
+
+类型论为研究这种结构提供了自然环境，因为我们可以很容易定义高阶同伦群。回忆 \cref{def:loopspace}：对 $n:\N$，带点类型 $(A,a)$ 的 $n$ 重迭代环路空间\index{loop space!iterated}递归地定义为：
+\begin{align*}
+  \Omega^0(A,a)&=(A,a)\\
+  \Omega^{n+1}(A,a)&=\Omega^n(\Omega(A,a)).
+\end{align*}
+%
+这给出了由 $n$ 维环路\index{loop!n-@$n$-}组成的一个\emph{空间}（即一个类型），它本身仍有高阶同伦。通过截断，我们得到 $n$ 维环路的集合（这也曾在 \cref{sec:free-algebras} 中作为例子定义）：
+
+\begin{defn}[同伦群]\label{def-of-homotopy-groups}
+  给定 $n\ge 1$ 和带点类型 $(A,a)$，我们定义 $A$ 的\define{同伦群}
+  \indexdef{homotopy!group}%
+  at $a$ by
+  \[\pi_n(A,a)\defeq \Trunc0{\Omega^n(A,a)}\]
+\end{defn}
+
+\noindent
+由于 $n\ge 1$，$\Omega^n(A)$ 上的路径连接和取逆运算会以直接的方式在 $\pi_n(A)$ 上诱导运算，使其成为一个群。若 $n\ge 2$，则由 Eckmann--Hilton 论证 \index{Eckmann--Hilton argument}（\cref{thm:EckmannHilton}），群 $\pi_n(A)$ 是阿贝尔的\index{group!abelian}。我们也方便地写 $\pi_0(A) \defeq \trunc0 A$，但这个情形的行为略有不同：它不仅不是群，而且定义时也不涉及 $A$ 中的任何基点。
+
+\index{presentation!of an infinity-groupoid@of an $\infty$-groupoid}%
+这个定义适合用于研究同伦群，因为类型 $X$ 的（高阶）归纳定义把 $X$ 呈现为一个自由类型，类似于自由 $\infty$-群胚，
+\index{.infinity-groupoid@$\infty$-groupoid}%
+而这种呈现\emph{决定}了 $X$ 的高阶恒等类型，却并不\emph{显式描述}它们。恒等类型中既有生成元（对于圆来说是 $\lloop$），也有对生成元应用所有群胚运算（恒等、复合、逆、结合、交换，等等）所得的结果。因此，空间的高阶归纳呈现允许我们提出这样的问题：“$X$ 的恒等类型实际会是什么？”不过回答这个问题可能需要相当多的数学工作。这是类型论中一个熟悉事实的高维推广：即使 $X$ 是自然数或布尔值这样的普通归纳类型，刻画 $X$ 的恒等类型也可能需要一些工作。例如，$\bfalse$ 不同于 $\btrue$ 这个定理并不直接由定义推出；见 \cref{sec:compute-coprod}。
+
+\index{univalence axiom}%
+单价性公理在计算同伦群时起着关键作用（没有单价性时，类型论可有一种解释，其中所有路径，包括例如圆上的环路，都只是自反路径）。我们会在下面计算圆的基本群时看到这一点：从 $\Omega(\Sn^1)$ 到 $\Z$ 的映射，是把圆上的环路送到集合 $\Z$ 的一个自同构\index{automorphism!of Z, successor@of $\Z$, successor}，例如把 $\lloop \ct \opp \lloop$ 送到 $\mathsf{successor} \ct \mathsf{predecessor}$（这里 $\mathsf{successor}$ 和 $\mathsf{predecessor}$ 是 $\Z$ 的自同构，并借助单价性视为宇宙中的路径），然后把该自同构作用在 0 上。单价性在宇宙中产生非平凡路径，而这被用来从高阶归纳类型中的路径提取信息。
+
+本章中，我们首先计算球面的一些同伦群，包括 $\pi_k(\Sn ^1)$（\cref{sec:pi1-s1-intro}）、$k<n$ 时的 $\pi_{k}(\Sn ^n)$（\cref{sec:conn-susp,sec:pik-le-n}）、经由 Hopf 纤维化（\cref{sec:hopf}）和长正合序列论证（\cref{sec:long-exact-sequence-homotopy-groups}）得到的 $\pi_2(\Sn ^2)$ 与 $\pi_3(\Sn ^2)$，以及经由 Freudenthal 悬挂定理（\cref{sec:freudenthal}）得到的 $\pi_n(\Sn ^n)$。随后，我们讨论 van Kampen 定理（\cref{sec:van-kampen}），它刻画推出的基本群；也讨论 Whitehead 原理的地位（在所有同伦群上诱导等价的映射何时是等价？）（\cref{sec:whitehead}）。最后，我们简要概述本书未详细展开的一些补充结果，例如 $n\ge 3$ 时的 $\pi_{n+1}(\Sn ^n)$、Blakers--Massey 定理，以及 Eilenberg--Mac Lane 空间的构造（\cref{sec:moreresults}）。本章的预备知识包括 \cref{cha:typetheory,cha:basics,cha:hits,cha:hlevels} 以及 \cref{cha:logic} 的部分内容。
+
+\index{fundamental!group!of circle|(}
+\section{\texorpdfstring{$\pi_1(S^1)$}{π₁(S¹)}}
+\label{sec:pi1-s1-intro}
+
+本节的目标是证明 $\id {\pi_1(\Sn ^1)} {\Z}$。事实上，我们将证明环路空间\index{loop space} ${\Omega(\Sn ^1)}$ 等价于 $\Z$。这是一个更强的陈述，因为按定义 $\id{\pi_1(\Sn ^1)} {\trunc 0 {\Omega(\Sn ^1)}}$；所以若 $\id {\Omega(\Sn ^1)} {\Z}$，则由合同性有 $\id {\trunc
+  0 {\Omega(\Sn ^1)}} {\trunc 0 {\Z}}$，而 $\Z$ 按定义是集合（它是集合商；见 \cref{defn-Z,Z-quotient-by-canonical-representatives}），所以 $\id {\trunc 0 {\Z}} {\Z}$。此外，知道 ${\Omega(\Sn ^1)}$ 是集合也会推出 $n>1$ 时 $\pi_n(\Sn^1)$ 平凡，因此我们实际上将计算出 $\Sn^1$ 的\emph{所有}同伦群。
+
+\subsection{起步}
+\label{sec:pi1s1-initial-thoughts}
+
+在 $\Omega(\Sn^1)$ 与 \Z 之间定义两个方向的函数并不太难。把 \cref{thm:looptothe} 特化到 $\lloop:\base=\base$，我们得到函数 $\lloop^{\blank} : \Z \rightarrow (\id{\base}{\base})$，粗略地说定义为
+\[
+  \lloop^n =
+  \begin{cases}
+    \underbrace{\lloop \ct \lloop \ct \cdots \ct \lloop}_{n}  & \text{if $n > 0$,} \\
+    \underbrace{\opp \lloop \ct \opp \lloop \ct \cdots \ct \opp \lloop}_{-n} & \text{if $n < 0$,} \\
+    \refl{\base} & \text{if $n = 0$.}
+\end{cases}
+\]
+%
+定义反方向的函数 $g:\Omega(\Sn^1)\to\Z$ 稍微棘手一些。注意后继函数 $\Zsuc:\Z\to\Z$ 是一个等价，
+\index{successor!isomorphism on Z@isomorphism on $\Z$}%
+因而在宇宙 \type 中诱导一条路径 $\ua(\Zsuc):\Z=\Z$。因此，$\Sn^1$ 的递归原理通过 $c(\base)\defeq \Z$ 和 $\apfunc c (\lloop) \defid \ua(\Zsuc)$ 诱导出映射 $c:\Sn^1\to\type$。于是我们有 $\apfunc{c} : (\base=\base) \to (\Z=\Z)$，并可定义 $g(p)\defeq \transfib{X\mapsto X}{\apfunc{c}(p)}{0}$。
+
+借助这些定义，并使用关于 $n$ 的归纳原理 \cref{thm:sign-induction}，我们甚至可以证明对任意 $n:\Z$ 都有 $g(\lloop^n)=n$。（稍后我们会证明更一般的结论。）然而，另一个等式 $\lloop^{g(p)}=p$ 要困难得多。最自然的尝试是路径归纳，但路径归纳不适用于 $p:(\base=\base)$ 这种\emph{两个}端点都固定的环路！这里需要一个新想法，它既可以用经典同伦理论解释，也可以用类型论解释。我们先从前者开始。
+
+
+\subsection{经典证明}
+\label{sec:pi1s1-classical-proof}
+
+\index{classical!homotopy theory|(}%
+在经典同伦理论中，有一个使用万有覆盖空间证明 $\pi_1(\Sn^1)=\Z$ 的标准证明。我们的证明可看作这个证明的类型论版本，其中覆盖空间表现为纤维为集合的纤维化。
+\index{fibration}%
+\index{total!space}%
+回忆，同伦理论中空间 $B$ 上的\emph{纤维化}对应于类型论中的类型族 $B\to\type$。
+\index{path!fibration}%
+\index{fibration!of paths}%
+特别地，对一点 $x_0:B$，类型族 $(x\mapsto (x_0=x))$ 对应于\emph{路径纤维化} $P_{x_0} B \to B$；其中 $P_{x_0} B$ 的点是在 $B$ 中从 $x_0$ 出发的路径，而到 $B$ 的映射选取这种路径的另一个端点。这个全空间 $P_{x_0} B$ 是可缩的，因为我们可以把任意路径“收缩”到它的初始端点 $x_0$，其类型论版本我们已经在 \cref{thm:contr-paths} 中见过。此外，$x_0$ 上方的纤维就是环路空间\index{loop space} $\Omega(B,x_0)$；在类型论中，这由环路空间的定义显然成立。
+
+\begin{figure}\centering
+  \begin{tikzpicture}[xscale=1.4,yscale=.6]
+    \node (R) at (2,1) {$\mathbb{R}$};
+    \node (S1) at (2,-2) {$S^1$};
+    \draw[->] (R) -- node[auto] {$w$} (S1);
+    \draw (0,-2) ellipse (1 and .4);
+    \draw[dotted] (1,0) arc (0:-30:1 and .8);
+    \draw (1,0) arc (0:90:1 and .8) arc (90:270:1 and .3) coordinate (t1);
+    \draw[white,line width=4pt] (t1) arc (-90:90:1 and .8);
+    \draw (t1) arc (-90:90:1 and .8) arc (90:270:1 and .3) coordinate (t2);
+    \draw[white,line width=4pt] (t2) arc (-90:90:1 and .8);
+    \draw (t2) arc (-90:90:1 and .8) arc (90:270:1 and .3) coordinate (t3);
+    \draw[white,line width=4pt] (t3) arc (-90:90:1 and .8);
+    \draw (t3) arc (-90:-30:1 and .8) coordinate (t4);
+    \draw[dotted] (t4) arc (-30:0:1 and .8);
+    \node[fill,circle,inner sep=1pt,label={below:\scriptsize \base}] at (0,-2.4) {};
+    \node[fill,circle,inner sep=1pt,label={above left:\scriptsize 0}] at (0,.2) {};
+    \node[fill,circle,inner sep=1pt,label={above left:\scriptsize 1}] at (0,1.2) {};
+    \node[fill,circle,inner sep=1pt,label={above left:\scriptsize 2}] at (0,2.2) {};
+  \end{tikzpicture}
+  \caption{经典拓扑中的绕数映射}\label{fig:winding}
+\end{figure}
+
+现在，在经典同伦理论中，把 $\Sn^1$ 看作拓扑空间时，我们可以如下进行。
+\index{winding!map}%
+考虑“绕数”映射 $w:\mathbb{R}\to \Sn ^1$，它看起来像一条螺旋线向下投影到圆上（见 \cref{fig:winding}）。这个映射 $w$ 把螺旋线\index{helix}上的每个点送到圆上位于其“正下方”的点。它是一个纤维化，每个点上方的纤维都同构于整数。\index{integers}如果我们提升底部圆上逆时针绕行的路径，就会沿螺旋线上升一层，使纤维中的整数加一。类似地，沿底部圆顺时针绕行对应于沿螺旋线下降一层，使这个计数减一。这个纤维化称为圆的\emph{万有覆盖}。
+\index{universal!cover}%
+\index{cover!universal}%
+\index{covering space!universal}%
+
+经典同伦理论中的一个基本事实是：若 $B$ 上两个纤维化之间的映射 $E_1\to E_2$ 在全空间 $E_1$ 与 $E_2$ 之间是同伦等价，则它在所有纤维上也诱导同伦等价。（我们也已经在 \cref{thm:total-fiber-equiv} 中见过其类型论版本。）由于 $\mathbb{R}$ 和 $P_{\base} S^1$ 都是可缩拓扑空间，它们同伦等价，因此它们在基点上方的纤维 $\Z$ 与 $\Omega(\Sn ^1)$ 也同伦等价。
+
+\index{classical!homotopy theory|)}%
+
+\subsection{类型论中的泛覆盖}
+\label{sec:pi1s1-universal-cover}
+
+\index{universal!cover|(}%
+\index{cover!universal|(}%
+\index{covering space!universal|(}%
+
+现在考虑如何在类型论中表达上述证明。我们已经说过，$\Sn^1$ 的路径纤维化由类型族 $(x\mapsto (\base=x))$ 表示。我们也已经见过 $\Sn^1$ 的万有覆盖的一个很好候选：它正是我们在 \cref{sec:pi1s1-initial-thoughts} 中定义的类型族 $c:\Sn^1\to\type$！按定义，这个族在 $\base$ 上方的纤维是 $\Z$，而沿 $\lloop$ 运输的效果是加一；因此它的行为正如 \cref{fig:winding} 所预期。
+
+不过，我们还不知道这个族是否具有万有覆盖应有的行为（例如它的全空间是否单连通），所以先给它另取一个名字。为便于引用，我们重复其定义。
+\index{integers}
+
+\begin{defn}[$\Sn^1$ 的泛覆盖] \label{S1-universal-cover}
+  通过圆递归定义 $\code : \Sn ^1 \to \type$，其中
+  \begin{align*}
+    \code(\base) &\defeq \Z \\
+    \apfunc{\code}({\lloop}) &\defid \ua(\Zsuc).
+  \end{align*}
+\end{defn}
+
+我们简要强调这个族的定义，因为它与经典同伦理论中通常定义覆盖空间的方式非常不同。要用圆递归定义函数，我们需要在余定义域中找一个点和一个环路。这里余定义域是 $\type$，我们选择的点是 $\Z$，对应于我们预期万有覆盖的纤维应为整数。我们选择的环路是 $\Z$ 上的后继/前驱
+\index{successor!isomorphism on Z@isomorphism on $\Z$}%
+\index{predecessor!isomorphism on Z@isomorphism on $\Z$}%
+同构，它对应于绕基空间中的环路一圈会在螺旋线上升一层这一事实。证明的这部分需要单价性，因为我们需要把 $\Z$ 上的一个\emph{非平凡}等价转换为一个恒等。
+
+我们称它为“码”的纤维化，因为它的元素是作为圆上路径之码的组合数据：整数 $n$ 编码的是绕圆 $n$ 圈的路径。
+
+由这个定义，很容易计算出按 $\code$ 运输会把 $\lloop$ 送到后继函数，并把 $\opp{\lloop}$ 送到前驱函数：
+\begin{lem} \label{lem:transport-s1-code}
+\id{\transfib \code \lloop x} {x + 1} 且
+\id{\transfib \code {\opp \lloop} x} {x - 1}.
+\end{lem}
+\begin{proof}
+对第一个等式，计算如下：
+\begin{align}
+{\transfib \code \lloop x}
+&= \transfib {A \mapsto A} {(\ap{\code}{\lloop})} x \tag{by \cref{thm:transport-compose}}\\
+&= \transfib {A \mapsto A} {\ua (\Zsuc)} x \tag{by computation for $\rec{\Sn^1}$}\\
+&= x + 1 \tag{by computation for \ua}.
+\end{align}
+第二个等式由第一个推出，因为 $\transfib{B}{p}{\blank}$ 与 $\transfib{B}{\opp p}{\blank}$ 总是互逆，所以 $\transfib\code {\opp \lloop}{\blank}$ 必须是 $\Zsuc$ 的逆。
+\end{proof}
+
+现在可以看出，我们最初的方法哪里出了问题：我们只在纤维 $\Omega(\Sn^1)$ 和 \Z 上定义了 $f$ 与 $g$，而本应在 $\Sn^1$ 上定义整个\emph{纤维化之间的}态射。在类型论中，这意味着我们本应定义具有如下类型的函数
+\begin{align}
+  \prd{x:\Sn^1} &((\base=x) \to \code(x)) \qquad\text{and/or} \label{eq:pi1s1-encode}\\
+  \prd{x:\Sn^1} &(\code(x) \to (\base=x))\label{eq:pi1s1-decode}
+\end{align}
+而不是只定义 $x$ 为 \base 时的特例。这也是类型论中一个常见观察的实例：当试图证明关于某个归纳类型中特定居留元的命题时，往往更容易把陈述推广到该类型的\emph{所有}居留元，然后通过归纳证明。从这个角度看，$\Omega(\Sn^1)=\Z$ 的证明与 \cref{sec:compute-coprod,sec:compute-nat} 中对余积和自然数的恒等类型的刻画属于同一模式。
+
+到这里，有两种方式可以完成证明。我们可以继续模仿经典论证，构造~\eqref{eq:pi1s1-encode} 或~\eqref{eq:pi1s1-decode}（哪一个都可以），证明全空间之间的同伦等价会在纤维上诱导等价，然后证明万有覆盖的全空间是可缩的。$\Omega(\Sn^1)=\Z$ 的第一个类型论证明遵循这个模式；我们称之为\emph{同伦理论式}证明。
+
+后来，我们发现了另一个证明，它更有类型论风味，也更接近 \cref{sec:compute-coprod,sec:compute-nat} 中的证明。在这个证明中，我们直接构造~\eqref{eq:pi1s1-encode} 和~\eqref{eq:pi1s1-decode}，并通过计算证明它们互为逆。我们称之为\emph{编码-解码}证明，因为我们分别把函数~\eqref{eq:pi1s1-encode} 和~\eqref{eq:pi1s1-decode} 称为 \emph{encode} 和 \emph{decode}。两个证明使用上面给出的同一个覆盖构造。经典证明从全空间之间的等价诱导出纤维上的等价，而编码-解码证明把逆映射（\emph{decode}）显式构造为纤维之间的映射。经典证明使用可缩性，而编码-解码证明使用路径归纳、圆归纳和整数归纳。这些正是用于证明可缩性的工具；事实上，路径归纳本质上就是路径纤维化的可缩性再复合 $\mathsf{transport}$，只是这里以不同方式使用。
+
+由于本书讨论的是同伦类型论，我们先给出编码-解码证明。不习惯这种证明的同伦论者可以跳到同伦理论式证明（\cref{subsec:pi1s1-homotopy-theory}）。
+
+\index{universal!cover|)}%
+\index{cover!universal|)}%
+\index{covering space!universal|)}%
+
+\subsection{编码-解码证明}
+\label{subsec:pi1s1-encode-decode}
+
+\index{encode-decode method|(}%
+\indexsee{encode}{encode-decode method}%
+\indexsee{decode}{encode-decode method}%
+我们从函数~\eqref{eq:pi1s1-encode} 开始，它把路径映到码：
+\begin{defn}
+定义 $\encode : \prd{x : \Sn ^1} (\base=x) \rightarrow  \code(x)$ 为
+\[
+\encode \: p \defeq \transfib{\code} p 0
+\]
+（这里省略参数 $x$）。
+\end{defn}
+Encode 的定义是把一条路径提升到万有覆盖中；这条提升给出一个等价，然后把所得等价作用到 $0$ 上。
+这个函数有趣之处在于，当圆周上的环路用同伦类型论的抽象广群框架表示时，它能从该环路计算出一个具体整数。
+为了理解它如何做到这一点，注意由上面的引理，
+$\transfib \code \lloop x$ 是后继映射，而 $\transfib \code {\opp
+  \lloop} x$ 是前驱映射。
+此外，$\mathsf{transport}$ 是函子性的（\cref{cha:basics}），因此
+$\transfib{\code} {\lloop \ct \lloop}{\blank}$ 是
+\[(\transfib \code \lloop-) \circ (\transfib \code \lloop-)\]
+如此类推。
+因此，当 $p$ 是如下复合
+\[
+\lloop \ct \opp \lloop \ct \lloop \ct \cdots
+\]
+时，$\transfib{\code}{p}{\blank}$ 会计算如下函数复合
+\[
+\Zsuc \circ \Zpred \circ \Zsuc \circ \cdots
+\]
+把这个函数复合作用于 0，就会算出路径的
+\index{winding!number}%
+\emph{绕数}：在消去逆元之后，它绕圆周多少次，正负号记录方向。
+因此，$\encode$ 的计算行为来自高阶归纳类型和单价性的归约规则，以及 $\mathsf{transport}$ 对复合与逆的作用。
+
+注意，实例 $\encode' \defeq \encode_{\base}$ 的类型是
+$(\id \base \base) \rightarrow \Z$.
+这将是我们所需等价的一半；事实上，它正是 \cref{sec:pi1s1-initial-thoughts} 中定义的函数 $g$。
+
+类似地，函数~\eqref{eq:pi1s1-decode} 是 \cref{sec:pi1s1-initial-thoughts} 中函数 $\lloop^{\blank}$ 的推广。
+
+\begin{defn}\label{thm:pi1s1-decode}
+通过对 $x$ 作圆归纳，定义 $\decode : \prd{x : \Sn ^1}\code(x) \rightarrow (\base=x)$。
+只需给出一个函数 ${\code(\base) \rightarrow (\base=\base)}$；这里我们使用 $\lloop^{\blank}$，并证明 $\lloop^{\blank}$ 尊重该环路。
+\end{defn}
+
+\begin{proof}
+为说明 $\lloop^{\blank}$ 尊重该环路，只需给出一条从 $\lloop^{\blank}$ 到自身、位于 $\lloop$ 上方的路径。
+按依赖路径的定义，这意味着给出一条从
+\[\transfib {(x' \mapsto \code(x') \rightarrow (\base=x'))} {\lloop} {\lloop^{\blank}}\]
+到 $\lloop^{\blank}$ 的路径。我们如下定义这样的路径：
+\begin{align*}
+  \MoveEqLeft \transfib {(x' \mapsto \code(x') \rightarrow (\base=x'))} \lloop {\lloop^{\blank}}\\
+&= \transfibf {x'\mapsto (\base=x')}(\lloop) \circ {\lloop^{\blank}} \circ \transfibf \code ({\opp \lloop}) \\
+&= (- \ct \lloop) \circ (\lloop^{\blank}) \circ \transfibf \code ({\opp \lloop}) \\
+&= (- \ct \lloop) \circ (\lloop^{\blank}) \circ \Zpred \\
+&= (n \mapsto \lloop^{n - 1} \ct \lloop).
+\end{align*}
+第一行中，我们使用 $\mathsf{transport}$ 的刻画：当纤维化最外层的连接词是 $\rightarrow$ 时，$\mathsf{transport}$ 化为在定义域和陪域类型处由 $\mathsf{transport}$ 给出的前复合与后复合。
+第二行中，我们使用类型族 $x\mapsto \id{\base}{x}$ 情形下 $\mathsf{transport}$ 的刻画，即路径的后复合。
+第三行使用 \cref{lem:transport-s1-code} 中 $\code$ 对 $\opp \lloop$ 的作用。
+第四行只是化简函数复合。
+因此，只需证明对所有 $n$ 都有 $\id{\lloop^{n - 1} \ct \lloop}{\lloop^{n}}$。
+这可由 \cref{thm:sign-induction} 和广群律容易得到。
+\end{proof}
+
+现在可以证明 $\encode$ 与 $\decode$ 互为拟逆。
+原本困难的方向现在变得容易了！
+
+\begin{lem} \label{lem:s1-decode-encode}
+对所有 $x: \Sn ^1$ 和 $p : \id \base x$，有 $\id
+{\decode_x({{\encode_x(p)}})} p$.
+\end{lem}
+
+\begin{proof}
+由路径归纳，只需证明
+\narrowequation{\id {\decode_{\base}({{\encode_{\base}(\refl{\base})}})} {\refl{\base}}.}
+但
+\narrowequation{\encode_{\base}(\refl{\base}) \jdeq \transfib{\code}{\refl{\base}} 0 \jdeq 0,}
+且 $\decode_{\base}(0) \jdeq \lloop^ 0 \jdeq \refl{\base}$。
+\end{proof}
+
+另一个方向也并不困难。
+
+\begin{lem} \label{lem:s1-encode-decode} 对所有
+$x: \Sn ^1$ 和 $c : \code(x)$，我们有 $\id
+{\encode_x({{\decode_x(c)}})} c$.
+\end{lem}
+
+\begin{proof}
+证明通过圆归纳完成。只需证明 \base 的情形，因为 \lloop 的情形是在
+$\Z$ 中路径之间的一条路径，而这由 $\Z$ 是集合立即得到。
+
+因此，只需证明对所有 $n : \Z$，
+\[
+\id {\encode'(\lloop^n)} {n}.
+\]
+证明使用 \cref{thm:sign-induction} 作归纳。
+%
+\begin{itemize}
+
+\item $0$ 的情形按定义成立。
+
+\item 在 $n+1$ 的情形中，
+\begin{align}
+ {\encode'(\lloop^{n+1})}
+&= {\encode'(\lloop^{n} \ct \lloop)} \tag{by definition of $\lloop^{\blank}$} \\
+&= \transfib{\code}{(\lloop^{n} \ct \lloop)}{0} \tag{by definition of $\encode$}\\
+&= \transfib{\code}{\lloop}{(\transfib{\code}{\lloop^n}{0})} \tag{by functoriality}\\
+&= {(\transfib{\code}{\lloop^n}{0})} + 1 \tag{by \cref{lem:transport-s1-code}}\\
+&= n + 1. \tag{by the inductive hypothesis}
+\end{align}
+
+\item 负数的情形类似。  \qedhere
+\end{itemize}
+\end{proof}
+
+最后，我们得到该定理。
+
+\begin{thm}
+存在一个等价族 $\prd{x : \Sn ^1} (\eqv {(\base=x)} {\code(x)})$。
+\end{thm}
+\begin{proof}
+由 \cref{lem:s1-decode-encode,lem:s1-encode-decode}，映射 $\encode$ 与 $\decode$ 互为拟逆。
+\end{proof}
+
+在 {\base} 处实例化得到
+\begin{cor}\label{cor:omega-s1}
+$\eqv {\Omega(\Sn^1,\base)} {\Z}$.
+\end{cor}
+
+一个简单归纳表明，此等价把加法送到复合，因此 $\Omega(\Sn ^1) = \Z$ 作为群成立。
+
+\begin{cor} \label{cor:pi1s1}
+$\id{\pi_1(\Sn ^1)} {\Z}$, while $\id{\pi_n(\Sn ^1)}0$ for $n>1$.
+\end{cor}
+\begin{proof}
+对 $n=1$，上面已由 \cref{cor:omega-s1} 概述了证明。
+对 $n > 1$，我们有 $\trunc 0 {\Omega^{n}(\Sn ^1)} = \trunc 0 {\Omega^{n-1}(\Omega{\Sn ^1})} = \trunc 0 {\Omega^{n-1}(\Z)}$。
+而由于 $\Z$ 是集合，$\Omega^{n-1}(\Z)$ 是可缩的，所以结论平凡成立。
+\end{proof}
+
+\index{encode-decode method|)}%
+
+
+\subsection{同伦理论式证明}
+\label{subsec:pi1s1-homotopy-theory}
+
+在 \cref{sec:pi1s1-universal-cover} 中，我们在类型论中定义了候选的万有覆盖 $\code:\Sn^1\to\type$；在 \cref{subsec:pi1s1-encode-decode} 中，我们定义了从路径纤维化到万有覆盖的映射 $\encode : \prd{x:\Sn^1} (\base=x) \to \code(x)$。
+经典证明剩下的工作，是说明这个映射在全空间上诱导等价，因为两边都可缩；然后由此推出它在每个纤维上也必为等价。
+
+\index{total!space}%
+在 \cref{thm:contr-paths} 中我们已看到，全空间 $\sm{x:\Sn^1} (\base=x)$ 是可缩的。
+对另一个全空间，我们有：
+
+\begin{lem}\label{thm:iscontr-s1cover}
+  类型 $\sm{x:\Sn^1}\code(x)$ 是可缩的。
+\end{lem}
+\begin{proof}
+  对 \cref{thm:flattening} 应用扁平化引理，并取如下数据：
+  \begin{itemize}
+  \item $A\defeq\unit$ 且 $B\defeq\unit$，其中 $f$ 与 $g$ 是显然的函数。
+    因此，扁平化引理中的基高阶归纳类型 $W$ 等价于 $\Sn^1$。
+  \item $C:A\to\type$ 是常值为 \Z 的类型族。
+  \item $D:\prd{b:B} (\eqv{\Z}{\Z})$ 是常值为 $\Zsuc$ 的族。
+  \end{itemize}
+  于是，扁平化引理中定义的类型族 $P:\Sn^1\to\type$ 等价于 $\code:\Sn^1\to\type$。
+  因此，扁平化引理说明 $\sm{x:\Sn^1}\code(x)$ 等价于一个由以下构造子生成的高阶归纳类型，记为 $R$：
+  \begin{itemize}
+  \item 一个函数 $\mathsf{c}: \Z \to R$。
+  \item 对每个 $z:\Z$，一条路径 $\mathsf{p}_z:\mathsf{c}(z) = \mathsf{c}(\Zsuc(z))$。
+  \end{itemize}
+  我们可以称这个类型为\define{同伦实数}；
+  \indexdef{real numbers!homotopical}%
+  它在经典证明中扮演的角色与拓扑空间 $\mathbb{R}$ 相同。
+
+  因此，只剩证明 $R$ 可缩。
+  我们选择 $\mathsf{c}(0)$ 作为收缩中心；现在必须证明对所有 $x:R$ 都有 $x=\mathsf{c}(0)$。
+  我们对 $R$ 作归纳。
+  首先，当 $x$ 是 $\mathsf{c}(z)$ 时，我们必须给出一条路径 $q_z:\mathsf{c}(0) = \mathsf{c}(z)$；这可用 \cref{thm:sign-induction} 对 $z:\Z$ 归纳得到：
+  \begin{align*}
+    q_0 &\defid \refl{\mathsf{c}(0)}\\
+    q_{n+1} &\defid q_n \ct \mathsf{p}_n & &\text{for $n\ge 0$}\\
+    q_{n-1} &\defid q_n \ct \opp{\mathsf{p}_{n-1}} & &\text{for $n\le 0$.}
+  \end{align*}
+  其次，必须证明对任意 $z:\Z$，路径 $q_z$ 沿 $\mathsf{p}_z$ 传输后得到 $q_{z+1}$。
+  按路径的传输，这意味着需要 $q_z \ct \mathsf{p}_z = q_{z+1}$。
+  这由 $q_z$ 的定义对 $z$ 归纳即可得到。
+  这完成了 $R$ 可缩的证明，因此 $\sm{x:\Sn^1}\code(x)$ 也可缩。
+\end{proof}
+
+\begin{cor}\label{thm:encode-total-equiv}
+  由 \encode 诱导的映射：
+  \[ \tsm{x:\Sn^1} (\base=x) \to \tsm{x:\Sn^1}\code(x) \]
+  是一个等价。
+\end{cor}
+\begin{proof}
+  两个类型都可缩。
+\end{proof}
+
+\begin{thm}
+  $\eqv {\Omega(\Sn^1,\base)} {\Z}$.
+\end{thm}
+\begin{proof}
+  对 $\encode$ 应用 \cref{thm:total-fiber-equiv}，并使用 \cref{thm:encode-total-equiv}。
+\end{proof}
+
+本质上，这两个证明差别并不大：编码-解码证明可看作同伦理论式证明的一种“化约”或“拆包”。
+二者各有优点；两种观点之间的相互作用也是这个主题的有趣之处。
+\index{fundamental!group!of circle|)}
+
+
+\subsection{作为恒等系统的泛覆盖}
+\label{sec:pi1s1-idsys}
+
+注意，纤维化 $\code:\Sn^1\to\type$ 连同 $0:\code(\base)$，在 \cref{defn:identity-systems} 的意义下是一个\emph{带点谓词}。
+从这个观点看，\cref{subsec:pi1s1-encode-decode} 中的编码-解码证明是在证明 \code 满足 \cref{thm:identity-systems}\ref{item:identity-systems3}，而 \cref{subsec:pi1s1-homotopy-theory} 中的同伦理论式证明是在证明它满足 \cref{thm:identity-systems}\ref{item:identity-systems4}。
+这提示了第三种方法。
+
+\begin{thm}
+  在 \cref{defn:identity-systems} 的意义下，$(\code,0)$ 是 $\base:\Sn^1$ 处的一个恒等系统。
+\end{thm}
+\begin{proof}
+  给定 $D:\prd{x:\Sn^1} \code(x) \to \type$ 和 $d:D(\base,0)$；我们想定义函数 $f:\prd{x:\Sn^1}{c:\code(x)} D(x,c)$。
+  由圆归纳，只需指定 $f(\base):\prd{c:\code(\base)} D(\base,c)$，并验证 $\trans{\lloop}{f(\base)} = f(\base)$。
+
+  当然，$\code(\base)\jdeq \Z$。
+  由 \cref{lem:transport-s1-code} 并对 $n$ 归纳，可对任意整数 $n$ 得到路径 $p_n : \transfib{\code}{\lloop^n}{0} = n$。
+  因而，由 $\Sigma$-类型中的路径，我们在 $\sm{x:\Sn^1} \code(x)$ 中有一条路径 $\pairpath(\lloop^n,p_n) : (\base,0) = (\base,n)$。
+  沿这条路径在与 $D$ 对应的纤维化 $\widehat{D}:(\sm{x:\Sn^1} \code(x)) \to\type$ 中传输 $d$，就对任意 $n:\Z$ 得到一个 $D(\base,n)$ 的元素。
+  我们把这个元素定义为 $f(\base)(n)$：
+  \[ f(\base)(n) \defeq \transfib{\widehat{D}}{\pairpath(\lloop^n,p_n)}{d}. \]
+  %
+  现在需要 $\transfib{\lam{x} \prd{c:\code(x)} D(x,c)}{\lloop}{f(\base)} = f(\base)$。
+  由 \cref{thm:dpath-forall}，这意味着需要证明对任意 $n:\Z$，
+  %
+  \begin{narrowmultline*}
+    \transfib{\widehat D}{\pairpath(\lloop,\refl{\trans\lloop n})}{f(\base)(n)}
+    =_{D(\base,\trans\lloop n)} \narrowbreak
+    f(\base)(\trans\lloop n).
+  \end{narrowmultline*}
+  %
+  现在有路径 $q:\trans\lloop n = n+1$，所以沿它传输后，只需证明
+  \begin{multline*}
+    \transfib{D(\base)}{q}{\transfib{\widehat D}{\pairpath(\lloop,\refl{\trans\lloop n})}{f(\base)(n)}}\\
+    =_{D(\base,n+1)} \transfib{D(\base)}{q}{f(\base)(\trans\lloop n)}.
+  \end{multline*}
+  由关于传输与依赖应用的几个引理，这等价于
+  \[ \transfib{\widehat D}{\pairpath(\lloop,q)}{f(\base)(n)} =_{D(\base,n+1)} f(\base)(n+1). \]
+  然而，展开 $f(\base)$ 的定义可得
+  \begin{narrowmultline*}
+    \transfib{\widehat D}{\pairpath(\lloop,q)}{f(\base)(n)}
+    \narrowbreak
+    \begin{aligned}[t]
+      &= \transfib{\widehat D}{\pairpath(\lloop,q)}{\transfib{\widehat{D}}{\pairpath(\lloop^n,p_n)}{d}}\\
+      &= \transfib{\widehat D}{\pairpath(\lloop^n,p_n) \ct \pairpath(\lloop,q)}{d}\\
+      &= \transfib{\widehat D}{\pairpath(\lloop^{n+1},p_{n+1})}{d}\\
+      &= f(\base)(n+1).
+    \end{aligned}
+  \end{narrowmultline*}
+  这里用到了传输的函子性、$\Sigma$-类型中复合的刻画（这是留给读者的练习），以及一个把 $p_n$、$q$ 与 $p_{n+1}$ 联系起来的引理；该引理的陈述与证明也留给读者。
+
+  这完成了 $f:\prd{x:\Sn^1}{c:\code(x)} D(x,c)$ 的构造。
+  由于
+  \[f(\base,0) \jdeq \trans{\pairpath(\lloop^0,p_0)}{d} = \trans{\refl{\base}}{d} = d,\]
+  我们有 shown 这 $(\code,0)$ 是一个 identity system.
+\end{proof}
+
+\begin{cor}
+  对任意 $x:\Sn^1$，有 $\eqv{(\base=x)}{\code(x)}$。
+\end{cor}
+\begin{proof}
+  由 \cref{thm:identity-systems}。
+\end{proof}
+
+当然，这个证明本质上也包含前两个证明中的相同要素。
+粗略地说，它统一了 \cref{thm:pi1s1-decode,lem:s1-encode-decode} 的证明：只在一个一般情形中执行一次所需的归纳论证。
+
+\begin{rmk}
+  注意，上述所有证明 $\eqv{\pi_1(\Sn^1)}{\Z}$ 的论证都本质地使用了单价性公理。
+  这是 unavoidable: univalence 或 something like it 是 \emph{necessary} 为了 到 prove $\eqv{\pi_1(\Sn^1)}{\Z}$.
+  在没有单价性的情况下，可以一致地假设“所有类型都是集合”（又称“恒等证明唯一性”或“Axiom K”，见 \cref{sec:hedberg}），而这个陈述反而蕴含 $\eqv{\pi_1(\Sn^1)}{\unit}$。
+  事实上，$\pi_1(\Sn^1)$ 的（非）平凡性恰好检测所有类型是否都是集合：\cref{thm:loop-nontrivial} 的证明反过来说明，若 $\lloop=\refl{\base}$，则所有类型都是集合。
+\end{rmk}
+
+\section{悬挂的连通性}
+\label{sec:conn-susp}
+
+回忆 \cref{sec:connectivity}：如果 $\trunc nA$ 可缩，则称类型 $A$ 是 \define{$n$-连通的}。
+本节的目标是证明 \cref{sec:suspension} 中的悬挂运算会提升连通性。
+
+\begin{thm} \label{thm:suspension-increases-connectedness}
+  如果 $A$ 是 $n$-连通的，则 $A$ 的悬挂是 $(n+1)$-连通的。
+\end{thm}
+
+\begin{proof}
+  我们在 \cref{sec:colimits} 中提到，$A$ 的悬挂是推出 $\unit\sqcup^A\unit$，所以需要证明下列类型可缩：
+  %
+  \[\trunc{n+1}{\unit\sqcup^A\unit}.\]
+  %
+  由 \cref{reflectcommutespushout} 可知，
+  $\trunc{n+1}{\unit\sqcup^A\unit}$ 是下图在 $\typelep{n+1}$ 中的推出：
+  \[\xymatrix{\trunc{n+1}A \ar[d] \ar[r] & \trunc{n+1}{\unit} \\
+    \trunc{n+1}{\unit} & }.\]
+  %
+  由于 $\trunc{n+1}{\unit}=\unit$，类型
+  $\trunc{n+1}{\unit\sqcup^A\unit}$ 也是下图在
+  $\typelep{n+1}$ 中的推出（因为两个图相等）：
+  %
+  \[\Ddiag=\vcenter{\xymatrix{\trunc{n+1}A \ar[d] \ar[r] & \unit \\
+    \unit & }}.\]
+  %
+  现在证明 $\unit$ 也是 $\Ddiag$ 在 $\typelep{n+1}$ 中的推出。
+  %
+  令 $E$ 为一个 $(n+1)$-截断类型；我们需要证明下列映射是等价：
+  %
+  \[\function{(\unit \to E)}{\cocone{\Ddiag}{E}}{y}
+  {(y,y,\lamu{u:{\trunc{n+1}A}} \refl{y(\ttt)})}.\]
+  %
+  这里回忆 $\cocone{\Ddiag}{E}$ 是类型
+  \[\sm{f:\unit \to E}{g:\unit \to E}(\trunc{n+1}A\to
+  (f(\ttt)=_E{}g(\ttt))).\]
+  %
+  映射 $\function{(\unit\to E)}{E}{f}{f(\ttt)}$ 是等价，因此也有
+  \[\cocone{\Ddiag}{E}=\sm{x:E}{y:E}(\trunc{n+1}A\to(x=_Ey)).\]
+  %
+  现在 $A$ 是 $n$-连通的，因而 $\trunc{n+1}A$ 也是 $n$-连通的，因为
+  $\trunc n{\trunc{n+1}A}=\trunc nA=\unit$；并且 $(x=_Ey)$ 是 $n$-截断的，因为
+  $E$ 是 $(n+1)$-截断的。因此由 \cref{connectedtotruncated}，下列映射是等价：
+  %
+  \[\function{(x=_Ey)}{(\trunc{n+1}A\to(x=_Ey))}{p}{\lam{z} p}\]
+  %
+  因而有
+  %
+  \[\cocone{\Ddiag}{E}=\sm{x:E}{y:E}(x=_Ey).\]
+  %
+  但下列映射是等价：
+  %
+  \[\function{E}{\sm{x:E}{y:E}(x=_Ey)}{x}{(x,x,\refl{x})}.\]
+  %
+  Hence
+  %
+  \[\cocone{\Ddiag}{E}=E.\]
+  %
+  最后得到等价
+  %
+  \[(\unit \to E)\eqvsym\cocone{\Ddiag}{E}\]
+  %
+  现在展开定义即可得到这个映射的显式表达式，并容易看出它正是开头给出的映射。
+
+  因此，我们证明了 $\unit$ 是 $\Ddiag$ 在 $\typelep{n+1}$ 中的推出。
+  由推出的唯一性可得 $\trunc{n+1}{\unit\sqcup^A\unit}=\unit$，从而 $A$ 的悬挂是 $(n+1)$-连通的。
+\end{proof}
+
+\begin{cor} \label{cor:sn-connected}
+  对所有 $n:\N$，球面 $\Sn^n$ 是 $(n-1)$-连通的。
+\end{cor}
+
+\begin{proof}
+  对 $n$ 作归纳。
+  %
+  当 $n=0$ 时，需要证明 $\Sn^0$ 仅仅有居留元，这显然成立。
+  %
+  令 $n:\N$，并假设 $\Sn^n$ 是 $(n-1)$-连通的。按定义，$\Sn^{n+1}$
+  是 $\Sn^n$ 的悬挂，因此由前一引理，$\Sn^{n+1}$ 是
+  $n$-连通的。
+\end{proof}
+
+\section{\texorpdfstring{$n$}{n}-连通空间的 \texorpdfstring{$\pi_{k \le n}$}{π\_(k≤n)} 以及 \texorpdfstring{$\pi_{k < n}(\Sn ^n)$}{π\_(k<n)(Sⁿ)}}
+\label{sec:pik-le-n}
+
+令 $(A,a)$ 为带点类型，且 $n:\N$。回忆 \cref{thm:homotopy-groups}：若 $n>0$，则集合 $\pi_n(A,a)$ 具有群结构；若 $n>1$，则该群是阿贝尔群\index{group!abelian}。
+
+现在可以说明 $n$-截断类型与 $n$-连通类型的同伦群。
+
+\begin{lem}
+  如果 $A$ 是 $n$-截断的且 $a:A$，则对所有 $k>n$ 有 $\pi_k(A,a)=\unit$。
+\end{lem}
+
+\begin{proof}
+  $n$-型的环路空间是 $(n-1)$-型，因而 $\Omega^k(A,a)$ 是 $(n-k)$-型；又有
+  $(n-k)\le-1$，所以 $\Omega^k(A,a)$ 是纯命题。但 $\Omega^k(A,a)$ 有居留元，
+  因而实际上可缩，并且
+  $\pi_k(A,a)=\trunc0{\Omega^k(A,a)}=\trunc0{\unit}=\unit$。
+\end{proof}
+
+\begin{lem} \label{lem:pik-nconnected}
+  如果 $A$ 是 $n$-连通的且 $a:A$，则对所有 $k\le{}n$ 有 $\pi_k(A,a)=\unit$。
+\end{lem}
+
+\begin{proof}
+  我们有如下相等链：
+  %
+  \begin{narrowmultline*}
+    \pi_k(A,a) = \trunc0{\Omega^k(A,a)}
+    = \Omega^k(\trunc k{(A,a)})
+    = \Omega^k(\trunc k{\trunc n{(A,a)}})
+    = \narrowbreak
+      \Omega^k(\trunc k{\unit})
+    = \Omega^k(\unit)
+    = \unit.
+  \end{narrowmultline*}
+  %
+  第三个相等使用 $k\le{}n$，从而可用
+  $\truncf k\circ\truncf n=\truncf k$；第四个相等使用 $A$ 是
+  $n$-连通的这一事实。
+\end{proof}
+
+\begin{cor}
+  当 $k < n$ 时，$\pi_k(\Sn ^n) = \unit$。
+\end{cor}
+\begin{proof}
+  由 \cref{cor:sn-connected}，球面 $\Sn^n$ 是 $(n-1)$-连通的，所以可应用 \cref{lem:pik-nconnected}。
+\end{proof}
+
+\section{纤维序列与长正合序列}
+\label{sec:long-exact-sequence-homotopy-groups}
+
+\index{fiber sequence|(}%
+\index{sequence!fiber|(}%
+
+如果函数 $f:X\to Y$ 的陪域带有基点 $y_0:Y$，则称 $f$ 在 $y_0$ 上方的纤维 $F\defeq \hfib f {y_0}$ 为 \define{$f$ 的纤维}\index{fiber}。
+（如果 $Y$ 连通，则 $F$ 在仅仅等价意义下唯一确定；见 \cref{ex:unique-fiber}。）
+现在我们证明：若 $X$ 也带点且 $f$ 保持基点，则 $F$、$X$ 与 $Y$ 的同伦群之间存在一个\emph{长正合序列}关系。
+这将通过与这样的 $f$ 关联的\emph{纤维序列}推出。
+
+\begin{defn}\label{def:pointedmap}
+  一个\define{带点映射}
+  \indexdef{pointed!map}%
+  \indexsee{function!pointed}{带点映射}%
+  是带点类型 $(X,x_0)$ 与 $(Y,y_0)$ 之间的映射
+  $f:X\to Y$，并配有路径 $f_0:f(x_0)=y_0$。
+\end{defn}
+
+对任意带点类型 $(X,x_0)$ 与 $(Y,y_0)$，有一个带点映射 $(\lam{x} y_0) : X\to Y$，它恒取基点。
+我们称其为\define{零映射}\indexdef{zero!map}\indexdef{function!zero}，有时记作 $0:X\to Y$。
+
+回忆每个带点类型 $(X,x_0)$ 都有环路空间\index{loop space} $\Omega (X,x_0)$。
+现在注意，这个运算对带点映射是函子性的。\index{loop space!functoriality of}\index{functor!loop space}
+
+\begin{defn}\label{def:loopfunctor}
+  给定带点类型之间的带点映射 $f:X \to Y$，定义带点
+  映射 $\Omega f:\Omega X
+  \to \Omega Y$ 为
+  \[(\Omega f)(p) \defeq \rev{f_0}\ct\ap{f}{p}\ct f_0.\]
+  路径 $(\Omega f)_0 : (\Omega f) (\refl{x_0}) = \refl{y_0}$ 说明 $\Omega f$ 是带点映射；它就是下列类型中显然的路径：
+  \[\rev{f_0}\ct\ap{f}{\refl{x_0}}\ct f_0=\refl{y_0}.\]
+\end{defn}
+
+带点映射上还有另一个函子，它把 $f:X\to Y$ 送到 $\proj1 : \hfib f {y_0} \to X$。
+当 $f$ 带点时，我们总把 $\hfib f {y_0}$ 看作带有基点 $(x_0,f_0)$ 的带点类型；此时 $\proj1$ 也是带点映射，其见证为 $(\proj1)_0 \defeq \refl{x_0}$。
+因此，这个运算可以迭代。
+
+\begin{defn}
+  一个带点映射 $f:X\to Y$ 的\define{纤维序列}
+  \indexdef{fiber sequence}%
+  \indexdef{sequence!fiber}%
+  是如下带点类型与带点映射的无穷序列：
+  \[\xymatrix{\dots \ar[r]^{f^{(n+1)}} & X^{(n+1)} \ar[r]^{f^{(n)}} & X^{(n)} \ar^-{f^{(n-1)}}[r] & \dots \ar[r] & X^{(2)} \ar^-{f^{(1)}}[r] & X^{(1)} \ar[r]^{f^{(0)}} & X^{(0)}}\]
+  它递归地定义为
+  \[ X^{(0)} \defeq Y\qquad
+    X^{(1)} \defeq X\qquad
+    f^{(0)} \defeq f\qquad
+    \]
+  且
+  \begin{alignat*}{2}
+    X^{(n+1)} &\defeq \hfib {f^{(n-1)}}{x^{(n-1)}_0}\\
+    f^{(n)} &\defeq \proj1 &: X^{(n+1)} \to X^{(n)}.
+  \end{alignat*}
+  其中 $x^{(n)}_0$ 表示 $X^{(n)}$ 的基点，按上面的方式递归选取。
+\end{defn}
+
+因此，此纤维序列中任意相邻的一对映射都形如
+\[ \xymatrix{ X^{(n+1)} \jdeq \hfib{f^{(n-1)}}{x^{(n-1)}_0} \ar[rr]^-{f^{(n)}\jdeq \proj1} && X^{(n)} \ar[r]^{f^{(n-1)}} & X^{(n-1)}. } \]
+特别地，我们有 $f^{(n-1)} \circ f^{(n)} = 0$。
+现在观察到，这个序列中出现的类型是基空间 $Y$、全空间\index{total!space} $X$ 以及纤维 $F\defeq \hfib f {y_0}$ 的迭代环路空间\index{loop space!iterated}；映射也类似。
+
+\begin{lem}\label{thm:fiber-of-the-fiber}
+  令 $f:X\to Y$ 为带点空间之间的带点映射。则：
+  \begin{enumerate}
+  \item $f^{(1)}\defeq \proj1 : \hfib f {y_0} \to X$ 的纤维等价于 $\Omega Y$。\label{item:fibseq1}
+  \item 类似地，$f^{(2)} : \Omega Y \to \hfib f {y_0}$ 的纤维等价于 $\Omega X$。\label{item:fibseq2}
+  \item 在这些等价下，带点映射 $f^{(3)} : \Omega X\to \Omega Y$ 可识别为带点映射 $\Omega f\circ\rev{(\blank)}$。\label{item:fibseq3}
+  \end{enumerate}
+\end{lem}
+\begin{proof}
+  对~\ref{item:fibseq1}，我们有
+  \begin{align*}
+    \hfib{f^{(1)}}{x_0}
+    &\defeq \sm{z:\hfib{f}{y_0}} (\proj{1}(z) = x_0)\\
+    &\eqvsym \sm{x:X}{p:f(x)=y_0} (x = x_0) &\text{(by \cref{ex:sigma-assoc})}\\
+    &\eqvsym (f(x_0) = y_0) &\text{(as $\tsm{x:X} (x=x_0)$ is contractible)}\\
+    &\eqvsym (y_0 = y_0) &\text{(by $(f_0 \ct \blank)$)}\\
+    &\jdeq \Omega Y.
+  \end{align*}
+  追踪这个等价可见，它把 $((x,p),q)$ 送到 $\opp{f_0} \ct \ap{f}{\opp q} \ct p$，而其逆把 $r:y_0=y_0$ 送到 $((x_0, f_0 \ct r), \refl{x_0})$。
+  特别地，$\hfib{f^{(1)}}{x_0}$ 的基点 $((x_0,f_0),\refl{x_0})$ 被送到 $\opp{f_0} \ct \ap{f}{\opp {\refl{x_0}}} \ct f_0$，它等于 $\refl{y_0}$。
+  因而这个等价是带点映射（见 \cref{ex:pointed-equivalences}）。
+  此外，在此等价下，$f^{(2)}$ 可识别为 $\lam{r} (x_0, f_0 \ct r): \Omega Y \to \hfib f {y_0}$。
+
+  \cref{item:fibseq2} 立即由把~\ref{item:fibseq1} 应用于 $f^{(1)}$ 得到。
+  % The resulting equivalence sends $(((x,p),p'),q') : \hfib{f^{(2)}}{(x_0,f_0)}$ to $\ap{f}{\opp {q'}} \ct p'$, while its inverse sends $s:x_0=x_0$ to $(((x_0,f_0), s), \refl{(x_0,f_0)})$.
+  由于 $(f^{(1)})_0 \defeq \refl{x_0}$，在此等价下 $f^{(3)}$ 可识别为映射 $\Omega X \to \hfib {f^{(1)}}{x_0}$，定义为 $s \mapsto ((x_0,f_0),s)$。
+  因此，将它与前一个等价 $\hfib {f^{(1)}}{x_0} \eqvsym \Omega Y$ 复合，可见 $s$ 被送到 $\opp{f_0} \ct \ap{f}{\opp s} \ct f_0$，按定义这就是 $(\Omega f)(\opp s)$。我们省略证明：这是带点映射的相等，而不只是底层函数的相等。
+\end{proof}
+
+因此，$f:X\to Y$ 的纤维序列可图示为：
+\[\xymatrix@C=1.5pc{
+  \dots \ar[r] &
+  \Omega^2 X \ar[r]^-{\Omega^2 f} &
+  \Omega^2 Y \ar[r]^-{-\Omega \partial} &
+  \Omega F \ar[r]^-{-\Omega i} &
+  \Omega X \ar[r]^-{-\Omega f} &
+  \Omega Y \ar[r]^-{\partial} &
+  F \ar[r]^-{i} &
+  X \ar[r]^{f} & Y.}\]
+其中负号表示与路径取逆 $\rev{(\blank)}$ 复合。
+注意，由 \cref{ex:ap-path-inversion}，我们有
+\[ \Omega\left(\Omega f\circ \opp{(\blank)}\right) \circ \opp{(\blank)}
+= \Omega^2 f \circ \opp{(\blank)} \circ \opp{(\blank)}
+= \Omega^2 f.
+\]
+因此，当 $k$ 为奇数时，$k$ 重环路映射前会出现负号。
+
+我们将从这个纤维序列推出一个\emph{带点集合的正合序列}。
+\index{image}%
+令 $A$ 与 $B$ 为集合，$f:A\to B$ 为函数，并回忆 \cref{defn:modal-image} 中定义的\emph{像} $\im(f)$；它可看作 $B$ 的子集：
+\[\im(f) \defeq \setof{b:B | \exis{a:A} f(a)=b}. \]
+如果 $A$ 与 $B$ 还分别带有基点 $a_0$ 与 $b_0$，且 $f$ 是带点映射，则定义 $f$ 的\define{核}
+\indexdef{kernel}%
+\indexdef{pointed!map!kernel of}%
+为 $A$ 的如下子集：
+\symlabel{kernel}
+\[\ker(f) \defeq \setof{x:A | f(x) = b_0}. \]
+当然，这正是 $f$ 在基点 $b_0$ 上方的纤维；它是 $A$ 的子集，因为 $B$ 是集合。
+
+注意，任意群都是带点集合，其单位元作为基点；任意群同态都是带点映射。
+在这种情况下，核与像同群论中的通常概念一致。
+
+\begin{defn}
+  一个\define{带点集合的正合序列}
+  \indexdef{exact sequence}%
+  \indexdef{sequence!exact}%
+  是一个（可能有界的）带点集合与带点映射的序列：
+  \[\xymatrix{\dots \ar[r] & A^{(n+1)} \ar[r]^-{f^{(n)}} & A^{(n)} \ar[r]^{f^{(n-1)}} & A^{(n-1)} \ar[r] &
+    \dots}\]
+  使得对每个 $n$，$f^{(n)}$ 的像作为 $A^{(n)}$ 的子集等于 $f^{(n-1)}$ 的核。
+  换言之，对所有 $a:A^{(n)}$，我们有
+  \[ (f^{(n-1)}(a) = a^{(n-1)}_0) \iff \exis{b:A^{(n+1)}} (f^{(n)}(b)=a). \]
+  其中 $a^{(n)}_0$ 表示 $A^{(n)}$ 的基点。
+\end{defn}
+
+通常，一个正合序列中的大多数或全部带点集合都是群，而且常常是阿贝尔群。
+当我们说\define{群的正合序列}时，还假定其中的映射是群同态，而不只是带点映射。
+
+\index{exact sequence}
+\begin{thm}\label{thm:les}
+  令 $f:X \to Y$ 为带点空间之间的带点映射，其纤维为 $F\defeq \hfib f {y_0}$。
+  则有如下长正合序列；除最后三项外，各项都是群，除最后六项外，各项都是阿贝尔群。
+
+  \[
+  \xymatrix@R=1.2pc@C=3pc{
+    \vdots & \vdots & \vdots \ar[lld] \\
+    \pi_k(F) \ar[r] & \pi_k(X) \ar[r] & \pi_k(Y) \ar[lld] \\
+    \vdots & \vdots & \vdots \ar[lld] \\
+    \pi_2(F) \ar[r] & \pi_2(X) \ar[r] & \pi_2(Y) \ar[lld] \\
+    \pi_1(F) \ar[r] & \pi_1(X) \ar[r] & \pi_1(Y) \ar[lld]\\
+    \pi_0(F) \ar[r] & \pi_0(X) \ar[r] & \pi_0(Y)}
+  \]
+\end{thm}
+
+% In US trade we might want a page break here, and extra stretch, otherwise the
+% whole page looks ugly.
+\vspace*{0pt plus 10ex}
+\goodbreak
+
+\begin{proof}
+  首先证明纤维序列的 0-截断是带点集合的正合序列。
+  因此，需要证明对纤维序列中任意相邻的一对映射：
+  %
+  \[\xymatrix{\hfib{f}{z_0} \ar^-g[r] & W \ar^-f[r] & Z}\]
+  %
+  其中 $g\defeq \proj1$，序列
+  %
+  \[\xymatrix{\trunc{0}{\hfib{f}{z_0}} \ar^-{\trunc0g}[r] & \trunc0{W}
+    \ar^-{\trunc0{f}}[r] & \trunc0{Z}}\]
+  %
+  是正合的，即 $\im(\trunc0g)\subseteq\ker(\trunc0f)$ 且 $\ker(\trunc0f)\subseteq\im(\trunc0g)$。
+
+  第一个包含等价于 $\trunc0f\circ\trunc0g=0$，它由 $\truncf0$ 的函子性以及 $f\circ g=0$ 得到。
+  对第二个包含，假设 $w':\trunc0W$ 且 $p':\trunc0f(w')=\tproj0{z_0}$，并证明仅仅存在 ${t:\hfib{f}{z_0}}$ 使得 $\tproj0{g(t)}=w'$。
+  由于目标是纯命题，我们可假设 $w'$ 形如 $\tproj0w$，其中 $w:W$。
+  现在由 \cref{thm:path-truncation}，$p' : \tproj0{f(w)}=\tproj0{z_0}$ 给出 $p'': \trunc{-1}{f(w)=z_0}$，因此再作一次截断归纳，可假设给定某个 $p:f(w)=z_0$。
+  但此时 $\tproj0{(w,p)}:\trunc{0}{\hfib{f}{z_0}}$ 在 $\trunc0g$ 下的像是 $\tproj0w\jdeq w'$，如所需。
+
+  因此，把 $\truncf0$ 应用于 $f$ 的纤维序列，可按所需顺序得到一个涉及带点集合 $\pi_k(F)$、$\pi_k(X)$ 与 $\pi_k(Y)$ 的长正合序列。
+  当然，当 $k\ge1$ 时，$\pi_k$ 是群，因为它是环路空间的 0-截断；当 $k\ge 2$ 时，由 Eckmann--Hilton 论证它是阿贝尔群
+  \index{Eckmann--Hilton argument} (\cref{thm:EckmannHilton}).
+  此外，\cref{thm:fiber-of-the-fiber} 允许我们把这个正合序列中的映射 $\pi_k(F) \to \pi_k(X)$ 与 $\pi_k(X) \to \pi_k(Y)$ 分别识别为 $(-1)^k \pi_k(i)$ 与 $(-1)^k \pi_k(f)$。
+
+  更一般地，这个长正合序列中除最后三个映射外，每个映射都形如 $\trunc0{\Omega h}$ 或 $\trunc0{-\Omega h}$，其中 $h$ 是某个映射。
+  前一种情形下它是群同态；后一种情形下，若群是阿贝尔群则它也是同态，否则它是一个“反同态”。
+  然而，把群同态替换为其负映射，并不改变它的核与像，因而也不改变含有它的任何序列的正合性。
+  因此，我们可以修改长正合序列，使它直接涉及 $\pi_k(i)$ 与 $\pi_k(f)$，且其中所有映射（最后三个除外）都是群同态。
+\end{proof}
+
+阿贝尔群正合序列\index{group!abelian!exact sequence of}的通常性质可照常证明。特别地，我们有：
+\begin{lem}\label{thm:ses}
+  假设给定阿贝尔群的正合序列：
+  %
+  \[\xymatrix{K \ar[r]& G \ar^f[r] & H \ar[r] & Q.}\]
+  %
+  \begin{enumerate}
+  \item 如果 $K=0$，则 $f$ 是单射。\label{item:sesinj}
+  \item 如果 $Q=0$，则 $f$ 是满射。\label{item:sessurj}
+  \item 如果 $K=Q=0$，则 $f$ 是同构。\label{item:sesiso}
+  \end{enumerate}
+\end{lem}
+\begin{proof}
+  由于 $f$ 的核是 $K\to G$ 的像，如果 $K=0$，则 $f$ 的核是 $\{0\}$；
+  因此 $f$ 是单射，因为它是群同态。
+  类似地，由于 $f$ 的像是 $H\to Q$ 的核，如果 $Q=0$，则 $f$ 的像是整个 $H$，所以 $f$ 是满射。
+  最后，由 \cref{thm:mono-surj-equiv}，~\ref{item:sesiso} 从~\ref{item:sesinj} 与~\ref{item:sessurj} 得到。
+\end{proof}
+
+作为一个直接应用，现在可以精确说明映射的 $n$-连通性在哪种意义上强于在 $n$-截断上诱导等价。
+
+\begin{cor}\label{thm:conn-pik}
+  令 $f:A\to B$ 为 $n$-连通映射，且 $a:A$，定义 $b\defeq f(a)$。则：
+  \begin{enumerate}
+  \item 如果 $k\le n$，则 $\pi_k(f):\pi_k(A,a) \to \pi_k(B,b)$ 是同构。\label{item:conn-pik1}
+  \item 如果 $k=n+1$，则 $\pi_k(f):\pi_k(A,a) \to \pi_k(B,b)$ 是满射。\label{item:conn-pik2}
+  \end{enumerate}
+\end{cor}
+\begin{proof}
+  当 $k=0$ 时，注意到 $\pi_0(f)\equiv\trunc 0f$，于是~\ref{item:conn-pik1} 由 \cref{lem:connected-map-equiv-truncation} 得到。
+  当 $k=0$ 时，注意到由 \cref{thm:minusoneconn-surjective}，函数为满射当且仅当它是 $(-1)$-连通的，于是~\ref{item:conn-pik2} 由 \cref{ex:is-conn-trunc-functor} 得到。
+  当 $k>0$ 时，长正合序列的一部分给出正合序列
+  \[\xymatrix{\pi_k(\hfib f b) \ar[r]& \pi_k(A,a) \ar^f[r] & \pi_k(B,b) \ar[r] & \pi_{k-1}(\hfib f b).}\]
+  现在由于 $f$ 是 $n$-连通的，$\trunc n{\hfib f b}$ 可缩。
+  因此，如果 $k\le n$，则 $\pi_k(\hfib f b) = \trunc0{\Omega^k(\hfib f b)} = \Omega^k(\trunc k{\hfib f b})$ 也可缩。
+  所以由 \cref{thm:ses}\ref{item:sesiso}，当 $k\le n$ 时 $\pi_k(f)$ 是同构；而由 \cref{thm:ses}\ref{item:sessurj}，当 $k=n+1$ 时它是满射。
+\end{proof}
+
+在 \cref{sec:whitehead} 中，我们将看到 \cref{thm:conn-pik} 的逆命题也成立。
+
+\index{fiber sequence|)}%
+\index{sequence!fiber|)}%
+
+\section{Hopf 纤维化}
+\label{sec:hopf}
+
+本节将定义\define{Hopf 纤维化}。
+\indexdef{Hopf!fibration}%
+
+\begin{thm}[Hopf 纤维化]\label{thm:hopf-fibration}
+存在 $\Sn ^2$ 上的一个纤维化 $H$，其基点上方的纤维是 $\Sn ^1$，其全空间是 $\Sn ^3$。
+\end{thm}
+
+Hopf 纤维化将使我们能够计算球面的若干同伦群。
+事实上，它给出如下同伦群的长正合序列
+\index{homotopy!group!of sphere}
+\index{sequence!exact}
+：
+(see
+\cref{sec:long-exact-sequence-homotopy-groups}):
+%
+\[
+\xymatrix@R=1.2pc{
+  \pi_k(\Sn^1) \ar[r] & \pi_k(\Sn^3) \ar[r] & \pi_k(\Sn^2) \ar[lld] \\
+  \vdots & \vdots & \vdots \ar[lld] \\
+  \pi_2(\Sn^1) \ar[r] & \pi_2(\Sn^3) \ar[r] & \pi_2(\Sn^2) \ar[lld] \\
+  \pi_1(\Sn^1) \ar[r] & \pi_1(\Sn^3) \ar[r] & \pi_1(\Sn^2)}
+\]
+%
+我们已经计算了所有 $\pi_n(\Sn^1)$，以及 $k<n$ 时的 $\pi_k(\Sn^n)$，所以上述序列化为：
+%
+\[
+\xymatrix@R=1.2pc{
+  0 \ar[r] & \pi_k(\Sn^3) \ar[r] & \pi_k(\Sn^2) \ar[lld] \\
+  \vdots & \vdots & \vdots \ar[lld] \\
+  0 \ar[r] & \pi_3(\Sn^3) \ar[r] & \pi_3(\Sn^2) \ar[lld] \\
+  0 \ar[r] & 0 \ar[r] & \pi_2(\Sn^2) \ar[lld] \\
+  \Z \ar[r] & 0 \ar[r] & 0}
+\]
+%
+特别地，我们得到如下结果：
+
+\begin{cor} \label{cor:pis2-hopf}
+  我们有 $\eqv{\pi_2(\Sn^2)}{\Z}$，并且对每个 $k\ge3$ 有 $\eqv{\pi_k(\Sn^3)}{\pi_k(\Sn^2)}$（其中映射由 Hopf 纤维化诱导，把它视为从全空间 $\Sn^3$ 到基空间 $\Sn^2$ 的映射）。
+\end{cor}
+
+事实上，还可以说得更多：Hopf 纤维化的纤维序列将表明，$\Omega^3(\Sn^3)$ 是从 $\Omega^3(\Sn^2)$ 到 $\Omega^2(\Sn^1)$ 的某个映射的纤维。
+由于 $\Omega^2(\Sn^1)$ 可缩，我们有 $\eqv{\Omega^3(\Sn^3)}{\Omega^3(\Sn^2)}$。
+在经典同伦理论中，这个事实可由 \cref{cor:pis2-hopf} 和 Whitehead 定理推出；但 Whitehead 定理在同伦类型论中不一定成立（见 \cref{sec:whitehead}）。
+不过这里不会用到这个更精确的版本。
+
+\subsection{推出上的纤维化}
+\label{sec:fib-over-pushout}
+
+我们先从一个引理开始，说明如何在推出上构造纤维化。
+\index{pushout}%
+
+\begin{lem}\label{lem:fibration-over-pushout}
+  令 $\Ddiag=(Y\xleftarrow{j}X\xrightarrow{k}Z)$ 为一个跨图\index{span}，并假设有
+  \begin{itemize}
+  \item 两个纤维化 $E_Y:Y\to\type$ 与 $E_Z:Z\to\type$。
+  \item $E_Y\circ j:X\to\type$ 与 $E_Z\circ
+    k:X\to\type$ 之间的等价 $e_X$，即
+    \[e_X:\prd{x:X}\eqv{E_Y(j(x))}{E_Z(k(x))}.\]
+  \end{itemize}
+
+  则可构造纤维化 $E:Y\sqcup^XZ\to\type$，使得
+  \begin{itemize}
+  \item 对所有 $y:Y$，$E(\inl(y))\judgeq E_Y(y)$。
+  \item 对所有 $z:Z$，$E(\inr(z))\judgeq E_Z(z)$。
+  \item 对所有 $x:X$，$\map E{\glue(x)}=\ua(e_X(x))$（注意等式两边都是 $\type$ 中从 $E_Y(j(x))$ 到 $E_Z(k(x))$ 的路径）。
+  \end{itemize}
+  此外，这个纤维化的全空间嵌入如下推出方块：
+  \[\xymatrix{ \sm{x:X}E_Y(j(x)) \ar[r]_\sim^{\idfunc\times e_X}
+    \ar[d]_{j\times\idfunc} &
+    \sm{x:X}E_Z(k(x)) \ar[r]^-{k\times\idfunc}
+    & \sm{z:Z}E_Z(z) \ar[d]^\inr \\
+    \sm{y:Y}E_Y(y) \ar[rr]_\inl & & \sm{t:Y\sqcup^XZ}E(t) }\]
+\end{lem}
+
+\begin{proof}
+  我们用推出 $Y\sqcup^XZ$ 的递归原理定义 $E$。为此，需要指定 $E$ 在形如 $\inl(y)$、$\inr(z)$ 的元素上的取值，以及 $E$ 对路径 $\glue(x)$ 的作用，所以可以直接选择如下取值：
+  \begin{align*}
+    E(\inl(y)) & \defeq E_Y(y),\\
+    E(\inr(z)) & \defeq E_Z(z),\\
+    \map E{\glue(x)} & \defid \ua(e_X(x)).
+  \end{align*}
+  %
+  为说明这个纤维化的全空间是推出，我们把
+  flattening 引理（\cref{thm:flattening}）应用于如下取值：\index{flattening lemma}
+  \begin{itemize}
+  \item $A\defeq Y+Z$，$B\defeq X$，并且 $f,g:B\to A$ 定义为
+    $f(x)\defeq\inl(j(x))$, $g(x)\defeq\inr(k(x))$,
+  \item 类型族 $C:A\to\type$ 定义为
+    \begin{equation*}
+      C(\inl(y)) \defeq E_Y(y)
+      \qquad\text{and}\qquad
+      C(\inr(z)) \defeq E_Z(z),
+    \end{equation*}
+  \item 等价族 $D:\prd{b:B}C(f(b))\eqvsym C(g(b))$ 定义为 $e_X$。
+  \end{itemize}
+  %
+  flattening 引理中的基高阶归纳类型 $W$ 等价于推出 $Y\sqcup^XZ$，而类型族 $P:Y\sqcup^XZ\to\type$ 等价于上面定义的 $E$。
+
+  因此，flattening 引理告诉我们，$\sm{t:Y\sqcup^XZ}E(t)$ 等价于带有如下生成元的高阶归纳类型 ${E^{\mathrm{tot}}}'$：
+  %
+  \begin{itemize}
+  \item 一个函数 $\mathsf{z}:\sm{a:Y+Z}C(a)\to {E^{\mathrm{tot}}}'$，
+  \item 对每个 $x:X$ 和 $t:E_Y(j(x))$，一条路径
+    \narrowequation{\mathsf{z}(\inl(j(x)),t)=\mathsf{z}(\inr(k(x)),e_X(t)).}
+  \end{itemize}
+  %
+  再次使用 flattening 引理或直接计算，容易看出
+  $\eqv{\sm{a:Y+Z}C(a)}{\sm{y:Y}E_Y(y)+\sm{z:Z}E_Z(z)}$，因此
+  ${E^{\mathrm{tot}}}'$ 等价于带有如下生成元的高阶归纳类型
+  $E^{\mathrm{tot}}$：
+  %
+  \begin{itemize}
+  \item 一个函数 $\inl:\sm{y:Y}E_Y(y)\to E^{\mathrm{tot}}$，
+  \item 一个函数 $\inr:\sm{z:Z}E_Z(z)\to E^{\mathrm{tot}}$，
+  \item 对每个 $(x,t):\sm{x:X}E_Y(j(x))$，一条路径
+    \narrowequation{\glue(x,t):\inl(j(x),t) = \inr(k(x),e_X(t)).}
+  \end{itemize}
+  %
+  因此，$E$ 的全空间是 $E_Y$ 与 $E_Z$ 的全空间的推出，如所需。
+\end{proof}
+
+\subsection{Hopf 构造}
+
+\begin{defn}
+  一个 \define{H-空间}
+  \indexdef{H-space}%
+  包含
+  \begin{itemize}
+  \item 一个类型 $A$，
+  \item 一个基点 $e:A$，
+  \item 一个二元运算 $\mu:A\times A\to A$，以及
+  \item 对每个 $a:A$，相等 $\mu(e,a)=a$ 与 $\mu(a,e)=a$。
+  \end{itemize}
+\end{defn}
+
+\begin{lem}
+  令 $A$ 为连通的 H-空间。则对每个 $a:A$，映射 $\mu(a,\blank):A\to
+  A$ 与 $\mu(\blank,a):A\to A$ 是等价。
+\end{lem}
+
+\begin{proof}
+  我们证明对每个 $a:A$，映射 $\mu(a,\blank)$ 是等价。另一个陈述是对称的。
+  %
+  “$\mu(a,\blank)$ 是等价”这一陈述对应一个类型族
+  $P:A\to\prop$，证明它则对应于为这个类型族找一个截面。
+
+  类型 $\prop$ 是集合（\cref{thm:hleveln-of-hlevelSn}），因此可定义新的类型族 $P':\trunc0A\to\prop$，令 $P'(\tproj0a)\defeq
+  P(a)$。但由假设 $A$ 连通，因此 $\trunc0A$ 可缩。这意味着，为了给 $P'$ 找一个截面，只需在 $\tproj0e$ 上方的 $P'$ 纤维中找一个点。但我们有
+  $P'(\tproj0e)=P(e)$，它有居留元，因为 $\mu(e,\blank)$ 按 H-空间定义等于恒等映射，因而是等价。
+
+  我们已经证明对每个 $x:\trunc0A$，命题 $P'(x)$ 成立；因此特别地，对每个 $a:A$，命题 $P(a)$ 成立，因为
+  $P(a)$ 就是 $P'(\tproj0a)$。
+\end{proof}
+
+\begin{defn}
+  令 $A$ 为连通的 H-空间。我们用 \cref{lem:fibration-over-pushout} 在 $\susp A$ 上定义一个纤维化。
+
+  由于 $\susp A$ 是推出 $\unit\sqcup^A\unit$，我们可以通过指定如下数据来定义 $\susp A$ 上的纤维化：
+  \begin{itemize}
+  \item $\unit$ 上的两个纤维化（即两个类型 $F_1$ 与 $F_2$），以及
+  \item $F_1$ 与 $F_2$ 之间的等价族 $e:A\to(\eqv{F_1}{F_2})$，即对 $A$ 的每个元素给出一个等价。
+  \end{itemize}
+  %
+  我们令 $F_1$ 与 $F_2$ 都为 $A$，并对 $a:A$ 取等价 $\mu(a,\blank)$ 作为 $e(a)$。
+\end{defn}
+
+根据 \cref{lem:fibration-over-pushout}，我们有下图：
+%
+\[\xymatrix{A \ar@{->>}[d] & A \times A \ar[l]_-{\proj2} \ar@{->>}_{\proj1}[d]
+  \ar[r]^-{\mu} & A \ar@{->>}[d] \\
+  1 & A \ar[r] \ar[l] & 1}\]
+%
+并且刚构造的纤维化是 $\susp A$ 上的纤维化，其全空间是上方一行的推出。
+
+此外，令 $f(x,y)\defeq(\mu(x,y),y)$，我们有下图：
+%
+\[\xymatrix{A \ar_\idfunc[d] & A \times A \ar[l]_-{\proj2} \ar^f[d]
+  \ar[r]^-{\mu} & A \ar^\idfunc[d] \\
+  A & A\times A \ar^-{\proj2}[l] \ar_-{\proj1}[r] & A}\]
+%
+此图交换，且三个竖直映射都是等价；其中 $f$ 的逆是由下式定义的函数 $g$：
+\[g(u,v)\defeq(\opp{\mu(\blank,v)}(u),v).\]
+%
+这表明两行是等价的（因而相等的）跨图，所以我们构造的纤维化的全空间等价于下方一行的推出。
+按定义，后一个推出就是 $A$ 与自身的\emph{并合}（见 \cref{sec:colimits}）。
+%
+我们已经证明：
+
+\begin{lem}\label{lem:hopf-construction}
+  给定连通的 H-空间 $A$，存在一个称为
+  \define{Hopf construction},
+  \indexdef{Hopf!construction}%
+  的纤维化，位于悬挂 $\susp A$ 上，其纤维为 $A$，全空间为 $A*A$。
+\end{lem}
+
+\subsection{Hopf 纤维化}
+
+\index{Hopf fibration|(}
+\indexsee{fibration!Hopf}{Hopf fibration}
+我们先在圆 $\Sn^1$ 上构造 H-空间结构；于是由
+\cref{lem:hopf-construction}，可得到 $\Sn^2$ 上的一个纤维化，其纤维为
+$\Sn^1$，全空间为 $\Sn^1*\Sn^1$。然后证明这个并合等价于 $\Sn^3$。
+
+\begin{lem}\label{lem:hspace-S1}
+  圆 $\Sn^1$ 上存在一个 H-空间结构。
+\end{lem}
+\begin{proof}
+  H-空间结构的基点取为 $\base$。
+  %
+  现在需要定义乘法运算
+  $\mu:\Sn^1\times\Sn^1\to\Sn^1$.
+  我们通过对 $\Sn^1$ 递归，定义 $\mu$ 的柯里化形式 $\widetilde\mu:\Sn^1\to(\Sn^1\to\Sn^1)$：
+  \begin{equation*}
+    \widetilde\mu(\base) \defeq\idfunc[\Sn^1],
+    \qquad\text{and}\qquad
+    \ap{\widetilde\mu}{\lloop} \defid\funext(h).
+  \end{equation*}
+	  其中 $h:\prd{x:\Sn^1}(x=x)$ 是 \cref{thm:S1-autohtpy} 中定义的函数，
+	  它满足 $h(\base) \defeq\lloop$。
+
+	  现在只需证明对每个 $x:\Sn^1$ 都有 $\mu(x,\base)=\mu(\base,x)=x$。
+  %
+	  按定义，若 $x:\Sn^1$，则
+	  $\mu(\base,x)=\widetilde\mu(\base)(x)=\idfunc[\Sn^1](x)=x$。等式
+	  $\mu(x,\base)=x$ 由对 $x:\Sn^1$ 归纳证明：
+  \begin{itemize}
+	  \item 若 $x$ 是 $\base$，则按定义 $\mu(\base,\base)=\base$，所以有
+	    $\refl\base:\mu(\base,\base)=\base$。
+	  \item 当 $x$ 沿 $\lloop$ 变化时，需要证明
+    \[\refl\base\ct\apfunc{\lam{x}x}({\lloop})=
+    \apfunc{\lam{x}\mu(x,\base)}({\lloop})\ct\refl\base.\]
+	    左边等于 $\lloop$，右边则有：
+    \begin{align*}
+      \apfunc{\lam{x}\mu(x,\base)}({\lloop})\ct\refl\base &=
+      \apfunc{\lam{x}(\widetilde\mu(x))(\base)}({\lloop})\\
+      &=\happly(\apfunc{\lam{x}(\widetilde\mu(x))}({\lloop}),\base)\\
+      &=\happly(\funext(h),\base)\\
+      &=h(\base)\\
+      &=\lloop. \qedhere
+    \end{align*}
+  \end{itemize}
+\end{proof}
+
+现在回忆 \cref{sec:colimits}：类型 $A$ 与 $B$ 的\emph{并合} $A*B$ 是下图的推出
+\index{join!of types}%
+\[A \xleftarrow{\proj1}A\times B \xrightarrow{\proj2} B. \]
+
+\begin{lem}
+  \index{associativity!of join}%
+  并合运算满足结合律：若 $A$、$B$、$C$ 是三个类型，则有等价 $\eqv{(A*B)*C}{A*(B*C)}$。
+\end{lem}
+
+\begin{proof}
+  通过归纳定义映射 $f:(A*B)*C\to A*(B*C)$。首先需要定义
+  $f\circ\inl:A*B\to A*(B*C)$（这也通过归纳完成），然后定义
+  $f\circ\inr:C\to A*(B*C)$，再定义 $\apfunc{f}\circ\glue:\prd{t:(A*B)\times
+    C}f(\inl(\fst(t)))=f(\inr(\snd(t)))$；最后一项通过对 $t$ 的第一分量归纳完成：
+  \begin{align*}
+    (f\circ\inl)(\inl(a)) &\defeq \inl(a), \\
+    (f\circ\inl)(\inr(b)) &\defeq \inr(\inl(b)), \\
+    \apfunc{f\circ\inl}(\glue(a,b)) &\defid \glue(a,\inl(b)), \\
+    f(\inr(c)) &\defeq \inr(\inr(c)),\\
+    \apfunc{f}(\glue(\inl(a),c)) &\defid\glue(a,\inr(c)),\\
+    \apfunc{f}(\glue(\inr(b),c)) &\defid\apfunc{\inr}(\glue(b,c)),\\
+    \apdfunc{\lam{x}\apfunc{f}(\glue(x,c))}(\glue(a,b)) &\defid
+    ``\apdfunc{\lam{x}\glue(a,x)}(\glue(b,c))''.
+  \end{align*}
+  %
+	  对最后一个等式，注意右边的类型是
+  \[\transfib{\lam{x}\inl(a)=\inr(x)}{\glue(b,c)}{\glue(a,\inl(b))}=
+  \glue(a,\inr(c))\]
+	  而它应当具有的类型是
+  %
+  \begin{narrowmultline*}
+    \transfib{\lam{x}f(\inl(x))=f(\inr(c))}{\glue(a,b)}{\apfunc{f}(\glue(\inl(a),c))}
+    = \narrowbreak
+    \apfunc{f}(\glue(\inr(b),c)).
+  \end{narrowmultline*}
+  %
+	  但由定义中的前一条，这两个类型都等价于如下类型：
+  \[\glue(a,\inr(c))=\glue(a,\inl(b))\ct\apfunc\inr(\glue(b,c)),\]
+	  因而可通过一个等价强制转换来得到所需元素。
+  %
+	  类似地，可以定义映射 $g:A*(B*C)\to(A*B)*C$；检查 $f$ 与
+	  $g$ 互为逆是一个漫长而繁琐、但本质上直接的计算。
+\end{proof}
+
+一个更概念化的证明概要如下。
+
+\begin{proof}
+	  考虑下图，其中映射都是显然的投影：
+  \[\xymatrix{
+    A & A\times C \ar[l] \ar[r] & A\times C\\
+    A\times B \ar[u] \ar[d] & A\times B\times C \ar[l]\ar[u]\ar[r]\ar[d] &
+    A\times C \ar[u] \ar[d] \\
+    B & B\times C \ar[l] \ar[r] & C}\]
+  %
+	  对各列取余极限会得到下图，其余极限是 $(A*B)*C$：
+  \[\xymatrix{A*B & (A*B)\times C \ar[l]\ar[r] & C}\]
+  %
+	  另一方面，对各行取余极限会得到一个余极限为 $A*(B*C)$ 的图。
+
+	  因此，若使用一个关于余极限的 Fubini 型定理（我们尚未证明），就得到等价 $\eqv{(A*B)*C}{A*(B*C)}$。这个 Fubini 定理的证明
+	  \index{Fubini theorem for colimits}
+	  仍需要前述漫长而繁琐的计算。
+\end{proof}
+
+\begin{lem}
+  对任意类型 $A$，有一个等价 $\eqv{\susp A}{\bool*A}$。
+\end{lem}
+
+\begin{proof}
+	  不难定义两个方向的映射并证明它们互为逆。细节留作练习。
+\end{proof}
+
+现在可以构造 Hopf 纤维化：
+
+\begin{thm}
+  存在一个 $\Sn^2$ 上的纤维化，其纤维为 $\Sn^1$，全空间为 $\Sn^3$。
+  \index{total!space}%
+\end{thm}
+\begin{proof}
+	  我们已经证明 $\Sn^1$ 具有 H-空间结构（参见 \cref{lem:hspace-S1}），
+	  因此由 \cref{lem:hopf-construction}，存在一个 $\Sn^2$ 上的纤维化，
+	  其纤维为 $\Sn^1$，全空间为 $\Sn^1*\Sn^1$。但由前两个结果
+	  和 \cref{thm:suspbool}，有：
+  \begin{equation*}
+    \Sn^1*\Sn^1 = (\susp\bool)*\Sn^1
+    =(\bool*\bool)*\Sn^1
+    =\bool*(\bool*\Sn^1)
+    =\susp(\susp\Sn^1)
+    =\Sn^3. \qedhere
+  \end{equation*}
+\end{proof}
+\index{Hopf fibration|)}
+
+\section{Freudenthal 悬挂定理}
+\label{sec:freudenthal}
+
+\index{Freudenthal suspension theorem|(}%
+\index{theorem!Freudenthal suspension|(}%
+
+在证明 Freudenthal 悬挂定理之前，我们需要一些关于连通性的辅助引理。
+在 \cref{cha:hlevels} 中，我们证明了关于固定 $n$ 的 $n$-连通映射与 $n$-型的若干事实；这里则关心当 $n$ 变化时会发生什么。
+例如，在 \cref{prop:nconnected_tested_by_lv_n_dependent types} 中，我们说明 $n$-连通映射可由相对于 $n$-型族的“归纳原理”来刻画。
+如果想沿一个 $n$-连通映射归纳到一个 $k$-型族（其中 $k>n$），这种归纳原理并不会立即给出函数；但下面的引理说明，至少可以量化我们缺少的信息。
+
+\begin{lem}\label{thm:conn-trunc-variable-ind}
+  若 $f:A\to B$ 是 $n$-连通的，且 $P:B\to \ntype{k}$ 是一个 $k$-型族，其中 $k\ge n$，则诱导函数
+  \[ (\blank\circ f) : \Parens{\prd{b:B} P(b)} \to \Parens{\prd{a:A} P(f(a)) } \]
+  是 $(k-n-2)$-截断的。
+\end{lem}
+\begin{proof}
+  对自然数 $k-n$ 归纳。
+  当 $k=n$ 时，这正是 \cref{prop:nconnected_tested_by_lv_n_dependent types}。
+  %
+  对归纳步骤，假设 $f$ 是 $n$-连通的，且 $P$ 是一个 $(k+1)$-型族。
+  为证明 $(\blank\circ f)$ 是 $(k-n-1)$-截断的，令 $\ell:\prd{a:A} P(f(a))$；则有
+  \[ \hfib{(\blank\circ f)}{\ell} \eqvsym \sm{g:\prd{b:B} P(b)} \prd{a:A} g(f(a)) = \ell(a).\]
+  令 $(g,p)$ 与 $(h,q)$ 属于这个类型，于是 $p:g\circ f \htpy \ell$ 且 $q:h\circ f \htpy \ell$；则还有
+  \[ \big((g,p) = (h,q)\big) \eqvsym
+  \Parens{\sm{r:g\htpy h} r\circ f = p \ct \opp{q}}.
+  \]
+  然而，这里右边是映射
+  \[ (\blank\circ f) : \Parens{\prd{b:B} Q(b)} \to \Parens{\prd{a:A} Q(f(a)) } \]
+  在 $\ell$ 上方的纤维，其中 $Q(b) \defeq (g(b)=h(b))$。
+  由于 $P$ 是一个 $(k+1)$-型族，$Q$ 是一个 $k$-型族，所以归纳假设蕴含这个纤维是 $(k-n-2)$-型。
+  因此，$\hfib{(\blank\circ f)}{\ell}$ 的所有路径空间都是 $(k-n-2)$-型，所以它是 $(k-n-1)$-型。
+\end{proof}
+
+回忆，若 $\pairr{A,a_0}$ 与 $\pairr{B,b_0}$ 是带点类型，则它们的\define{楔和}
+\index{wedge}%
+$A\vee B$ 定义为 $A\xleftarrow{a_0}\unit\xrightarrow{b_0} B$ 的推出。
+有一个典范映射 $i:A\vee B \to A\times B$，由两个映射 $\lam{a} (a,b_0)$ 与 $\lam{b} (a_0,b)$ 定义；下面的引理本质上说，如果 $A$ 与 $B$ 高度连通，那么这个映射也高度连通。
+不过，在证明和使用时，更方便的做法是使用 \cref{prop:nconnected_tested_by_lv_n_dependent types} 中对连通性的刻画，并代入楔和的泛性质（推广到类型族）。
+
+\begin{lem}[楔连通性引理]\label{thm:wedge-connectivity}
+  假设 $\pairr{A,a_0}$ 与 $\pairr{B,b_0}$ 分别是 $n$-连通和 $m$-连通的带点类型，其中 $n,m\geq0$，并令
+%
+\narrowequation{P:A\to B\to \ntype{(n+m)}.}
+%
+则对任意 ${f:\prd{a:A} P(a,b_0)}$ 与 ${g:\prd{b:B} P(a_0,b)}$，以及 $p:f(a_0) = g(b_0)$，存在 $h:\prd{a:A}{b:B} P(a,b)$ 和同伦
+%
+\begin{equation*}
+  q:\prd{a:A} h(a,b_0)=f(a)
+  \qquad\text{and}\qquad
+  r:\prd{b:B} h(a_0,b)=g(b)
+ \end{equation*}
+%
+使得 $p = \opp{q(a_0)} \ct r(b_0)$。
+\end{lem}
+\begin{proof}
+  定义 $Q:A\to\type$ 为
+  \[ Q(a) \defeq \sm{k:\prd{b:B} P(a,b)} (f(a) = k(b_0)). \]
+  则有 $(g,p):Q(a_0)$。
+  由于 $a_0:\unit\to A$ 是 $(n-1)$-连通的，若 $Q$ 是一个 $(n-1)$-型族，则会有 $\ell:\prd{a:A} Q(a)$ 使得 $\ell(a_0) = (g,p)$；此时可定义 $h(a,b) \defeq \proj1(\ell(a))(b)$。
+  然而，对固定的 $a$，类型 $Q(a)$ 是映射
+  \[ \Parens{\prd{b:B} P(a,b) } \to P(a,b_0) \]
+  在 $f(a)$ 上方的纤维，其中该映射由同 $b_0:\unit\to B$ 预复合给出。
+  由于 $b_0:\unit\to B$ 是 $(m-1)$-连通的，由 \cref{thm:conn-trunc-variable-ind}，要使这个纤维是 $(n-1)$-截断的，只需每个类型 $P(a,b)$ 都是 $(n+m)$-型；这正是我们的假设。
+\end{proof}
+
+令 $(X,x_0)$ 为带点类型，并回忆 \cref{sec:suspension} 中悬挂 $\susp X$ 的定义，其构造子为 $\north,\south:\susp X$ 和 $\merid:X \to (\north=\south)$。
+我们把 $\susp X$ 看作以 $\north$ 为基点的带点空间，于是 $\Omega\susp X \defeq (\id[\susp X]\north\north)$。
+于是有典范映射
+\begin{align*}
+  \sigma &: X \to \Omega\susp X\\
+  \sigma(x) &\defeq \merid(x) \ct \opp{\merid(x_0)}.
+\end{align*}
+
+\begin{rmk}
+  在经典代数拓扑中，人们考虑\emph{约化悬挂}，其中路径 $\merid(x_0)$ 被塌缩为一点，从而识别 $\north$ 与 $\south$。
+  约化悬挂与非约化悬挂同伦等价，所以这种区别在纯同伦理论视角下不可见；而高阶归纳类型本来也只允许我们把点“识别”到一条更高路径为止，因此在同伦类型论中没有必要考虑约化悬挂。
+  不过，我们的悬挂“未约化”正是 $\sigma$ 的定义中出现 $\opp{\merid(x_0)}$（也许有些出人意料）的原因。
+\end{rmk}
+
+现在的目标是证明如下定理。
+
+\begin{thm}[Freudenthal 悬挂定理]\label{thm:freudenthal}
+  假设 $X$ 是带点且 $n$-连通的，其中 $n\geq 0$。
+  则映射 $\sigma:X\to \Omega\susp(X)$ 是 $2n$-连通的。
+\end{thm}
+
+\index{encode-decode method|(}%
+
+我们将使用编码-解码方法，但应用方式略有不同。
+目前为止，在大多数情况下，我们通过构造一个族 $\code:A\to \type$，使得 $\code(a_0)\defeq B$，再构造一族等价 $\decode:\prd{x:A}\code(x) \eqvsym (a_0=x)$，来把某个类型的环路空间 $\Omega (A,a_0)$ 刻画为等价于另一个类型 $B$。
+% We have also generalized it to characterize truncations of loop spaces by way of a family of equivalences $\prd{x:A}\code(x) \eqvsym \trunc n{a_0=x}$.
+
+然而在这里，我们想证明 $\sigma:X\to \Omega \susp X$ 是 $2n$-连通的。
+可以使用前述方法的截断版本（如 \cref{sec:van-kampen} 中将看到的那样）来证明 $\trunc{2n}X\to \trunc{2n}{\Omega \susp X}$ 是等价；但这比映射本身 $2n$-连通稍弱（见 \cref{thm:conn-pik,thm:pik-conn}）。
+不过注意，在一般情形中，为证明 $\decode(x)$ 是等价，我们也可以等价地证明其纤维可缩，而且仍可对基类型使用归纳。
+这可以推广为证明到环路空间的映射的连通性，也就是说，证明其纤维的\emph{截断}可缩。
+此外，与其分别构造 $\code$ 和 $\decode$，不如直接构造一族\emph{纤维截断的编码}。
+
+\begin{defn}\label{thm:freudcode}
+  若 $X$ 是带点且 $n$-连通的，其中 $n\geq 0$，则存在一个族
+  \begin{equation}
+    \code:\prd{y:\susp X} (\north=y) \to \type\label{eq:freudcode}
+  \end{equation}
+	  使得
+  \begin{align}
+    \code(\north,p) &\defeq \trunc{2n}{\hfib{\sigma}{p}}
+    \jdeq \trunc{2n}{\tsm{x:X} (\merid(x) \ct \opp{\merid(x_0)} = p)}\label{eq:freudcodeN}\\
+    \code(\south,q) &\defeq \trunc{2n}{\hfib{\merid}{q}}
+    \jdeq \trunc{2n}{\tsm{x:X} (\merid(x) = q)}.\label{eq:freudcodeS}
+  \end{align}
+\end{defn}
+
+最终目标是证明对所有 $y:\susp X$ 和 $p:\north=y$，$\code(y,p)$ 都可缩。
+把它应用于 $y\defeq \north$，就会说明 $\sigma$ 的所有纤维都是 $2n$-连通的，从而 $\sigma$ 是 $2n$-连通的。
+
+\begin{proof}[\cref{thm:freudcode} 的证明]
+  通过对 $y:\susp X$ 归纳定义 $\code(y,p)$，其中前两种情形是~\eqref{eq:freudcodeN} 和~\eqref{eq:freudcodeS}。
+  还需对每个 $x_1:X$ 构造一条依赖路径
+  \[ \dpath{\lam{y}(\north=y)\to\type}{\merid(x_1)}{\code(\north)}{\code(\south)}. \]
+  由 \cref{thm:dpath-arrow}，这等价于给出一族路径
+  \[ \prd{q:\north=\south} \code(\north)(\transfib{\lam{y}(\north=y)}{\opp{\merid(x_1)}}{q}) = \code(\south)(q). \]
+  再由单价性以及路径类型中的传输，这等价于一族等价
+  \[ \prd{q:\north=\south} \code(\north,q \ct \opp{\merid(x_1)}) \eqvsym \code(\south,q). \]
+  我们将定义一族映射
+  \begin{equation}\label{eq:freudmap}
+    \prd{q:\north=\south} \code(\north,q \ct \opp{\merid(x_1)}) \to \code(\south,q).
+  \end{equation}
+  然后证明它们全都是等价。
+  因此，令 $q:\north=\south$；由截断的泛性质以及 $\code(\north,\blank)$ 与 $\code(\south,\blank)$ 的定义，只需对每个 $x_2:X$ 定义映射
+  \begin{equation*}
+    \big(\merid(x_2)\ct \opp{\merid(x_0)} = q \ct \opp{\merid(x_1)}\big)
+    \to \trunc{2n}{\tsm{x:X} (\merid(x) = q)}.
+  \end{equation*}
+  现在，对每个 $x_1,x_2:X$，这个类型是 $2n$-截断的，而 $X$ 是 $n$-连通的。
+  因此，由 \cref{thm:wedge-connectivity}，只需在 $x_1$ 是 $x_0$ 时、在 $x_2$ 是 $x_0$ 时定义这个映射，并检查当二者都是 $x_0$ 时它们相符。
+
+  当 $x_1$ 是 $x_0$ 时，假设为 $r:\merid(x_2)\ct \opp{\merid(x_0)} = q \ct \opp{\merid(x_0)}$。
+  因而从 $r$ 中消去 $\opp{\merid(x_0)}$ 得到 $r':\merid(x_2)=q$，于是可把像定义为 $\tproj{2n}{(x_2,r')}$。
+
+  当 $x_2$ 是 $x_0$ 时，假设为 $r:\merid(x_0)\ct \opp{\merid(x_0)} = q \ct \opp{\merid(x_1)}$。
+  重新排列该等式，得到 $r'':\merid(x_1)=q$，于是可把像定义为 $\tproj{2n}{(x_1,r'')}$。
+
+  最后，当 $x_1$ 与 $x_2$ 都是 $x_0$ 时，只需说明所得 $r'$ 与 $r''$ 相符；这是一个关于路径复合的简单引理。
+  这完成了~\eqref{eq:freudmap} 的定义。
+  为说明它是一族等价，由于“成为等价”是纯命题，且 $x_0:\unit\to X$ 至少是 $(-1)$-连通的，只需假设 $x_1$ 是 $x_0$。
+  在这种情形中，检查上述构造可见，它本质上是消去 $\opp{\merid(x_0)}$ 这一函数的 $2n$-截断，而该函数是等价。
+\end{proof}
+
+除了~\eqref{eq:freudcodeN} 和~\eqref{eq:freudcodeS} 之外，我们还需要从 $\code$ 的构造中提取一些关于它如何作用于路径的信息。
+为此使用如下引理。
+
+\begin{lem}\label{thm:freudlemma}
+  令 $A:\UU$、$B:A\to \UU$、$C:\prd{a:A} B(a)\to\UU$，并给定 $a_1,a_2:A$、$m:a_1=a_2$ 以及 $b:B(a_2)$。
+  则函数
+  \[\transfib{\widehat{C}}{\pairpath(m,t)}{\blank} : C(a_1,\transfib{B}{\opp m}{b}) \to C(a_2,b),\]
+	  其中 $t:\transfib{B}{m}{\transfib{B}{\opp m}{b}} = b$ 是显然的相干路径，$\widehat{C}:(\sm{a:A} B(a)) \to\type$ 是 $C$ 的非柯里化形式；该函数等于由单价性从如下复合得到的等价：
+  \begin{align}
+    C(a_1,\transfib{B}{\opp m}{b})
+    &= \transfib{\lam{a} B(a)\to \UU}{m}{C(a_1)}(b)
+    \tag{by~\eqref{eq:transport-arrow}}\\
+    &= C(a_2,b). \tag{by $\happly(\apd{C}{m},b)$}
+  \end{align}
+\end{lem}
+\begin{proof}
+	  由路径归纳，可假设 $a_2$ 是 $a_1$ 且 $m$ 是 $\refl{a_1}$；此时两个函数都是恒等。
+\end{proof}
+
+应用此引理，取 $A\defeq\susp X$、$B\defeq \lam{y}(\north=y)$、$C\defeq\code$，并取 $a_1\defeq\north$、$a_2\defeq\south$、$m\defeq \merid(x_1)$（其中 $x_1:X$），最后取 $b\defeq q$ 为某条路径 $\north=\south$。
+对 $\susp X$ 归纳的计算规则，把 $\apd{C}{m}$ 识别为以某种方式由单价性和函数外延性构造出的路径。
+\cref{thm:freudlemma} 中描述的第二个函数，本质上是撤销这些单价性和函数外延性的应用，化回我们用 \cref{thm:wedge-connectivity} 定义的特定函数~\eqref{eq:freudmap}。
+因此，\cref{thm:freudlemma} 说明，沿 $\pairpath(q,t)$ 传输本质上会恢复这些函数。
+
+最后，由构造可知，当 $x_1$ 或 $x_2$ 与 $x_0$ 重合且输入位于 $\tproj{2n}{\blank}$ 的像中时，我们更明确地知道这些函数是什么。
+因此，对任意 $x_2:X$，有
+\begin{equation}
+  \transfib{\hat{\code}}{\pairpath(\merid(x_0),t)}{\tproj{2n}{(x_2,r)}}
+  =\tproj{2n}{(x_1,r')}\label{eq:freudcompute1}
+\end{equation}
+其中 $r:\merid(x_2) \ct \opp{\merid(x_0)} = \transfib{B}{\opp{\merid(x_0)}}{q}$ 如前任意，且 $r':\merid(x_2)=q$ 是从 $r$ 得到的：先把其端点识别为 $q \ct \opp{\merid(x_0)}$，再消去 $\opp{\merid(x_0)}$。
+类似地，对任意 $x_1:X$，有
+\begin{equation}
+  \transfib{\hat{\code}}{\pairpath(\merid(x_1),t)}{\tproj{2n}{(x_0,r)}}
+  = \tproj{2n}{(x_1,r'')}\label{eq:freudcompute2}
+\end{equation}
+其中 $r:\merid(x_0) \ct \opp{\merid(x_0)} = \transfib{B}{\opp{\merid(x_1)}}{q}$，且 $r'':\merid(x_1)=q$ 是通过识别其端点并重新排列路径得到的。
+
+\begin{proof}[\cref{thm:freudenthal} 的证明]
+  还需证明对每个 $y:\susp X$ 和 $p:\north=y$，$\code(y,p)$ 都可缩。
+  首先必须选择收缩中心，记为 $c(y,p):\code(y,p)$。
+  这对应于前面证明中函数 $\encode$ 的定义，所以通过传输来定义它。
+  注意，在 $y$ 是 $\north$ 且 $p$ 是 $\refl{\north}$ 的特殊情形中，有
+  \[\code(\north,\refl{\north}) \jdeq \trunc{2n}{\tsm{x:X} (\merid(x) \ct \opp{\merid(x_0)} = \refl{\north})}.\]
+	  因此可取 $c(\north,\refl{\north})\defeq \tproj{2n}{(x_0,\mathsf{rinv}_{\merid(x_0)})}$，其中 $\mathrm{rinv}_q$ 是对任意 $q$ 都有的显然路径 $q\ct\opp q = \refl{}$。
+	  现在可通过对 $p$ 作路径归纳得到 $c:\prd{y:\susp X}{p:\north=y} \code(y,p)$；但下面重要的是，我们也能用传输给出一个具体定义：
+  \[ c(y,p) \defeq \transfib{\hat{\code}}{\pairpath(p,\mathsf{tid}_p)}{c(\north,\refl{\north})}
+  \]
+	  其中 $\hat{\code}: \big(\sm{y:\susp X} (\north=y)\big) \to \type$ 是 \code 的非柯里化版本，$\mathsf{tid}_p:\trans{p}{\refl{}} = p$ 是一个标准引理。
+
+	  接着，必须证明 $\code(y,p)$ 的每个元素都等于 $c(y,p)$。
+	  再次由路径归纳，只需假设 $y$ 是 $\north$ 且 $p$ 是 $\refl{\north}$。
+	  事实上，我们将证明一个更一般的结论：$y$ 是 $\north$ 而 $p$ 任意。
+	  也就是说，要说明对任意 $p:\north=\north$ 和 $d:\code(\north,p)$ 都有 $d = c(\north,p)$。
+	  由于这个等式是 $(2n-1)$-型，可假设 $d$ 形如 $\tproj{2n}{(x_1,r)}$，其中 $x_1:X$ 且 $r:\merid(x_1) \ct \opp{\merid(x_0)} = p$。
+
+	  再作一次路径归纳，可假设 $r$ 是自反性，且 $p$ 是 $\merid(x_1) \ct \opp{\merid(x_0)}$。
+	  （这就是上面把命题推广到任意 $p$ 的原因。）
+	  因此，需要证明
+  \begin{equation}
+    \tproj{2n}{(x_1, \refl{\merid(x_1) \ct \opp{\merid(x_0)}})}
+    \;=\;
+    c\left(\north,\refl{\merid(x_1) \ct \opp{\merid(x_0)}}\right).\label{eq:freudgoal}
+  \end{equation}
+	  按定义，该等式右边是
+  \begin{multline*}
+    \Transfib{\hat{\code}}{\pairpath(\merid(x_1) \ct \opp{\merid(x_0)}, \nameless)}{\tproj{2n}{(x_0,\nameless)}} \\
+    = \transfibf{\hat{\code}}
+    \begin{aligned}[t]
+      \Big(
+      &{\pairpath(\opp{\merid(x_0)}, \nameless)},\\
+      &{\Transfib{\hat{\code}}{\pairpath(\merid(x_1), \nameless)}{\tproj{2n}{(x_0,\nameless)}}}
+      \Big)
+    \end{aligned}
+    \\
+    = \Transfib{\hat{\code}}{\pairpath(\opp{\merid(x_0)}, \nameless)}{\tproj{2n}{(x_1,\nameless)}}
+    = \tproj{2n}{(x_1,\nameless)}
+  \end{multline*}
+	  其中下划线 $\nameless$ 应填入适当的相干路径。
+	  这里第一步是传输的函子性，第二步调用~\eqref{eq:freudcompute2}，第三步调用~\eqref{eq:freudcompute1}（把传输移到另一侧）。
+	  因此得到与~\eqref{eq:freudgoal} 左边相同的第一分量。
+	  我们把验证相干路径全都抵消、从而在第二分量中给出自反性的工作留给读者。
+\end{proof}
+
+% As a corollary, we have the following equivalence.
+
+\begin{cor}[Freudenthal 等价] \label{cor:freudenthal-equiv}
+假设 $X$ 是带点且 $n$-连通的，其中 $n\geq 0$。
+则 $\eqv{\trunc{2n}{X}}{\trunc{2n}{\Omega\susp(X)}}$。
+\end{cor}
+\begin{proof}
+由 \cref{thm:freudenthal}，$\sigma$ 是 $2n$-连通的。由
+\cref{lem:connected-map-equiv-truncation}，它因而在 $2n$-截断上给出等价。
+\end{proof}
+
+\index{encode-decode method|)}%
+
+\index{Freudenthal suspension theorem|)}%
+\index{theorem!Freudenthal suspension|)}%
+
+\index{homotopy!group!of sphere}%
+\index{stability!of homotopy groups of spheres}%
+\index{type!n-sphere@$n$-sphere}%
+Freudenthal 悬挂定理的一个重要推论是，球面的同伦群在某个范围内稳定（即 \cref{tab:homotopy-groups-of-spheres} 中东北到西南方向的对角线）：
+
+\begin{cor}[球面的稳定性] \label{cor:stability-spheres}
+若 $k \le 2n-2$，则 $\pi_{k+1}(S^{n+1}) = \pi_{k}(S^{n})$。
+\end{cor}
+\begin{proof}
+假设 $k \le 2n-2$。
+%
+由 \cref{cor:sn-connected}，$\Sn ^{n}$ 是 $\nminusone$-连通的。因此，由 \cref{cor:freudenthal-equiv}，
+\[
+\trunc{2(n-1)}{\Omega(\susp(\Sn^{n}))} = \trunc{2(n-1)}{\Sn^{n}}.
+\]
+由 \cref{lem:truncation-le}，因为 $k \le 2(n-1)$，对两边应用 $\trunc{k}{\blank}$ 可知该等式在 $k$ 处成立：
+\begin{equation}\label{eq:freudenthal-for-spheres}
+\trunc{k}{\Omega(\susp(\Sn^{n}))} = \trunc{k}{\Sn^{n}}.
+\end{equation}
+%
+于是证明的主要思路如下；我们省略检查这些等价在相应空间的基点上作用适当，以及当
+$k > 0$ 时这些等价保持乘法：
+%
+\begin{align*}
+\pi_{k+1}(\Sn^{n+1}) &\jdeq \trunc{0}{\Omega^{k+1}(\Sn^{n+1})} \\
+                     &\jdeq \trunc{0}{\Omega^k(\Omega(\Sn^{n+1}))} \\
+                     &\jdeq \trunc{0}{\Omega^k(\Omega(\susp(\Sn^{n})))} \\
+                     &= \Omega^k(\trunc{k}{(\Omega(\susp(\Sn^{n})))})
+                     \tag{by \cref{thm:path-truncation}}\\
+                     &= \Omega^k(\trunc{k}{\Sn^{n}})
+                     \tag{by \eqref{eq:freudenthal-for-spheres}}\\
+                     &= \trunc{0}{\Omega^k(\Sn^{n})}
+                     \tag{by \cref{thm:path-truncation}}\\
+                     &\jdeq \pi_k(\Sn^{n}). \qedhere
+\end{align*}
+%
+\end{proof}
+
+这意味着，一旦计算出某条稳定对角线上的一个条目，就知道了该对角线上的全部条目。例如：
+\begin{thm}\label{thm:pinsn}
+$\pi_n(\Sn^n)=\Z$ 对每个 $n\geq 1$.
+\end{thm}
+
+\begin{proof}
+证明对 $n$ 归纳。已经有 $\pi_1(\Sn ^1) = \Z$
+（\cref{cor:pi1s1}）和 $\pi_2(\Sn ^2) = \Z$（\cref{cor:pis2-hopf}）。
+当 $n \ge 2$ 时，$n \le (2n - 2)$。因此，由
+\cref{cor:stability-spheres}，$\pi_{n+1}(S^{n+1}) = \pi_{n}(S^{n})$；这个等价结合归纳假设给出结论。
+\end{proof}
+
+\begin{cor}
+  对任意 $n\ge -1$，$\Sn^{n+1}$ 都不是 $n$-型。
+\end{cor}
+
+\begin{cor}\label{thm:pi3s2}
+  $\pi_3(\Sn^2)=\Z$.
+\end{cor}
+\begin{proof}
+  由 \cref{cor:pis2-hopf}，$\pi_3(\Sn^2) = \pi_3(\Sn^3)$。
+  又由 \cref{thm:pinsn}，$\pi_3(\Sn^3) = \Z$。
+\end{proof}
+
+\section{van Kampen 定理}
+\label{sec:van-kampen}
+
+\index{van Kampen theorem|(}%
+\index{theorem!van Kampen|(}%
+
+\index{fundamental!group}%
+van Kampen 定理计算空间的（同伦）推出的基本群 $\pi_1$。
+传统上，它表述为拓扑空间 $X$ 是两个开子空间 $U$ 与 $V$ 的并；但从同伦理论角度看，这只是保证 $X$ 是 $U$ 与 $V$ 沿其交所作推出的一种方便方式。
+因此，我们将证明一个适用于任意推出的 van Kampen 定理版本。
+
+本节将描述 van Kampen 定理的一个证明，它使用我们在 \cref{sec:pi1-s1-intro} 中用于 $\pi_1(\Sn^1)$ 的同一个编码-解码方法。
+另有一种更偏同伦理论的方法；见 \cref{ex:rezk-vankampen}。
+
+我们需要编码-解码方法的一个更精细版本。
+在 \cref{sec:pi1-s1-intro} 中（以及在 \cref{sec:compute-coprod,sec:compute-nat} 中），我们用它刻画一个（高阶）归纳类型 $W$ 的路径空间，并由此得到环路空间 $\Omega(W)$ 的刻画，进而得到其 0-截断 $\pi_1(W)$ 的刻画。
+在 van Kampen 定理中，我们的目标只是刻画基本群 $\pi_1(W)$，而且没有可用的环路空间或路径空间的显式描述。
+
+事实表明，我们可以把同一技巧直接用于路径纤维化的截断版本，从而不仅刻画基本\emph{群} $\pi_1(W)$，还刻画整个基本\emph{群胚}。
+\index{fundamental!pregroupoid}%
+具体地，对类型 $X$，记 $\Pi_1 X: X\to X\to \type$ 为其恒等类型的 $0$-截断，即 $\Pi_1 X(x,y) \defeq \trunc0{x=y}$。
+注意，我们有诱导出的群胚运算
+\begin{align*}
+  (\blank\ct\blank) &\;:\; \Pi_1X(x,y) \to \Pi_1X(y,z) \to \Pi_1X(x,z)\\
+  \opp{(\blank)} &\;:\; \Pi_1X(x,y) \to \Pi_1X(y,x)\\
+  \refl{x} &\;:\; \Pi_1X(x,x)\\
+  \apfunc{f} &\;:\; \Pi_1X(x,y) \to \Pi_1Y(fx,fy)
+\end{align*}
+并使用与路径上相应运算相同的记号。
+
+\subsection{朴素 van Kampen}
+\label{sec:naive-vankampen}
+
+我们先从一个“朴素”版本的 van Kampen 定理开始；它有用，但不如经典版本有用。
+在 \cref{sec:better-vankampen} 中，我们会把它改进为更有用的版本。
+
+\index{encode-decode method|(}%
+
+给定类型 $A,B,C$ 以及函数 $f:A\to B$ 和 $g:A\to C$，令 $P$ 为它们的推出 $B\sqcup^A C$。
+如 \cref{sec:colimits} 所见，$P$ 是由以下构造子生成的高阶归纳类型：
+\begin{itemize}
+\item $i:B\to P$,
+\item $j:C\to P$，以及
+\item 对所有 $x:A$，一条路径 $k x:ifx = jgx$。
+\end{itemize}
+通过对 $P$ 的双重归纳如下定义 $\code:P\to P\to \type$。
+\begin{itemize}
+\item $\code(ib,ib')$ 是如下序列类型的集合商（见 \cref{sec:set-quotients}）%pair $(\vec a, \vec a', \vec p, \vec q)$
+  \[ (b, p_0, x_1, q_1, y_1, p_1, x_2, q_2, y_2, p_2, \dots, y_n, p_n, b') \]
+	  其中
+  \begin{itemize}
+  \item $n:\mathbb{N}$
+  \item $x_k:A$ 且 $y_k:A$，其中 $0<k \le n$
+  \item 当 $n>0$ 时，$p_0:\Pi_1B(b,f x_1)$ 且 $p_n:\Pi_1B(f y_n, b')$；当 $n=0$ 时，$p_0:\Pi_1B(b,b')$
+  \item $p_k:\Pi_1B(f y_k, fx_{k+1})$，其中 $1\le k < n$
+  \item $q_k:\Pi_1C(gx_k, gy_k)$，其中 $1\le k\le n$
+  \end{itemize}
+  该商由以下等式生成：
+  \begin{align*}
+    (\dots, q_k, y_k, \refl{fy_k}, y_k, q_{k+1},\dots)
+    &= (\dots, q_k\ct q_{k+1},\dots)\\
+    (\dots, p_k, x_k, \refl{gx_k}, x_k, p_{k+1},\dots)
+    &= (\dots, p_k\ct p_{k+1},\dots)
+  \end{align*}
+	  （见下面的 \cref{rmk:naive}）。
+	  我们把把这类序列类型精确定义为归纳类型的工作留给读者。
+\item $\code(jc,jc')$ 完全相同，只是交换 $B$ 与 $C$ 的角色。
+  记号上，我们也相应交换 $x$ 与 $y$、$p$ 与 $q$ 的角色。
+\item $\code(ib,jc)$ 与 $\code(jc,ib)$ 类似，只是奇偶性改变，使得它们从一个类型开始而在另一个类型结束。
+\item 对 $a:A$ 和 $b:B$，我们需要一个等价
+  \begin{equation}
+    \code(ib, ifa) \eqvsym \code(ib,jga).\label{eq:bfa-bga}
+  \end{equation}
+  我们把它定义为由以下两个在序列上定义的函数组成：
+  \begin{align*}
+    (\dots, y_n, p_n,fa) &\mapsto (\dots,y_n,p_n,a,\refl{ga},ga),\\
+    (\dots, x_n, p_n, a, \refl{fa}, fa) &\mapsfrom (\dots, x_n, p_n, ga).
+  \end{align*}
+  容易看出，这两个函数都保持等价关系，因此定义了编码类型上的函数。
+  从左到右再回到左的复合为
+  \[ (\dots, y_n, p_n,fa) \mapsto
+  (\dots,y_n,p_n,a,\refl{ga},a,\refl{fa},fa)
+  \]
+	  它由商的一个生成等式等于恒等。
+	  另一个复合同理。
+	  因此我们定义了等价~\eqref{eq:bfa-bga}。
+\item 类似地，我们需要等价
+  \begin{align*}
+    \code(jc,ifa) &\eqvsym \code(jc,jga)\\
+    \code(ifa,ib)&\eqvsym (jga,ib)\\
+    \code(ifa,jc)&\eqvsym (jga,jc)
+  \end{align*}
+	  它们全都以完全相同的方式定义（后两个是在开头而非末尾加入自反项）。
+\item 最后，我们需要知道，对 $a,a':A$，下图交换：
+  \begin{equation}\label{eq:bfa-bga-comm}
+  \vcenter{\xymatrix{
+      \code(ifa,ifa') \ar[r]\ar[d] &
+      \code(ifa,jga')\ar[d]\\
+      \code(jga,ifa')\ar[r] &
+      \code(jga,jga')
+      }}
+  \end{equation}
+  这就是说，如果我们先在序列开头加入某物，再在末尾加入某物，那么也可以按相反顺序完成。
+\end{itemize}
+
+\begin{rmk}\label{rmk:naive}
+  人们也许会期待在 \code 的定义中看到集合商的一些额外生成等式，例如
+  \begin{align*}
+    (\dots, p_{k-1} \ct fw, x_{k}', q_{k}, \dots) &=
+    (\dots, p_{k-1}, x_{k}, gw \ct q_{k}, \dots)
+    \tag{for $w:\Pi_1A(x_{k},x_{k}')$}\\
+    (\dots, q_k \ct gw, y_k', p_k, \dots) &=
+    (\dots, q_k, y_k, fw \ct p_k, \dots).
+    \tag{for $w:\Pi_1A(y_k, y_k')$}
+  \end{align*}
+	  然而，这些并不必要！
+	  事实上，它们会由对 $w$ 的路径归纳自动推出。
+	  这是“朴素”van Kampen 定理与下一小节将考虑的更精细版本之间的主要区别。
+\end{rmk}
+
+继续下去，我们可以刻画纤维化 $\code$ 中的传输：
+\begin{itemize}
+\item 对 $p:b=_B b'$ 和 $u:P$，有
+  \[ \mathsf{transport}^{b\mapsto \code(u,ib)}(p, (\dots, y_n,p_n,b))
+  = (\dots,y_n,p_n\ct p,b').
+  \]
+\item 对 $q:c=_C c'$ 和 $u:P$，有
+  \[ \mathsf{transport}^{c\mapsto \code(u,jc)}(q, (\dots, x_n,q_n,c))
+  = (\dots,x_n,q_n\ct q,c').
+  \]
+\end{itemize}
+这里我们稍微滥用记号，用同一个名称表示 $X$ 中的路径及其在 $\Pi_1X$ 中的像。
+注意，$\Pi_1X$ 中的传输也由与某条路径（的像）连接给出。
+由此可对 $u$ 归纳证明上述陈述。
+我们还有：
+\begin{itemize}
+\item 对 $a:A$ 和 $u:P$，
+  \[ \mathsf{transport}^{v\mapsto \code(u,v)}(ha, (\dots, y_n,p_n,fa))
+  = (\dots,y_n,p_n,a,\refl{ga},ga).
+  \]
+\end{itemize}
+这本质上由 $\code$ 的定义推出。
+
+我们还构造一个函数
+\[ r : \prd{u:P} \code(u,u) \]
+如下对 $u$ 作归纳：
+\begin{align*}
+  rib &\defeq (b,\refl{b},b)\\
+  rjc &\defeq (c,\refl{c},c)
+\end{align*}
+而对 $rka$，取复合等式
+\begin{align*}
+  (ka,ka)_* (fa,\refl{fa},fa)
+  &= (ga,\refl{ga},a,\refl{fa},a,\refl{ga},ga) \\
+  &= (ga,\refl{ga},ga)
+\end{align*}
+其中第一个等式来自上面对 $\code$ 中传输的观察，第二个等式是定义 $\code$ 时所用集合商关系的一个实例。
+
+现在证明：
+\begin{thm}[朴素 van Kampen 定理]\label{thm:naive-van-kampen}
+  对所有 $u,v:P$，有一个等价
+  \[ \Pi_1P(u,v) \eqvsym \code(u,v). \]
+\end{thm}
+\begin{proof}
+
+为定义函数
+\[ \encode : \Pi_1P(u,v) \to \code(u,v) \]
+只需定义函数 $(u=_P v) \to \code(u,v)$，
+因为 $\code(u,v)$ 是集合。
+我们通过传输来做：
+\[\encode(p) \defeq \mathsf{transport}^{v\mapsto \code(u,v)}(p,r(u)).\]
+现在，为定义
+\[ \decode: \code(u,v) \to \Pi_1P(u,v) \]
+我们照常对 $u,v:P$ 归纳。
+在 $u$ 和 $v$ 的每种情形中，视情况把 $i$ 或 $j$ 应用于所有等式 $p_k$ 与 $q_k$，并在 $P$ 中连接所得结果，同时使用 $h$ 来识别端点。
+例如，当 $u\jdeq ib$ 且 $v\jdeq ib'$ 时，定义
+\begin{narrowmultline}\label{eq:decode}
+ \decode(b, p_0, x_1, q_1, y_1, p_1, \dots, y_n, p_n, b') \defeq\narrowbreak
+ (p_0)\ct h(x_1) \ct j(q_1) \ct \opp{h(y_1)} \ct i(p_1) \ct \cdots \ct \opp{h(y_n)}\ct i(p_n).
+\end{narrowmultline}
+它保持集合商的等价关系以及诸如~\eqref{eq:bfa-bga} 的等价，因为 $h: fi \htpy gj$ 是自然的，且 $f$ 与 $g$ 是函子性的。
+
+照常，为说明复合
+\[ \Pi_1P(u,v) \xrightarrow{\encode} \code(u,v) \xrightarrow{\decode} \Pi_1P(u,v) \]
+是恒等，我们先剥去 0-截断（因为陪域是集合），然后应用路径归纳。
+输入 $\refl{u}$ 被送到 $ru$，它再被送回 $\refl u$（这里还要对 $u$ 进一步归纳以分解 $\decode(ru)$）。
+
+最后，考虑复合
+\[  \code(u,v) \xrightarrow{\decode} \Pi_1P(u,v) \xrightarrow{\encode} \code(u,v). \]
+我们对 $u,v:P$ 作归纳。
+当 $u\jdeq ib$ 且 $v\jdeq ib'$ 时，这个复合为
+%
+\begin{narrowmultline*}
+(b, p_0, x_1, q_1, y_1, p_1, \dots, y_n, p_n, b')
+\narrowbreak
+\begin{aligned}[t]
+  &\mapsto \Big(ip_0\ct hx_1 \ct jq_1 \ct \opp{hy_1} \ct ip_1 \ct \cdots \ct \opp{hy_n}\ct ip_n\Big)_*(rib)\\
+  &= (ip_n)_* \cdots(jq_1)_* (hx_1)_*(ip_0)_*(b,\refl{b},b)\\
+  &= (ip_n)_* \cdots(jq_1)_* (hx_1)_*(b,p_0,ifx_1)\\
+  &= (ip_n)_* \cdots(jq_1)_* (b,p_0,x_1,\refl{gx_1},jgx_1)\\
+  &= (ip_n)_* \cdots (b,p_0,x_1,q_1,jgy_1)\\
+  &= \quad\vdots\\
+  &= (b, p_0, x_1, q_1, y_1, p_1, \dots, y_n, p_n, b').
+\end{aligned}
+\end{narrowmultline*}
+%
+也就是恒等函数。
+（准确地说，这里需要一个隐含的归纳论证。）
+其他三种点情形类似，而路径情形是平凡的，因为所有这些类型都是集合。
+\end{proof}
+
+\index{encode-decode method|)}%
+
+\cref{thm:naive-van-kampen} 允许我们计算许多类型的基本群，只要 $A$ 是集合；
+在这种情况下，每个 $\code(u,v)$ 按定义都是某个\emph{集合}按关系所作的集合商。
+
+\begin{eg}\label{eg:circle}
+  令 $A\defeq \bool$、$B\defeq\unit$ 且 $C\defeq \unit$。
+  则 $P \eqvsym S^1$。
+  检查例如 $\code(i(\ttt),i(\ttt))$ 的定义可见，所有路径都不妨是平凡的，因此唯一的信息在于元素序列 $x_1,y_1,\dots,x_n,y_n: \bool$。
+  此外，如果对某个 $k$ 有 $x_k=y_k$ 或 $y_k=x_{k+1}$，那么集合商关系允许我们删去这两个元素。
+  因此，每个这样的序列都等于一个典范的\emph{既约}序列，其中任意相邻两个元素都不相等。
+  显然，这样的既约序列由其长度（一个自然数 $n$）以及当 $n>1$ 时 $x_1$ 是 $\bfalse$ 还是 $\btrue$ 唯一决定，因为这会唯一决定序列其余部分。
+  当然，这些数据可识别为一个整数，其中 $n$ 是绝对值，而 $x_1$ 编码符号。
+  因此我们重新得到 $\pi_1(S^1)\cong \Z$。
+\end{eg}
+
+由于 \cref{thm:naive-van-kampen} 只断言集合族之间的双射，这个同构 $\pi_1(S^1)\cong \Z$ 也同样只是集合之间的双射。
+不过，我们可以在 $\code$ 上定义连接运算（通过连接序列），并证明 $\encode$ 与 $\decode$ 构成一个保持该结构的同构。
+（用 \cref{cha:category-theory} 的语言说，它们会是“预群胚”。）
+细节留给读者。
+
+\index{fundamental!group|(}%
+
+\begin{eg}\label{eg:suspension}
+  更一般地，令 $B\defeq\unit$ 且 $C\defeq \unit$，而 $A$ 任意，于是 $P$ 是 $A$ 的悬挂。
+  此时路径 $p_k$ 与 $q_k$ 仍然是平凡的，所以路径编码中的唯一信息是元素序列 $x_1,y_1,\dots,x_n,y_n: A$。
+  前两个生成等式说明相邻相等的元素可以抵消，因此可把这个序列看作群中如下形式的词：
+  \[ x_1 y_1^{-1} x_2 y_2^{-1} \cdots x_n y_n^{-1} \]
+	  确实，它看起来类似于 $A$ 上的自由群（或等价地，$\trunc0A$ 上的自由群；见 \cref{thm:freegroup-nonset}），但我们只考虑以非取逆元素开始、在取逆与非取逆元素之间交替、并以取逆元素结束的词。
+	  这实际上把生成元集合的大小减少了一个。
+	  例如，若 $A$ 有一点 $a:A$，则可把 $\pi_1(\susp A)$ 识别为由 $\trunc0A$ 作为生成元、并带有关系 $\tproj0a = e$ 的群；细节见 \cref{ex:vksusppt,ex:vksuspnopt}。
+\end{eg}
+
+\begin{eg}\label{eg:wedge}
+  令 $A\defeq\unit$，而 $B$ 与 $C$ 任意，于是 $f$ 与 $g$ 只是分别为 $B$ 与 $C$ 配备基点，例如 $b$ 与 $c$。
+  那么 $P$ 是 $B$ 与 $C$ 的\emph{楔和} $B\vee C$（带基点空间范畴中的余积）。
+  在这种情形中，平凡的是元素 $x_k$ 与 $y_k$，所以唯一的信息是环路序列 $(p_0,q_1,p_1,\dots,p_n)$，其中 $p_k:\pi_1(B,b)$ 且 $q_k:\pi_1(C,c)$。
+  这类序列模去我们施加的等价关系后，很容易识别为群 $\pi_1(B,b)$ 与 $\pi_1(C,c)$ 的\emph{自由积}的显式描述，如 \cref{sec:free-algebras} 中构造的那样。
+  因此，有 $\pi_1(B\vee C) \cong \pi_1(B) * \pi_1(C)$。
+\end{eg}
+
+\index{fundamental!group|)}%
+
+然而，\cref{thm:naive-van-kampen} 尚未达到完整的经典 van Kampen 定理；后者处理 $A$ 未必是集合的情形，并断言 $\pi_1(B\sqcup^A C) \cong \pi_1(B) *_{\pi_1(A)} \pi_1(C)$（基点来自 $A$）。
+事实上，\cref{thm:naive-van-kampen} 的结论完全没有提及 $\pi_1(A)$；$A$ 中的路径以类型论方式“内置在取商中”，使得显式信息很难提取，因为 $\code(u,v)$ 是一个非集合按关系所作的集合商。
+因此，下一小节将考虑一个更好的 van Kampen 定理版本。
+
+
+\subsection{带一组基点的 van Kampen 定理}
+\label{sec:better-vankampen}
+
+\index{basepoint!set of}%
+我们现在给出的 van Kampen 改进，紧密类似于经典代数拓扑中的相应改进：在那里为 $A$ 配备一个\emph{基点集合 $S$}。
+事实上，对我们的证明而言，并不需要假设这个“基点集合”真的是一个\emph{集合}，它也可以是任意类型；假设 $S$ 是集合的用处只在之后应用该定理进行计算时出现。
+重要的是，$S$ 在 $A$ 的每个连通分支中至少包含一个点。
+在类型论中，我们把这表述为：有一个类型 $S$ 和一个满射函数 $k:S \to A$，即一个 $(-1)$-连通函数。
+如果 $S\jdeq A$ 且 $k$ 是恒等函数，那么就恢复朴素 van Kampen 定理。
+另一个应记在心中的例子是：$A$ 带点且（0-）连通，$k:\unit\to A$ 为该点。由 \cref{thm:minusoneconn-surjective,thm:connected-pointed}，这个映射满射正好等价于 $A$ 是 0-连通的。
+
+令 $A,B,C,f,g,P,i,j,h$ 如上一节。
+现在，给定满射 $k:S\to A$，我们定义一个辅助类型来提高 $k$ 的连通性。
+令 $T$ 为由以下构造子生成的高阶归纳类型：
+\begin{itemize}
+\item 一个函数 $\ell:S\to T$，以及
+\item 对每个 $s,s':S$，一个函数 $m:(\id[A]{ks}{ks'}) \to (\id[T]{\ell s}{\ell s'})$。
+\end{itemize}
+显然有一个诱导函数 $\kbar:T\to A$，满足 $\kbar \ell = k$，并且任意 $p:ks=ks'$ 等于复合 $ks = \kbar \ell s \overset{\kbar m p}{=} \kbar \ell s' = k s'$。
+
+\begin{lem}\label{thm:kbar}
+  $\kbar$ 是 0-连通的。
+\end{lem}
+\begin{proof}
+  必须证明，对所有 $a:A$，类型 $\sm{t:T}(\kbar t = a)$ 的 0-截断是可缩的。
+  由于可缩性是纯命题且 $k$ 是 $(-1)$-连通的，我们可以假设 $a=ks$，其中 $s:S$。
+  现在可取收缩中心为 $\tproj0{(\ell s,q)}$，其中 $q$ 是等式 $\kbar\ell s = k s$。
+
+  还需证明，对任意 $\phi:\trunc0{\sm{t:T} (\kbar t = ks)}$ 都有 $\phi = \tproj0{(\ell s,q)}$。
+  由于后者是纯命题，特别是集合，我们可以假设 $\phi=\tproj0{(t,p)}$，其中 $t:T$ 且 $p:\kbar t = ks$。
+
+  现在可对 $t:T$ 作归纳。
+  若 $t\jdeq\ell s'$，则 $ks' = \kbar \ell s' \overset{p}{=} ks$ 通过 $m$ 给出等式 $\ell s = \ell s'$。
+  因而由 $\kbar$ 的定义和同伦纤维中的等式，我们得到等式 $(ks',p) = (ks,q)$，从而有 $\tproj0{(ks',p)} = \tproj0{(ks,q)}$。
+  接下来必须说明，当 $t$ 沿 $m$ 变化时，这些等式相容。
+  但它们是集合（即 $\trunc0{\sm{t:T} (\kbar t = ks)}$）中的等式，因此这是自动的。
+\end{proof}
+
+\begin{rmk}
+  \index{kernel!pair}%
+  $T$ 可看作 $k$ 的“核对”的（同伦）余等化子。
+  如果 $S$ 与 $A$ 都是集合，那么 $k$ 的 $(-1)$-连通性会蕴含 $A$ 是这个余等化子的 $0$-截断（见 \cref{cha:set-math}）。
+  对一般类型，高阶拓扑斯理论提示，$k$ 的 $(-1)$-连通性应当转而蕴含 $A$ 是 $k$ 的“单纯核”的余极限（又称“几何实现”）。
+  \index{.infinity1-topos@$(\infty,1)$-topos}%
+  \index{geometric realization}%
+  \index{simplicial!kernel}%
+  \index{kernel!simplicial}%
+  类型 $T$ 是这个单纯核的“1-骨架”的余极限，因此它把 $k$ 的连通性提高 $1$ 是合理的。
+  更一般地，可以预期 $n$-骨架\index{skeleton!of a CW-complex}的余极限会把连通性提高 $n$。
+\end{rmk}
+
+\index{encode-decode method|(}%
+
+现在通过如下双重归纳定义 $\code:P\to P\to \type$：
+\begin{itemize}
+\item $\code(ib,ib')$ 现在是如下序列类型的集合商：
+  \[ (b, p_0, x_1, q_1, y_1, p_1, x_2, q_2, y_2, p_2, \dots, y_n, p_n, b') \]
+  其中
+  \begin{itemize}
+  \item $n:\mathbb{N}$,
+  \item $x_k:S$ 且 $y_k:S$，其中 $0<k \le n$,
+  \item 当 $n>0$ 时，$p_0:\Pi_1B(b,f k x_1)$ 且 $p_n:\Pi_1B(f k y_n, b')$；当 $n=0$ 时，$p_0:\Pi_1B(b,b')$,
+  \item $p_k:\Pi_1B(fk y_k, fkx_{k+1})$，其中 $1\le k < n$,
+  \item $q_k:\Pi_1C(gkx_k, gky_k)$，其中 $1\le k\le n$.
+  \end{itemize}
+  该商由以下等式生成（见 \cref{rmk:naive}）：
+  \begin{align*}
+    (\dots, q_k, y_k, \refl{fy_k}, y_k, q_{k+1},\dots)
+    &= (\dots, q_k\ct q_{k+1},\dots)\\
+    (\dots, p_k, x_k, \refl{gx_k}, x_k, p_{k+1},\dots)
+    &= (\dots, p_k\ct p_{k+1},\dots)\\
+    (\dots, p_{k-1} \ct fw, x_{k}', q_{k}, \dots) &=
+    (\dots, p_{k-1}, x_{k}, gw \ct q_{k}, \dots)
+    \tag{for $w:\Pi_1A(kx_{k},kx_{k}')$}\\
+    (\dots, q_k \ct gw, y_k', p_k, \dots) &=
+    (\dots, q_k, y_k, fw \ct p_k, \dots).
+    \tag{for $w:\Pi_1A(ky_k, ky_k')$}
+  \end{align*}
+  下面会用到 $\decode$ 在这类序列上的定义：它与之前一样，把所有路径 $p_k$ 与 $q_k$ 以及若干 $h$ 的实例连接起来，给出 $\Pi_1P(ifb,ifb')$ 的一个元素；参见~\eqref{eq:decode}。
+  与之前一样，其他三种端点情形几乎完全相同。
+\item 对 $a:A$ 和 $b:B$，我们需要一个等价
+  \begin{equation}
+    \code(ib, ifa) \eqvsym \code(ib,jga).\label{eq:bfa-bga2}
+  \end{equation}
+  由于 $\code$ 取值于集合，由 \cref{thm:kbar} 可假设 $a=\kbar t$，其中 $t:T$。
+  接着可对 $t$ 作归纳。
+  若 $t\jdeq \ell s$，其中 $s:S$，则如 \cref{sec:naive-vankampen} 中那样定义~\eqref{eq:bfa-bga2}：
+  \begin{align*}
+    (\dots, y_n, p_n,fks) &\mapsto (\dots,y_n,p_n,s,\refl{gks},gks),\\
+    (\dots, x_n, p_n, s, \refl{fks}, fks) &\mapsfrom (\dots, x_n, p_n, gks).
+  \end{align*}
+  它们保持等价关系，并且与之前一样定义拟逆。
+  现在假设 $t$ 沿 $m_{s,s'}(w)$ 变化，其中 $w:ks=ks'$；我们必须说明~\eqref{eq:bfa-bga2} 保持沿 $\kbar mw$ 的传输。
+  由 $\kbar$ 的定义，这本质上归结为沿 $w$ 本身的传输。
+  由路径类型中传输的刻画，我们需要证明的是
+  \[ w_*(\dots, y_n, p_n,fks) = (\dots,y_n, p_n \ct fw, fks') \]
+  在~\eqref{eq:bfa-bga2} 下被映到
+  \[ w_*(\dots,y_n,p_n,s,\refl{gks},gks) = (\dots, y_n, p_n, s, \refl{gks} \ct gw, gks') \]
+  但这直接来自我们在定义 \code 的集合商关系时加入的新生成元。
+\item 其他三个所需等价类似定义。
+\item 最后，由于交换性~\eqref{eq:bfa-bga-comm} 是纯命题，由 $k$ 的 $(-1)$-连通性可假设 $a=ks$ 且 $a'=ks'$，此时它与之前完全一样成立。
+\end{itemize}
+
+\begin{thm}[带一组基点的 van Kampen]\label{thm:van-Kampen}
+  对所有 $u,v:P$，有一个等价
+  \[ \Pi_1P(u,v) \eqvsym \code(u,v). \]
+  其中 \code 如本节所定义。
+\end{thm}
+
+\begin{proof}
+  基本与之前相同。
+  为说明 $\decode$ 保持商关系的新生成元，我们使用 $h$ 的自然性。
+  为说明 $\decode$ 保持诸如~\eqref{eq:bfa-bga2} 的等价，需要对 $\kbar$ 和 $T$ 归纳，以便把这些等价展开为其定义；随后这又只是 $f$ 与 $g$ 的函子性。
+  其余部分很容易。
+  特别地，对 $\encode\circ\decode$ 不需要额外论证，因为目标是在集合中证明等式，所以 $h$ 的情形是平凡的。
+\end{proof}
+
+\index{encode-decode method|)}%
+
+\index{fundamental!group|(}%
+\cref{thm:van-Kampen} 允许我们计算空间~$A$ 的基本群，
+即使 $A$ 不是集合也可以，只要 $S$ 是集合；在这种情况下，
+每个 $\code(u,v)$ 按定义都是某个\emph{集合}按关系所作的集合商。
+在这一点上，它改进了
+\cref{thm:naive-van-kampen}.
+
+\begin{eg}\label{eg:clvk}
+  假设 $S\defeq \unit$，于是 $A$ 有基点 $a \defeq k(\ttt)$ 且是连通的。
+  那么推出中的环路编码可识别为 $\pi_1(B,f(a))$ 与 $\pi_1(C,g(a))$ 中环路的交错序列，并模去一个等价关系；该关系允许我们把 $\pi_1(A,a)$ 的元素在两侧之间滑动（分别先作用 $f$ 与 $g$）。
+  因此，$\pi_1(P)$ 可识别为\emph{带合并的自由积}
+  \index{amalgamated free product}%
+  \index{free!product!amalgamated}%
+  $\pi_1(B) *_{\pi_1(A)} \pi_1(C)$（群范畴中的推出），如 \cref{sec:free-algebras} 中构造的那样。
+  当 $B$ 与 $C$ 是 $P$ 的开子空间且 $A$ 是二者交时，这大概就是 van Kampen 定理最经典的版本。
+\end{eg}
+
+\begin{eg}\label{eg:cofiber}
+  \index{cofiber}
+  作为 \cref{eg:clvk} 的一个特例，再假设 $C\defeq\unit$，于是 $P$ 是余纤维 $B/A$。
+  此时 $C$ 中每个环路都等于自反性，所以路径编码上的关系允许我们把所有序列折叠为 $B$ 中的单个环路。
+  额外关系要求，在左侧、右侧或中间乘以 $\pi_1(A)$ 像中的元素等于恒等元。
+  因此可把 $\pi_1(B/A)$ 识别为群 $\pi_1(B)$ 对由 $\pi_1(A)$ 的像生成的正规子群所作的商。
+\end{eg}
+
+\begin{eg}\label{eg:torus}
+  \index{torus}
+  作为 \cref{eg:cofiber} 的进一步特例，令 $B\defeq S^1 \vee S^1$，$A\defeq S^1$，并令 $f:A\to B$ 选出复合环路 $p \ct q \ct \opp p \ct \opp q$，其中 $p$ 与 $q$ 是构成 $B$ 的两个 $S^1$ 副本中的生成环路。
+  那么 $P$ 是环面 $T^2$ 的一个呈示。
+  确实，利用某个特定环路上的锥，不难把 $P$ 识别为 \cref{sec:hubs-spokes} 中描述的 $T^2$ 的呈示。
+  因此，$\pi_1(T^2)$ 是双生成元自由群\index{generator!of a group}（即 $\pi_1(B)$）对关系 $p \ct q \ct \opp p \ct \opp q = 1$ 所作的商。
+  这显然给出双生成元自由\emph{阿贝尔}\index{group!abelian}群，即 $\Z\times\Z$。
+\end{eg}
+
+
+\begin{eg}
+  \index{CW complex}
+  \index{hub and spoke}
+  更一般地，如 \cref{sec:hubs-spokes} 所述，任意 CW 复形都可通过反复对球面“添锥”得到。
+  也就是说，我们从一个点（“0-胞腔”）的集合 $X_0$ 开始，它是该 CW 复形的“0-骨架”。
+  取推出
+  \begin{equation*}
+    \vcenter{\xymatrix{
+        S_1 \times \Sn^0\ar[r]^-{f_1}\ar[d] &
+        X_0\ar[d]\\
+        \unit \ar[r] &
+        X_1
+      }}
+  \end{equation*}
+  其中 $S_1$ 是某个 1-胞腔的集合，$f_1$ 是某族“贴映射”；由此得到“1-骨架”\index{skeleton!of a CW-complex} $X_1$。
+  \index{attaching map}%
+  然后取推出
+  \begin{equation*}
+    \vcenter{\xymatrix{
+        S_2 \times \Sn^1\ar[r]^{f_2}\ar[d] &
+        X_1\ar[d]\\
+        \unit \ar[r] &
+        X_2
+      }}
+  \end{equation*}
+  其中 $S_2$ 是某个 2-胞腔的集合，$f_2$ 是某族贴映射；由此得到 2-骨架 $X_2$，如此继续。
+  每个推出的基本群都可由 van Kampen 定理计算：得到的群由来自 1-骨架的生成元和来自 $S_2$ 与 $f_2$ 的关系来呈示。
+  这一阶段之后的推出不会改变基本群，因为当 $n>1$ 时 $\pi_1(\Sn^n)$ 平凡（见 \cref{sec:pik-le-n}）。
+\end{eg}
+
+
+\begin{eg}\label{eg:kg1}
+  特别地，假设给定一个（集合）群 $G = \langle X \mid R \rangle$ 的任意呈示\index{presentation!of a group}，其中 $X$ 是生成元集合，$R$ 是这些生成元上的词的集合\index{generator!of a group}。
+  令 $B\defeq \bigvee_X S^1$ 且 $A\defeq \bigvee_R S^1$，并令 $f:A\to B$ 把每个 $S^1$ 副本送到 $B$ 中生成环路上的相应词。
+  于是 $\pi_1(P) \cong G$；因此我们构造了一个基本群为 $G$ 的连通类型。
+  由于任意群都有呈示，任意群都是某个类型的基本群。
+  若对这样一个类型作 1-截断，就得到一个唯一非平凡同伦群为 $G$ 的类型；这称为 \define{Eilenberg--Mac Lane 空间} $K(G,1)$.%
+  \indexdef{Eilenberg--Mac Lane space}%
+\end{eg}
+
+\index{fundamental!group|)}%
+
+\index{van Kampen theorem|)}%
+\index{theorem!van Kampen|)}%
+
+\section{Whitehead 定理与 Whitehead 原理}
+\label{sec:whitehead}
+
+在经典同伦理论中，若映射 $f:A\to B$ 对 $A$ 中所有点 $a$ 都诱导同构 $\pi_n(A,a) \cong \pi_n(B,f(a))$（并且还诱导同构 $\pi_0(A)\cong\pi_0(B)$），则只要空间 $A$ 与 $B$ 行为良好（例如具有 CW 复形的同伦型），$f$ 必然是同伦等价。
+\index{theorem!Whitehead's}%
+\index{Whitehead's!theorem}%
+这称为 \emph{Whitehead 定理}。事实上，那些使 Whitehead 定理失效的“病态”空间在类型论中是不可见的。粗略地说，行为良好的拓扑空间足以呈现 $\infty$-群胚，%
+\index{.infinity-groupoid@$\infty$-groupoid}
+而同伦类型论直接处理 $\infty$-群胚，而不是实际的拓扑空间。因此，人们可能会期待 Whitehead 定理在单价基础中成立。
+
+然而，事实\emph{并非}如此：Whitehead 定理不可证明。事实上，已知有一些类型论模型使它不成立，虽然其原因与病态拓扑空间中的失效原因完全不同。这些模型是“非超完备 $\infty$-拓扑斯”
+\index{.infinity1-topos@$(\infty,1)$-topos}%
+\index{.infinity1-topos@$(\infty,1)$-topos!non-hypercomplete}%
+（见~\cite{lurie:higher-topoi}）；粗略地说，它们由 $\infty$ 维基空间上的 $\infty$-群胚层组成。
+
+\index{axiom!Whitehead's principle|(}%
+\index{Whitehead's!principle|(}%
+
+因此，从基础的角度看，我们可以把 \emph{Whitehead 原理}称作一种“经典性公理”，类似于 \LEM{} 和 \choice{}。它可以一致地作为假设加入，但它不是由计算动机驱动的类型论的一部分，也不在所有自然模型中成立。不过，在集合论基础中工作时，这个原理是不可见的：在一个用集合构造 $\infty$-群胚的世界中（使用拓扑空间、单纯集或其他此类模型），它不可能失效。
+
+这也许看起来奇怪，但其实并不意外。同伦类型论是同伦型的\emph{抽象}理论，而集合论中的拓扑空间或单纯集的同伦理论是这个理论的\emph{具体}模型，就像整数是环的抽象理论的一个具体模型一样。任何具体模型都预期会有一些并非对应抽象理论所固有的特殊性质，但我们有时可能希望把它们作为额外公理来假设（例如，整数是主理想整环，但并非所有环都是）。
+
+描述类型论的各种模型超出了本书范围，所以我们不会解释 Whitehead 原理如何在其中一些模型中失效。不过，我们可以用对 $n$ 的“向下”归纳证明，只要涉及的类型对某个有限 $n$ 是 $n$-截断的，它就成立。这个结果本身很有意思（例如，它蕴含 Eilenberg--Mac Lane 空间的本质唯一性）；其证明也希望能给出一些直观解释，说明为什么没有截断假设时我们不能指望证明类似定理。
+
+我们从 \cref{thm:mono-surj-equiv} 的如下变体开始；它最终会给出截断 Whitehead 原理证明中的归纳步骤。它可看作经典命题“全忠实且本质满的函子是范畴等价”的类型论式、$\infty$-群胚式版本。
+
+\begin{thm}\label{thm:whitehead0}
+  假设 $f:A\to B$ 是一个函数，使得
+  \begin{enumerate}
+  \item $\trunc0 f : \trunc0 A \to \trunc0 B$ 是满射，且\label{item:whitehead01}
+  \item 对任意 $x,y:A$，函数 $\apfunc f : (\id[A]xy) \to (\id[B]{f(x)}{f(y)})$ 是等价。\label{item:whitehead02}
+  \end{enumerate}
+  则该函数是等价。
+\end{thm}
+\begin{proof}
+  注意，~\ref{item:whitehead02} 正是说 $f$ 是嵌入；参见 \cref{sec:mono-surj}。
+  因此，由 \cref{thm:mono-surj-equiv}，只需证明 $f$ 是满射，即对任意 $b:B$ 有 $\trunc{-1}{\hfib f b}$。
+  给定 $b$；由于 $\trunc0 f$ 是满射，仅存在 $a:A$ 使得 $\trunc 0 f(\tproj0a) = \tproj0b$。
+  又因为目标是纯命题，我们可以假设给定这样的 $a$。
+  于是有 $\tproj0{f(a)} = \trunc 0 f(\tproj0a) =\tproj0b$，从而 $\trunc{-1}{f(a)=b}$。
+  再次由于目标仍是纯命题，我们可以假设 $f(a)=b$。
+  因而 $\hfib f b$ 有居留元，所以仅有居留元。
+\end{proof}
+
+由于同伦群是环路空间\index{loop space}的截断，而不是路径空间的截断，我们需要把这个定理改写为关于环路空间的形式。回忆 \cref{def:loopfunctor} 中的映射 $\Omega f$。
+
+\begin{cor}\label{thm:whitehead1}
+  假设 $f:A\to B$ 是一个函数，使得
+  \begin{enumerate}
+  \item $\trunc0 f : \trunc0 A \to \trunc0 B$ 是双射，且
+  \item 对任意 $x:A$，函数 $\Omega f : \Omega(A,x) \to \Omega(B,f(x))$ 是等价。
+  \end{enumerate}
+  则 $f$ 是等价。
+\end{cor}
+\begin{proof}
+  由 \cref{thm:whitehead0}，只需证明对任意 $x,y:A$，$\apfunc f : (\id[A]xy) \to (\id[B]{f(x)}{f(y)})$ 是等价。
+  又由 \cref{thm:equiv-inhabcod}，我们可以假设 $\id[B]{f(x)}{f(y)}$。
+  特别地，$\tproj0{f(x)} = \tproj0{f(y)}$；因此由于 $\trunc0 f$ 是等价，我们有 $\tproj0 x = \tproj0y$，从而 $\tproj{-1}{x=y}$。
+  由于我们要证明的是纯命题（即 $\apfunc f$ 是等价），可以假设给定 $p:x=y$。
+  但现在下列方块在同伦意义下交换：
+  \begin{equation*}
+  \vcenter{\xymatrix@C=3pc{
+      \Omega(A,x)\ar[r]^-{\blank\ct p}\ar[d]_{\Omega f} &
+      (\id[A]xy) \ar[d]^{\apfunc f}\\
+      \Omega(B,f(x))\ar[r]_-{\blank\ct f(p)} &
+      (\id[B]{f(x)}{f(y)}).
+      }}
+  \end{equation*}
+  上、下两条映射都是等价，左侧映射由假设也是等价。
+  因此，由二出三性质，右侧映射也是等价。
+\end{proof}
+
+现在我们可以证明截断的 Whitehead 原理。
+
+\begin{thm}\label{thm:whiteheadn}
+  假设 $A$ 与 $B$ 是 $n$-型，且 $f:A\to B$ 满足
+  \begin{enumerate}
+  \item $\trunc0f:\trunc0A \to \trunc0B$ 是双射，且\label{item:wh0}
+  \item 对所有 $k\ge 1$ 和所有 $x:A$，$\pi_k(f):\pi_k(A,x) \to \pi_k(B,f(x))$ 是双射。\label{item:whk}
+  \end{enumerate}
+  则 $f$ 是等价。
+\end{thm}
+
+\noindent
+条件~\ref{item:wh0} 几乎就是 $k=0$ 时的~\ref{item:whk}，只是不涉及任何基点 $x:A$。
+
+\begin{proof}
+  我们对 $n$ 归纳。
+  当 $n=-2$ 时，陈述平凡。
+  因此，假设它对 $n$-型之间的所有函数成立，并令 $A$ 与 $B$ 是 $(n+1)$-型，$f:A\to B$ 如上。
+  \cref{thm:whitehead1} 的第一个条件由假设成立，所以只需证明对任意 $x:A$，函数 $\Omega f: \Omega(A,x) \to \Omega(B,f(x))$ 是等价。
+
+  由于 $\Omega(A,x)$ 与 $\Omega(B,f(x))$ 是 $n$-型，我们可以应用归纳假设。
+  需要检查 $\trunc 0{\Omega f}$ 是双射，并且对所有 $k\geq1$ 与 $p : x = x$，映射 $\pi_k(\Omega f):\pi_k(x = x,p) \to \pi_k(f(x) = f(x),\Omega f(p))$ 是双射。
+  第一个陈述由假设成立，因为 $\trunc 0{\Omega f} \jdeq \pi_1(f)$。
+  为证明第二个陈述，我们先将它一般化：对所有 $y : A$ 和 $q : x = y$，证明有 $\pi_k(\apfunc f):\pi_k(x = y,q) \to \pi_k(f(x) = f(y),\apfunc f(q))$。
+  这会推出所需陈述，因为当 $y\defeq x$ 时，在识别基点 $\Omega f(p)=\apfunc f(p)$ 后，有 $\pi_k(\Omega f)=\pi_k(\apfunc f)$。
+  为证明这个一般化，由路径归纳，只需在 $q$ 是 $\refl{a}$ 时证明。
+  在这种情形下，我们有 $\pi_k(\apfunc f) = \pi_k(\Omega f) = \pi_{k+1}(f)$，而 $\pi_{k+1}(f)$ 由原假设是双射。
+\end{proof}
+
+注意，如果 $A$ 与 $B$ 对任何有限 $n$ 都不是 $n$-型，那么这个归纳就无从开始。
+
+\begin{cor}\label{thm:whitehead-contr}
+  如果 $A$ 是 $0$-连通的 $n$-型，且对所有 $k$ 和 $a:A$ 都有 $\pi_k(A,a)=0$，则 $A$ 可缩。
+\end{cor}
+\begin{proof}
+  对映射 $A\to\unit$ 应用 \cref{thm:whiteheadn}。
+\end{proof}
+
+作为一个应用，我们可以推出 \cref{thm:conn-pik} 的逆命题。
+
+\begin{cor}\label{thm:pik-conn}
+  对 $n\ge 0$，映射 $f:A\to B$ 是 $n$-连通的，当且仅当以下条件全都成立：
+  \begin{enumerate}
+  \item $\trunc0f:\trunc0A \to \trunc0B$ 是同构。
+  \item 对任意 $a:A$ 和 $k\le n$，映射 $\pi_k(f):\pi_k(A,a) \to \pi_k(B,f(a))$ 是同构。
+  \item 对任意 $a:A$，映射 $\pi_{n+1}(f):\pi_{n+1}(A,a) \to \pi_{n+1}(B,f(a))$ 是满射。
+  \end{enumerate}
+\end{cor}
+\begin{proof}
+  “仅当”方向是 \cref{thm:conn-pik}。
+  反过来，由纤维化的长正合序列（\cref{thm:les}），
+  \index{sequence!exact}%
+  假设蕴含对所有 $k\le n$ 和 $a:A$，$\pi_k(\hfib f {f(a)})=0$，并且 $\trunc 0{\hfib f{f(a)}}$ 可缩。
+  由于 $k\le n$ 时 $\pi_k(\hfib f {f(a)}) = \pi_k(\trunc n{\hfib f{f(a)}})$，且 $\trunc n{\hfib f{f(a)}}$ 是 $n$-连通的，由 \cref{thm:whitehead-contr}，它对任意 $a$ 可缩。
+
+  剩下要证明，对未必形如 $f(a)$ 的 $b:B$，$\trunc n{\hfib f{b}}$ 也可缩。
+  不过，由假设，存在 $x:\trunc0A$ 使得 $\tproj 0b = \trunc0f(x)$。
+  由于可缩性是纯命题，我们可以假设 $x$ 形如 $\tproj0a$，其中 $a:A$；此时 $\tproj 0 b = \trunc0f(\tproj0a) = \tproj0{f(a)}$，因而 $\trunc{-1}{b=f(a)}$。
+  再次由于可缩性是纯命题，我们可以假设 $b=f(a)$，结论随之成立。
+\end{proof}
+
+若映射 $f$ 使得 $\trunc0f$ 是双射，且对所有 $k$，$\pi_k(f)$ 都是双射，则称该映射为\define{$\infty$-连通的}%
+\indexdef{function!.infinity-connected@$\infty$-connected}%
+\indexdef{.infinity-connected function@$\infty$-connected function}
+或称为\define{弱等价}。%
+\indexdef{equivalence!weak}%
+\indexdef{weak equivalence!of types}
+这等价于要求 $f$ 对所有 $n$ 都是 $n$-连通的。类型 $Z$ 称为\define{$\infty$-截断的}%
+\indexdef{type!.infinity-truncated@$\infty$-truncated}%
+\indexdef{.infinity-truncated type@$\infty$-truncated type}
+或\define{超完备的}%
+\indexdef{type!hypercomplete}%
+\indexdef{hypercomplete type}
+如果诱导映射
+\[(\blank\circ f):(B\to Z) \to (A\to Z)\]
+在 $f$ 是 $\infty$-连通时总是等价，也就是说，如果在 $Z$ 看来每个 $\infty$-连通映射都是等价。
+\indexdef{axiom!Whitehead's principle}%
+因此，如果我们想把 Whitehead 原理作为公理来假设，可以使用以下两个等价形式中的任意一个。
+\begin{itemize}
+\item 每个 $\infty$-连通函数都是等价。
+\item 每个类型都是 $\infty$-截断的。
+\end{itemize}
+在高阶拓扑斯模型中，
+\index{.infinity1-topos@$(\infty,1)$-topos}%
+$\infty$-截断类型在 \cref{sec:modalities} 的意义下构成一个反射子宇宙（$(\infty,1)$-拓扑斯的“超完备化”），但我们不知道这在一般情况下是否成立。
+
+\index{axiom!Whitehead's principle|)}%
+\index{Whitehead's!principle|)}%
+
+也许并不显然是否\emph{存在}对任何 $n$ 都不是 $n$-型的类型，但事实上确实存在。在经典同伦理论中，任意 $n\ge 2$ 的 $\Sn^n$ 都有这个性质。我们尚未在同伦类型论中证明这一事实，但还有其他类型可以证明具有“无限截断层级”。
+
+\begin{eg}
+  假设有 $B:\nat\to\type$，使得对每个 $n$，类型 $B(n)$ 包含一个不等于 $n$ 重自反的 $n$-环路\index{loop!n-@$n$-}，例如 $p_n:\Omega^n(B(n),b_n)$ 且 $p_n \neq \refl{b_n}^n$。
+  （例如，可以定义 $B(n)\defeq \Sn^n$，并令 $p_n$ 为同构 $\pi_n(\Sn^n)\cong \Z$ 下 $1:\Z$ 的像。）
+  考虑 $C\defeq \prd{n:\nat} B(n)$，其中点 $c:C$ 定义为 $c(n)\defeq b_n$。
+  由于环路空间与积交换，对任意 $m$ 我们有
+  \[\eqvspaced{\Omega^m (C,c)}{\prd{n:\nat}\Omega^m(B(n),b_n)}.\]
+  在这个等价下，$\refl{c}^m$ 对应于函数 $(n\mapsto \refl{b_n}^m)$。
+  现在在右侧类型中定义 $q_m$：
+  \[ q_m(n) \defeq
+  \begin{cases}
+    p_n &\quad m=n\\
+    \refl{b_n}^m &\quad m\neq n.
+  \end{cases}
+  \]
+  如果 $q_m = (n\mapsto \refl{b_n}^m)$，则会有 $p_n = \refl{b_n}^n$，但事实并非如此。
+  因此，$q_m \neq (n\mapsto \refl{b_n}^m)$，所以 $\Omega^m(C,c)$ 中有一个点不等于 $\refl{c}^m$。
+  因而对任意 $m:\nat$，$C$ 都不是 $m$-型。
+\end{eg}
+
+我们预期还可以利用宇宙 $\UU$ 本身包含所有 $n$ 的 $\Sn^n$ 等高阶归纳类型这一事实，证明 \UU 对任意 $n$ 都不是 $n$-型。不过，这一点尚未完成。
+
+\section{编码-解码方法的一般表述}
+\label{sec:general-encode-decode}
+
+\indexdef{encode-decode method}
+
+我们已经使用编码-解码方法刻画了多种类型的路径空间，包括余积（\cref{thm:path-coprod}）、自然数（\cref{thm:path-nat}）、截断（\cref{thm:path-truncation}）、圆（\cref{{cor:omega-s1}}）、悬挂（\cref{thm:freudenthal}）和推出（\cref{thm:van-Kampen}）。本章引言中提到的许多其他定理的证明也使用了这一技巧的变体，例如 $\pi_n(\Sn^n)$ 的直接证明、Blakers--Massey 定理以及 Eilenberg--Mac Lane 空间的构造。
+虽然很想把这个方法抽象成一个引理，但这并不容易，因为不同问题需要略有差异的变体。例如，同一种方法的不同变体可以用来刻画环路空间（如 \cref{thm:path-coprod,cor:omega-s1}）或整个路径空间（如 \cref{thm:path-nat}），可以给出环路空间（例如 $\Omega^1(\Sn ^1)$）的完整刻画，也可以只刻画它的某个截断（例如 van Kampen），还可以用于计算同伦群或证明某个映射是 $n$-连通的（例如 Freudenthal 和 Blakers--Massey）。
+
+不过，我们可以为这个方法的若干特定变体陈述引理。这些引理的证明几乎是平凡的；重点在于通过一般表述澄清这个方法。最简单的情形，是用编码-解码方法刻画一个类型的环路空间，如 \cref{thm:path-coprod} 和 \cref{{cor:omega-s1}} 中所做的那样。
+
+\begin{lem}[环路空间的编码-解码]\label{lem:encode-decode-loop}
+  \index{loop space}%
+给定带点类型 $(A,a_0)$ 和纤维化
+$\code : A \to \type$，如果
+\begin{enumerate}
+\item $c_0 : \code(a_0)$,\label{item:ed1}
+\item $\decode : \prd{x:A} \code(x) \to (\id{a_0}{x})$,\label{item:ed2}
+\item 对所有 $c : \code(a_0)$，\id{\transfib{\code}{\decode(c)}{c_0}}{c}，且\label{item:ed3}
+\item $\id{\decode(c_0)}{\refl{}}$,\label{item:ed4}
+\end{enumerate}
+则 $(\id{a_0}{a_0})$ 等价于 $\code(a_0)$。
+\end{lem}
+
+\begin{proof}
+定义
+$\encode : \prd{x:A} (\id{a_0}{x}) \to \code(x)$ 为
+\[
+\encode_x(\alpha) = \transfib{\code}{\alpha}{c_0}.
+\]
+我们证明 $\encode_{a_0}$ 与 $\decode_{a_0}$ 是拟逆。复合 $\encode_{a_0} \circ \decode_{a_0}$ 由假设~\ref{item:ed3} 立即得到。对另一个复合，我们证明
+\[
+\prd{x:A}{p : \id{a_0}{x}} \id{\decode_{x} (\encode_{x} p)}{p}.
+\]
+由路径归纳，只需证明
+$\id{{\decode_{{a_0}} (\encode_{{a_o}} \refl{})}}{\refl{}}$.
+化简 $\mathsf{transport}$ 后，只需证明
+$\id{{\decode_{{a_0}} (c_0)}}{\refl{}}$，这正是假设~\ref{item:ed4}。
+\end{proof}
+
+如果需要 $(\id{a_0}{\blank})$ 与 $\code$ 之间的逐纤维等价，只需把条件 (iii) 加强为
+\[
+\prd{x:A}{c : \code(x)} \id{\encode_{x}(\decode_{x}(c))}{c}.
+\]
+然而，为了计算环路空间（例如 $\Omega(\Sn ^1)$），这个更强假设并不必要。
+
+另一个在计算同伦群时常出现的变体，是刻画环路空间的截断：
+
+\begin{lem}[环路空间截断的编码-解码]
+假设有带点类型 $(A,a_0)$ 和纤维化
+$\code : A \to \type$，其中对每个 $x$，$\code(x)$ 是 $k$-型。定义
+\[
+\encode : \prd{x:A} \trunc{k}{\id{a_0}{x}} \to \code(x)
+\]
+为截断递归（使用 $\code(x)$ 是 $k$-型这一事实），把 $\alpha : \id{a_0}{x}$ 映到
+\transfib{\code}{\alpha}{c_0}。假设：
+\begin{enumerate}
+\item $c_0 : \code(a_0)$,
+\item $\decode : \prd{x:A} \code(x) \to \trunc{k}{\id{a_0}{x}}$,
+\item \label{item:decode-encode-loop-iii}
+  对所有 $c : \code(a_0)$ 有 $\id{\encode_{a_0}(\decode_{a_0}(c))}{c}$，且
+\item \label{item:decode-encode-loop-iv}
+  $\id{\decode(c_0)}{\tproj{}{\refl{}}}$.
+\end{enumerate}
+则 $\trunc{k}{\id{a_0}{a_0}}$ 等价于 $\code(a_0)$。
+\end{lem}
+
+\begin{proof}
+由 \ref{item:decode-encode-loop-iii}，$\decode \circ \encode$ 是恒等是立即的。
+%
+为证明 $\encode \circ \decode$，我们先作截断归纳，因此只需证明
+\[
+\prd{x:A}{p : \id{a_0}{x}} \id{\decode_{x}(\encode_{x}(\tproj{k}{p}))}{\tproj{k}{p}}.
+\]
+截断归纳是允许的，因为 $k$-型中的路径仍是 $k$-型。为证明这个类型，我们作路径归纳；化简 \encode 后，使用假设~\ref{item:decode-encode-loop-iv}。
+\end{proof}
+
+\section{补充结果}
+\label{sec:moreresults}
+
+虽然本章不呈现证明，以下结果也已经在同伦类型论中建立。
+
+\begin{thm}
+\index{homotopy!group!of sphere}
+存在 $k$，使得对所有 $n \ge 3$，$\pi_{n+1}(\Sn ^n) =
+\Z_k$.
+\end{thm}
+
+\begin{proof}[证明札记。]
+证明由 $\pi_4(\Sn ^3)$ 的计算和对稳定性（\cref{cor:stability-spheres}）的引用组成。在这个结果的经典陈述中，$k$ 是 $2$。虽然我们还没有检查 $k$ 事实上就是 $2$，但我们对 $\pi_4(\Sn ^3)$ 的计算与本章其余证明一样是构造性的。\index{mathematics!constructive}
+（更精确地说，它不使用诸如 \LEM{} 或 \choice{} 的任何额外公理，因此它的构造性程度与单价性和高阶归纳类型相同。）因此，给定同伦类型论的计算解释，我们可以在计算机上运行该证明来验证 $k$ 是 $2$。这个例子相当有意思，因为这是我们第一次不需要预先知道答案就完成的同伦群计算。
+\end{proof}
+
+% Recall from \cref{sec:colimits} that $X \sqcup^C Y$ denotes the
+% (homotopy) pushout of $X$ and $Y$ along $C$.
+\index{pushout}%
+
+\begin{thm}[Blakers--Massey 定理]\label{Blakers-Massey}
+  \indexdef{theorem!Blakers--Massey}%
+  \indexsee{Blakers--Massey theorem}{定理, Blakers--Massey}%
+  假设给定映射 $f : C  \rightarrow X$ 和 $g : C \rightarrow Y$。先取 $f$ 与 $g$ 的推出 $X \sqcup^C Y $，再取其包含映射 $\inl : X \rightarrow X \sqcup^C Y \leftarrow Y : \inr$ 的拉回，便得到诱导映射 $C \to X \times_{(X \sqcup^C Y)} Y$。
+
+  如果 $f$ 是 $i$-连通的且 $g$ 是 $j$-连通的，那么这个诱导映射是 $(i+j)$-连通的。换言之，对任意点 $x:X$、$y:Y$，映射 $(f,g) : C \to X \times Y $ 的相应纤维 $C_{x,y}$ 给出了推出中路径空间 $\id[X \sqcup^C Y]{\inl(x)}{\inr(y)}$ 的一个近似。
+\end{thm}
+
+应当注意，在经典代数拓扑中，Blakers--Massey 定理常以略有不同的形式陈述，其中映射 $f$ 与 $g$ 被 CW 复形的子复形包含所取代，同伦推出与同伦拉回则分别由并与交取代。为了在同伦类型论中表达这个定理，我们必须把这类概念替换为同伦不变的概念。我们已经在 van Kampen 定理（\cref{sec:van-kampen}）中见过另一个例子，其中需要用同伦推出替代开子集的并。
+
+\begin{thm}[Eilenberg--Mac Lane 空间]\label{Eilenberg-Mac-Lane-Spaces}
+\index{Eilenberg--Mac Lane space}
+对任意阿贝尔\index{group!abelian}群 $G$ 和正整数 $n$，存在一个 $n$-型
+$K(G,n)$，使得 $\pi_n(K(G,n)) = G$，且当 $k\neq n$ 时 $\pi_k(K(G,n)) = 0$。
+\end{thm}
+
+\begin{thm}[覆盖空间]\label{thm:covering-spaces}
+  \index{covering space}%
+  对连通空间 $A$，$A$ 上的覆盖空间与带有 $\pi_1(A)$ 作用的集合之间有一个等价。
+\end{thm}
+
+
+\sectionNotes
+
+%% For the spheres,  two
+%% different definitions of the $n$-sphere $\Sn ^n$ have been used: the first as the
+%% suspension of $\Sn ^ {n-1}$ (\cref{sec:suspension}), and thesecond
+%% as a higher inductive type with one base point and one loop in
+%% $\Omega^n$ (\cref{sec:circle}); we list the status for both
+%% definitions.  The equivalence of the two can be deduced from the remarks
+%% at the end of \cref{sec:suspension}.
+
+{
+\newcommand{\humancheck}{\ding{52}}
+\newcommand{\computercheck}{\ding{52}\kern-0.5em\ding{52}}
+\begin{table}[htb]
+  \centering
+\begin{tabular}{lcc}
+\toprule
+定理         & 状态 \\
+\midrule
+$\pi_1(\Sn ^1)$                     & \computercheck \\
+$\pi_{k<n}(\Sn ^n)$                  & \computercheck \\
+%% $\pi_{k<n}(\Sn ^n)$ --- suspension  & \computercheck \\
+%% $\pi_2(\Sn ^2)$ --- suspension      & \computercheck \\
+同伦群的长正合序列 & \computercheck    \\
+Hopf 纤维化的全空间是 $\Sn ^3$ & \humancheck    \\
+$\pi_2(\Sn ^2)$                     & \computercheck \\
+$\pi_3(\Sn ^2)$                     & \humancheck    \\
+$\pi_n(\Sn ^n)$                     & \computercheck \\
+%% $\pi_n(\Sn ^n)$ --- suspension      & \computercheck \\
+$\pi_4(\Sn ^3)$                     & \humancheck    \\
+Freudenthal 悬挂定理      & \computercheck \\
+Blakers--Massey 定理              & \computercheck \\
+Eilenberg--Mac Lane 空间 $K(G,n)$ & \computercheck \\
+van Kampen 定理                & \computercheck \\
+覆盖空间                     & \computercheck \\
+关于 $n$-型的 Whitehead 原理 & \computercheck \\
+\bottomrule
+\end{tabular}
+\caption{同伦理论中手工证明（\humancheck）与计算机证明（\computercheck）的定理。}
+  \label{tab:theorems}
+\end{table}
+}
+
+本章描述的定理都是经典同伦理论中的标准结果；其中许多可见于 \cite{hatcher02topology}。
+在这些札记中，我们回顾这些定理在同伦类型论中新的综合证明的发展。
+\cref{tab:theorems} 列出了已经在同伦类型论中证明的同伦理论定理，以及它们是否已经过计算机检验。
+这些结果几乎全都在 2013 年 IAS 春季学期发展出来，是一次重要协作的一部分。
+许多人以不同方式为这些结果作出贡献：例如作为某个证明的主要作者，提出要研究的问题，参与关于这些问题的许多讨论和研讨会，或对结果给出反馈。
+以下人员是上述定理最早的同伦类型论证明的主要作者。除非另有说明，对已经计算机检验的定理，其主要作者也首先用计算机证明助理将该证明形式化\index{mathematics!formalized}。
+\begin{itemize}
+\item
+Shulman 给出了 $\pi_1(\Sn^1)$ 的同伦理论式计算。Licata 后来发现了编码-解码证明以及编码-解码方法。
+
+\item
+Brunerie 计算了 $\pi_{k<n}(\Sn ^ n)$。
+Licata 后来给出了一个编码-解码版本。
+
+\item Voevodsky 构造了同伦群的长正合序列。
+
+\item Lumsdaine 构造了 Hopf 纤维化。
+  Brunerie 证明其全空间是 $\Sn ^3$，由此计算了 $\pi_2(\Sn ^2)$ 和
+  $\pi_3(\Sn ^3)$.
+
+\item Licata 与 Brunerie 给出了
+$\pi_n(\Sn ^n)$.
+
+\item
+  Lumsdaine 证明了 Freudenthal 悬挂定理；Licata 与
+  Lumsdaine 将该证明形式化。
+\item Lumsdaine、Finster 与 Licata 证明了 Blakers--Massey 定理；
+  Lumsdaine、Brunerie、Licata 与 Hou 将其形式化。
+
+\item
+Licata 给出了 $\pi_2(\Sn ^2)$ 的编码-解码计算，并用 Freudenthal 悬挂定理计算了 $\pi_n(\Sn ^n)$；他还用类似技术构造了 $K(G,n)$。
+
+\item
+Shulman 证明了 van Kampen 定理；Hou 将该证明形式化。
+
+\item
+Licata 证明了关于 $n$-型的 Whitehead 定理。
+
+\item Brunerie 计算了 $\pi_4(\Sn ^3)$。
+
+\item
+Hou 建立了覆盖空间理论并将其形式化。
+\end{itemize}
+
+同伦理论与类型论之间的相互作用对这些结果的发展至关重要。
+例如，$\pi_1(\Sn ^1)=\mathbb{Z}$ 的第一个证明是 \cref{subsec:pi1s1-homotopy-theory} 中给出的证明，它遵循经典同伦理论中的一个证明。
+对这个证明作类型论分析，促成了编码-解码方法的发展。
+$\pi_2(\Sn ^2)$ 的第一次计算也遵循经典方法，但这很快导向了该结果的编码-解码证明。
+编码-解码计算被推广到 $\pi_n(\Sn ^n)$，这又通过把编码-解码论证与关于连通性的经典同伦理论推理结合起来，导向 Freudenthal 悬挂定理的证明；随后又导向 Blakers--Massey 定理和 Eilenberg--Mac Lane 空间。
+这一系列结果的迅速发展，显示了我们对这两个主题之间联系的新理解所具有的潜力。
+
+\sectionExercises
+
+\begin{ex}\label{ex:homotopy-groups-resp-prod}
+  证明同伦群保持积：$\eqv{\pi_n(A\times B)}{\pi_n(A)\times \pi_n(B)}$。
+\end{ex}
+
+\begin{ex}\label{ex:decidable-equality-susp}
+  \index{decidable!equality}%
+  证明：若 $A$ 是一个具有可判定相等的集合（见 \cref{defn:decidable-equality}），则其悬挂 $\susp A$ 是一个 1-型。
+  （若不假设相等可判定，这一点是否可证仍是一个开放问题\index{open!problem}。）
+\end{ex}
+
+\begin{ex}\label{ex:contr-infinity-sphere-colim}
+  定义 $\Sn^\infty$ 为序列 $\Sn^0 \to \Sn^1 \to \Sn^2 \to\cdots$ 的余极限。
+  证明 $\Sn^\infty$ 可缩。
+\end{ex}
+
+\begin{ex}\label{ex:contr-infinity-sphere-susp}
+  定义 $\Sn^\infty$ 为由以下构造子生成的高阶归纳类型：
+  \begin{itemize}
+  \item 两个点 $\north:\Sn^\infty$ 和 $\south:\Sn^\infty$，以及
+  \item 对每个 $x:\Sn^\infty$，一条路径 $\merid(x):\north=\south$。
+  \end{itemize}
+  换言之，$\Sn^\infty$ 是它自身的悬挂。
+  证明 $\Sn^\infty$ 可缩。
+\end{ex}
+
+\begin{ex}\label{ex:unique-fiber}
+  假设 $f:X\to Y$ 是函数且 $Y$ 连通。
+  证明对任意 $y_1,y_2:Y$ 都有 $\brck{\eqv{\hfib f {y_1}}{\hfib f {y_2}}}$。
+\end{ex}
+
+\begin{ex}\label{ex:ap-path-inversion}
+  对任意带点类型 $A$，令 $i_A : \Omega A \to \Omega A$ 表示环路取逆，$i_A \defeq \lam{p} \rev{p}$。
+  证明 $i_{\Omega A} : \Omega^2 A \to \Omega^2 A$ 等于 $\Omega(i_A)$。
+\end{ex}
+
+\begin{ex}\label{ex:pointed-equivalences}
+  定义\textbf{带点等价}为一个底层函数是等价的带点映射。
+  \begin{enumerate}
+  \item 证明带点类型 $(X,x_0)$ 与 $(Y,y_0)$ 之间的带点等价类型等价于 $\id[\pointed\type]{(X,x_0)}{(Y,y_0)}$。
+  \item 用 \cref{cha:equivalences} 中某种相干风格，把带点等价的概念改写为带点拟逆与带点同伦。
+  \end{enumerate}
+\end{ex}
+
+\begin{ex}\label{ex:HopfJr}
+  仿照 \cref{sec:hopf} 中 Hopf 纤维化的例子，定义\define{小 Hopf 纤维化}
+  \indexdef{Hopf!fibration!junior}%
+为 $\Sn ^1$ 上的纤维化（即类型族），其基点上方的纤维是 $\Sn ^0$，其全空间是 $\Sn ^1$。这也称为圆 $\Sn ^1$ 的“扭双覆盖”。
+\end{ex}
+
+\begin{ex}\label{ex:SuperHopf}
+仍仿照 \cref{sec:hopf} 中 Hopf 纤维化的例子，定义 $\Sn ^4$ 上的类似纤维化，其基点上方的纤维是 $\Sn ^3$，其全空间是 $\Sn ^7$。这是同伦类型论中的一个开放问题\index{open!problem}（经典同伦理论中已知这样的纤维化存在）。
+\end{ex}
+
+\begin{ex}\label{ex:vksusppt}
+  继续 \cref{eg:suspension}，证明：若 $A$ 有一点 $a:A$，则可把 $\pi_1(\susp A)$ 识别为由 $\trunc0A$ 作为生成元、并带有关系 $\tproj0a = e$ 的群。
+  再证明：若假设排中律，它也是 $\trunc0 A \setminus \{\tproj0 a \}$ 上的自由群。
+\end{ex}
+
+\begin{ex}\label{ex:vksuspnopt}
+  仍继续 \cref{eg:suspension}，但这次不假设 $A$ 带点。证明可把 $\pi_1(\susp A)$ 识别为由生成元 $\trunc0A \times \trunc0A$ 和以下关系所呈示的群：
+  \begin{equation*}
+    (a,b) = \opp{(b,a)},
+    \qquad
+    (a,c) = (a,b)\cdot (b,c),
+    \qquad\text{and}\qquad
+    (a,a) = e.
+  \end{equation*}
+\end{ex}
+
+\index{acceptance|)}
+
+%%% Local Variables:
+%%% mode: latex
+%%% TeX-master: "hott-online"
+%%% End:

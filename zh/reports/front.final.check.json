@@ -1,0 +1,46 @@
+{
+  "bytes": {
+    "source": 5459,
+    "translated": 1295
+  },
+  "extra": {
+    "Cref": [],
+    "autoref": [],
+    "cite": [],
+    "cref": [],
+    "label": [],
+    "ref": []
+  },
+  "missing": {
+    "Cref": [],
+    "autoref": [],
+    "cite": [],
+    "cref": [],
+    "label": [],
+    "ref": []
+  },
+  "ok": true,
+  "source": "front.tex",
+  "source_commands": {
+    "Cref": [],
+    "autoref": [],
+    "cite": [],
+    "cref": [],
+    "label": [],
+    "ref": []
+  },
+  "structure": {
+    "bracket_errors": [],
+    "environment_errors": [],
+    "math_errors": []
+  },
+  "translated": "zh/front.tex",
+  "translated_commands": {
+    "Cref": [],
+    "autoref": [],
+    "cite": [],
+    "cref": [],
+    "label": [],
+    "ref": []
+  }
+}

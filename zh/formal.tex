@@ -1,0 +1,988 @@
+% !TeX root = hott-online.tex
+
+\titleformat{\chapter}[display]{\fontsize{23}{25}\fontseries{m}\fontshape{it}\selectfont}{\chaptertitlename}{20pt}{\fontsize{35}{35}\fontseries{b}\fontshape{n}\selectfont}
+\chapter{形式类型论}
+\label{cha:rules}
+
+\index{formal!type theory|(}%
+\index{type theory!formal|(}%
+\index{rules of type theory|(}%
+
+正如人们可以在集合论中发展数学而不显式使用策梅洛--弗兰克尔集合论的公理一样，在本书中，我们也一直在单价基础中发展数学，而没有显式提及同伦类型论的形式
+系统。不过，为了例如以下目的，\emph{拥有}一个作为形式系统的同伦类型论的
+精确描述是很重要的：
+%
+\begin{itemize}
+\item 陈述并证明它的元理论性质，包括逻辑一致性，
+\item 构造模型，例如在单纯集合、模型范畴、高阶拓扑斯等中构造模型，以及
+\item 在 \Coq 或 \Agda 这样的证明助理中实现它。\index{proof!assistant}
+\end{itemize}
+%
+甚至同伦类型论的逻辑一致性\index{consistency}，也就是说在空语境中不存在项
+$a:\emptyt$，也并非显然：如果我们错误地选择了某个等价定义，使得
+$\eqv{\emptyt}{\unit}$，那么单价性就会推出 $\emptyt$ 有一个元素，因为
+$\unit$ 有元素。同样，也并不显然的是，例如我们把 $\Sn^1$ 定义为高阶归纳类型，会得到一个
+行为类似通常圆周的类型。在处理这些问题之前，我们必须先明确类型论的两个方面。回忆导言中所说，类型论
+包含一组规则，用来规定判断 $a:A$ 与 $a\jdeq a':A$ 何时成立——例如，积由如下
+规则刻画：只要 $a:A$ 且 $b:B$，便有 $(a,b):A\times B$。为了使这一点精确，我们必须首先精确定义项的语法，也就是这些判断所关联的对象 $a,a',A,\dots$；
+然后必须精确定义判断及其推理规则，也就是判断如何由其他判断推出。在本附录中，我们给出 Martin-L\"{o}f 类型论以及构成同伦类型论的扩展的两种表述。第一种表述（\cref{sec:syntax-informally}）把项的语法和判断的形式描述为无类型
+$\lambda$-演算的扩展，同时将推理规则留作非形式化说明。第二种表述（\cref{sec:syntax-more-formally}）则按照类型论文献中惯常的自然演绎
+风格，归纳地定义项、判断和推理规则。\section*{预备知识}
+\label{sec:formal-prelim}
+
+
+在 \cref{cha:typetheory} 中，我们介绍了类型论的两个基本\define{判断}
+\index{judgment}
+。第一个判断 $a:A$ 断言项 $a$ 具有类型 $A$。第二个判断
+$a\jdeq b:A$ 表示两个项 $a$ 与 $b$ 在类型 $A$ 处\define{判断相等}%
+\index{equality!judgmental}
+\index{judgmental equality}
+。这些判断由一组推理规则归纳定义，这些规则将在 \cref{sec:syntax-more-formally}
+中描述。构造类型 $A$ 的一个元素 $a$，就是推出 $a:A$；在本书正文中，我们给出的是描述
+$a$ 的构造的非形式论证，但在形式上，必须指定一个精确的项 $a$，以及一个完整的
+推导来证明 $a:A$。不过，本书正文中的类型论表述与本附录中的表述之间最主要的区别在于，这里判断
+被显式地放在一个周围的\define{语境}
+\index{context}
+中，即一个假设列表中，其形式为
+\[
+  x_1:A_1, x_2:A_2,\dots,x_n:A_n.
+\]
+语境中的一个元素 $x_i : A_i$ 表示变量
+\index{variable}%
+$x_i$ 具有类型 $A_i$ 这一假设。出现在语境中的变量 $x_1, \ldots, x_n$
+必须彼此不同。我们用字母 $\Gamma$ 和 $\Delta$ 缩写语境。语境 $\Gamma$ 中的判断 $a:A$ 写作
+\[ \oftp\Gamma aA \]
+并表示在 $\Gamma$ 中列出的假设之下 $a:A$。当假设列表为空时，我们简单写作
+\[ \oftp{}aA \]
+或
+\[ \oftp\emptyctx aA \]
+其中 $\emptyctx$ 表示空语境。同样的约定也适用于相等判断
+\[
+  \jdeqtp\Gamma{a}{b}{A}
+\]
+
+然而，这样的判断只有对\define{良构}语境才有意义，\index{context!well-formed}%
+这一概念由我们的第三个也是最后一个判断捕捉：
+\[
+  \wfctx{(x_1:A_1, x_2:A_2,\dots,x_n:A_n)}
+\]
+它表示每个 $A_i$ 都是在语境 $x_1:A_1,
+x_2:A_2,\dots,x_{i-1}:A_{i-1}$ 中的一个类型。因此，特别地，如果
+$\oftp\Gamma aA$ 且 $\wfctx\Gamma$，那么我们知道每个 $A_i$ 只含有变量
+$x_1,\dots,x_{i-1}$，而 $a$ 与 $A$ 只含有变量 $x_1,\dots,x_n$。\index{variable!in context}
+
+在非形式化的数学表述中，语境是隐含的。在证明的每一点上，数学家都知道哪些
+变量可用以及它们具有什么类型，这或者来自历史习惯（$n$ 通常是一个数，$f$ 是
+一个函数，等等），或者因为变量通过诸如“令 $x$ 为一个实数”这样的句子被显式引入。我们将在 \cref{sec:more-formal-pi,sec:more-formal-sigma} 中讨论使用显式语境的
+一些好处。我们用 $B[a/x]$ 表示把项 $a$ \define{替换}
+\index{substitution}%
+到项 $B$ 中变量~$x$ 的自由出现处，并在必要时通过重命名束缚变量来避免捕获，\index{variable!and substitution}%
+如 \cref{sec:function-types} 中所讨论。替换的一般形式
+%
+\[
+   B[a_1,\dots,a_n/x_1,\dots,x_n]
+\]
+%
+表示同时把表达式 $a_1,\dots,a_n$ 替换到变量 $x_1,\dots,x_n$ 处。在一个表达式 $B$ 中\define{束缚变量 $x$}
+\indexdef{variable!bound}%
+，意思是把二者合并到一个更大的表达式中，这个更大的表达式称为一个\define{抽象}，\indexdef{abstraction}%
+其目的在于表达 $x$ 对 $B$ 是“局部的”，也就是说，不应把它与出现在别处的
+$x$ 的其他出现混淆。程序员很熟悉束缚变量，但数学家对此不那么熟悉。根据情形，人们使用各种记号表示束缚，例如 $x \mapsto B$、$\lam x B$ 和 $x \,.\, B$。我们可以写 $C[a]$ 表示把项 $a$ 替换到被抽象的表达式中的变量处；也就是说，我们可以定义 $(x.B)[a]$ 为 $B[a/x]$。如 \cref{sec:function-types} 中所讨论，在一个表达式内部处处改变束缚变量的名字（“$\alpha$-转换”）
+\index{alpha-conversion@$\alpha $-conversion}%
+并不改变该表达式。因此，若要非常精确地说，一个表达式是一些语法形式的等价类，这些语法形式只在束缚变量的名字上不同。也可以把判断
+\[
+  x_1:A_1, x_2:A_2,\dots,x_n:A_n \vdash a : A
+\]
+中的每个变量 $x_i$ 看作在其\define{作用域}
+\indexdef{variable!scope of}%
+\index{scope}%
+中被束缚；这个作用域由表达式 $A_{i+1},
+\ldots, A_n$、$a$ 和 $A$ 组成。\section{第一种表述}
+\label{sec:syntax-informally}
+
+我们的类型论中的对象和类型可以用项来书写，其语法如下；这是 $\lambda$-演算的
+一个扩展，带有\emph{变量} $x, x',\dots$、
+\index{variable}%
+\emph{原始常量}
+\index{primitive!constant}%
+\index{constant!primitive}%
+$c,c',\dots$、\emph{定义常量}\index{constant!defined} $f,f',\dots$，以及项形成操作
+%
+\[
+  t \production x \mid \lam{x} t \mid t(t') \mid c \mid f
+\]
+%
+这里使用的记号表示，一个项 $t$ 要么是一个变量 $x$，要么具有形式 $\lam{x} t$，其中 $x$ 是变量且 $t$ 是项；要么具有形式 $t(t')$，其中 $t$ 与 $t'$ 是项；
+要么是原始常量 $c$，要么是定义常量 $f$。语法标记“$\lambda$”、“(”、“)”和“.”
+只是用来引导人的视线的标点。我们用 $t(t_1,\dots,t_n)$ 缩写重复应用
+$t(t_1)(t_2)\dots (t_n)$。我们也可以使用\emph{中缀}\index{infix notation}记号，把
+$t_1\;
+\star\; t_2$ 写作 $\star(t_1,t_2)$，其中 $\star$ 是原始常量或定义常量。每个定义常量有零个、一个或多个\define{定义方程}。\index{equation, defining}%
+\index{defining equation}%
+定义常量有两类。一类是\emph{显式}
+\index{constant!explicit}
+定义常量 $f$，它有一个单独的定义方程
+  \[ f(x_1,\dots,x_n)\defeq t,\]
+其中 $t$ 不涉及 $f$。%
+例如，我们可以引入显式定义常量 $\circ$，其定义方程为
+  \[ \circ (x,y)(z) \defeq x(y(z)),\]
+并用中缀记号 $x\circ y$ 表示 $\circ(x,y)$。这当然就是函数复合。第二类定义常量用于指定一个（带参数的）映射 $f(x_1,\dots,x_n,x)$，其中 $x$
+在某个类型中取值，而该类型的元素由零个或多个原始常量生成。对每个这样的原始
+常量 $c$，都有一个如下形式的定义方程
+\[
+  f(x_1,\dots,x_n,c(y_1,\dots,y_m)) \defeq t,
+\]
+其中 $f$ 可以出现在 $t$ 中，但只能以某种清楚表明这些方程确定了一个处处有定义
+的函数的方式出现。这类定义函数的典范例子是由自然数上的原始递归定义的函数。我们可以把这种函数定义称为\emph{全递归定义}。\index{total!recursive definition}%
+在计算机科学和逻辑中，这种在递归数据类型上定义函数的方式被称为
+\define{由结构递归作定义}。\index{definition!by structural recursion}%
+\index{structural!recursion}%
+\index{recursion!structural}%
+
+\define{可转换性}
+\index{convertibility of terms}%
+\index{term!convertibility of}%
+$t \conv t'$ 是项 $t$ 与 $t'$ 之间的等价关系，它由常量的定义方程、计算规则
+\index{computation rule!for function types}
+%
+\[
+  (\lam{x} t)(u) \defeq t[u/x],
+\]
+%
+以及使它关于应用和 $\lambda$-抽象\index{lambda abstraction@$\lambda$-abstraction}
+成为\emph{同余}的规则生成：
+%
+\begin{itemize}
+\item 若 $t \conv t'$ 且 $s \conv s'$，则 $t(s) \conv t'(s')$；并且
+\item 若 $t \conv t'$，则 $(\lam{x} t) \conv (\lam{x} t')$。\end{itemize}
+\noindent
+于是，相等判断 $t \jdeq u : A$ 由以下单一规则推出：
+%
+\begin{itemize}
+\item 若 $t:A$、$u:A$ 且 $t \conv u$，则 $t \jdeq u : A$。\end{itemize}
+%
+判断相等是一个等价关系。注意，这种表述中的类型论与正文中使用的类型论不同：它不包含函数的判断唯一性
+原则 $f \jdeq (\lam{x} f(x))$。这样的相等要求判断相等对相关项的类型敏感，因为这个相等只有在已知 $f$ 是一个
+函数时才有意义；而在本表述中，可转换性关系与类型无关。\cref{sec:syntax-more-formally} 中的第二种表述包含这一唯一性原则。
+\subsection{类型宇宙}
+
+我们公设一个由原始常量表示的\define{宇宙}层级
+\index{type!universe}
+%
+\begin{equation*}
+  \UU_0, \quad \UU_1, \quad  \UU_2, \quad \ldots
+\end{equation*}
+%
+关于宇宙的前两条规则说，它们形成一个累积的类型层级：
+%
+\begin{itemize}
+\item 当 $m < n$ 时，$\UU_m : \UU_n$；
+\item 若 $A:\UU_m$ 且 $m \le n$，则 $A:\UU_n$；
+\end{itemize}
+%
+第三条规则表达了如下思想：宇宙的一个对象可以充当类型，并出现在判断中冒号的右边：
+%
+\begin{itemize}
+\item 若 $\Gamma \vdash A : \UU_n$，且 $x$ 是一个新变量，%
+\footnote{“新”是指它不出现在 $\Gamma$ 或 $A$ 中。}
+则 $\vdash (\Gamma, x:A)\; \ctx$。\end{itemize}
+%
+在本书正文中，类型 $A$ 与 $B$ 之间的相等判断 $A \jdeq B : \UU_n$ 通常缩写为
+$A \jdeq B$。这是典型歧义\index{typical ambiguity}的一个实例，因为我们总是
+可以转到一个更大的宇宙，而这并不影响判断的有效性。以下转换规则允许我们在定型判断中把一个类型替换为与它相等的类型：
+%
+\begin{itemize}
+\item 若 $a:A$ 且 $A \jdeq B$，则 $a:B$。\end{itemize}
+
+\subsection{依赖函数类型（\texorpdfstring{$\Pi$}{Π}-类型）}
+
+我们引入原始常量 $c_\Pi$，但把 $c_\Pi(A,\lam{x} B)$ 写作
+$\tprd{x:A}B$。关于这样的表达式以及形式为 $\lam{x} b$ 的表达式的判断，由以下规则引入：
+%
+\begin{itemize}
+\item 若 $\Gamma \vdash A:\UU_n$ 且 $\Gamma,x:A \vdash B:\UU_n$，则 $\Gamma \vdash \tprd{x:A}B : \UU_n$
+\item 若 $\Gamma, x:A \vdash b:B$，则 $\Gamma \vdash (\lam{x} b) : (\tprd{x:A} B)$
+\item 若 $\Gamma\vdash g:\tprd{x:A} B$ 且 $\Gamma\vdash t:A$，则 $\Gamma\vdash g(t):B[t/x]$
+\end{itemize}
+%
+如果 $x$ 不在 $B$ 中自由出现，我们把 $\tprd{x:A} B$ 缩写为非依赖函数类型
+$A\rightarrow B$，并推出以下规则：
+%
+\begin{itemize}
+\item 若 $\Gamma\vdash g:A \rightarrow B$ 且 $\Gamma\vdash t:A$，则 $\Gamma\vdash g(t):B$
+\end{itemize}
+使用非依赖函数类型并省略语境 $\Gamma$，上述规则可以写成以下另一种风格；
+在本附录本节余下部分中我们将使用这种风格：
+%
+\begin{itemize}
+\item 若 $A:\UU_n$ 且 $B:A\to\UU_n$，则 $\tprd{x:A}B(x) : \UU_n$
+\item 若 $x:A \vdash b:B(x)$，则 $ \lam{x} b : \tprd{x:A} B(x)$
+\item 若 $g:\tprd{x:A} B(x)$ 且 $t:A$，则 $g(t):B(t)$
+\end{itemize}
+%
+
+\subsection{依赖对类型（\texorpdfstring{$\Sigma$}{Σ}-类型）}
+
+我们引入原始常量 $c_\Sigma$ 和 $c_{\mathsf{pair}}$。形式为
+$c_\Sigma(A,\lam{a} B)$ 的表达式写作 $\sm{a:A}B$，而形式为
+$c_{\mathsf{pair}}(a,b)$ 的表达式写作 $\tup
+a b$。如果 $x$ 不在 $B$ 中自由出现，我们把 $\sm{x:A} B$ 写作 $A\times B$。关于这些表达式的判断由以下规则引入：
+%
+\begin{itemize}
+\item 若 $A:\UU_n$ 且 $B: A \rightarrow \UU_n$，则 $\sm{x:A}B(x) : \UU_n$
+\item 此外，若 $a:A$ 且 $b:B(a)$，则 $\tup a b:\sm{x:A}B(x)$
+\end{itemize}
+%
+如果我们有如上的 $A$ 与 $B$、$C : (\sm{x:A}B(x)) \rightarrow \UU_m$，以及
+\[
+  d:\tprd{x:A}{y:B(x)} C(\tup x y)
+\]
+那么可以引入一个定义常量
+\[
+  f:\tprd{p:\sm{x:A}B(x)} C(p)
+\]
+其定义方程为
+\[
+  f(\tup x y)\defeq d(x,y).
+\]
+%
+注意，如果 $C$、$d$、$x$ 与 $y$ 是在某个非空语境中得到的，它们可以含有额外的
+隐含参数 $x_1,\ldots,x_n$；因此，完全显式的递归模式为
+%
+\begin{narrowmultline*}
+ f(x_1,\dots,x_n,\tup{x(x_1,\dots,x_n)}{y(x_1,\dots,x_n)}) \defeq
+ \narrowbreak
+ d(x_1,\dots,x_n,\tup{x(x_1,\dots,x_n)}{y(x_1,\dots,x_n)}).
+\end{narrowmultline*}
+
+\subsection{余积类型}
+
+我们引入原始常量 $c_+$、$c_\inlsym$ 和 $c_\inrsym$。我们把 $c_+(A,B)$ 写作 $A+B$，把 $c_\inlsym(a)$ 写作 $\inl(a)$，并把 $c_\inrsym(a)$ 写作 $\inr(a)$：
+%
+\begin{itemize}
+\item 若 $A,B : \UU_n$，则 $A + B : \UU_n$
+\item 此外，$\inl: A \rightarrow A+B$ 且 $\inr: B \rightarrow A+B$
+\end{itemize}
+%
+如果我们有如上的 $A$ 和 $B$、$C : A+B \rightarrow \UU_m$、
+$d:\tprd{x:A} C(\inl(x))$，以及 $e:\tprd{y:B} C(\inr(y))$，那么可以引入一个定义常量 $f:\tprd{z:A+B}C(z)$，其定义方程为
+%
+\begin{equation*}
+  f(\inl(x)) \defeq d(x)
+  \qquad\text{and}\qquad
+  f(\inr(y)) \defeq e(y).
+\end{equation*}
+
+\subsection{有限类型}
+
+我们引入原始常量 $\ttt$、$\emptyt$、$\unit$，满足以下规则：
+%
+\begin{itemize}
+\item $\emptyt : \UU_0$，$\unit : \UU_0$
+\item $\ttt:\unit$
+\end{itemize}
+
+给定 $C : \emptyt \rightarrow \UU_n$，我们可以引入一个定义常量
+$f:\tprd{x:\emptyt} C(x)$，没有定义方程。给定 $C : \unit \rightarrow \UU_n$ 和 $d : C(\ttt)$，我们可以引入一个定义常量
+$f:\tprd{x:\unit} C(x)$，其定义方程为 $f(\ttt) \defeq d$。\subsection{自然数}
+
+自然数类型通过引入原始常量 $\N$、$0$ 和 $\suc$ 得到，它们满足以下规则：
+%
+\begin{itemize}
+  \item $\N : \UU_0$，\item $0:\N$，\item $\suc:\N\rightarrow \N$。\end{itemize}
+%
+此外，我们可以通过原始递归定义函数。如果我们有
+$C : \N \rightarrow \UU_k $，则只要有
+%
+\begin{align*}
+  d & : C(0) \\
+  e & : \tprd{x:\N}(C(x)\rightarrow C(\suc (x)))
+\end{align*}
+%
+就可以引入一个定义常量 $f:\tprd{x:\N}C(x)$，其定义方程为
+%
+\begin{equation*}
+  f(0) \defeq d
+  \qquad\text{and}\qquad
+  f(\suc (x)) \defeq e(x,f(x)).
+\end{equation*}
+
+\subsection{\texorpdfstring{$W$}{W}-类型}
+
+对于 $W$-类型，我们引入原始常量 $c_\wtypesym$ 和 $c_\suppsym$。形式为 $c_\wtypesym(A,\lam{x} B)$ 的表达式写作
+$\wtype{x:A}B$，形式为 $c_\suppsym(x,u)$ 的表达式写作
+$\supp(x,u)$：
+%
+\begin{itemize}
+\item 若 $A:\UU_n$ 且 $B: A \rightarrow \UU_n$，则 $\wtype{x:A}B(x) : \UU_n$
+\item 若此外 $a:A$ 且 $u:B(a)\rightarrow \wtype{x:A}B(x)$，则 $\supp(a,u):\wtype{x:A}B(x)$。\end{itemize}
+% 
+这里我们同样可以通过全递归定义函数。如果我们有如上的 $A$ 和 $B$，以及
+$C : (\wtype{x:A}B(x)) \rightarrow \UU_m$，则只要有
+\[
+  d:\tprd{a:A}{u:B(a) \rightarrow \wtype{x:A}B(x)}((\tprd{y:B(a)}C(u(y))) \rightarrow C(\supp(a,u)))
+\]
+就可以引入一个定义常量
+$f:\tprd{z:\wtype{x:A}B(x)} C(z)$，其定义方程为
+\[
+  f(\supp(a,u)) \defeq d(a,u,f\circ u).
+\]
+
+\subsection{恒等类型}
+
+我们引入原始常量 $c_\idsym$ 和 $c_{\refl{}}$。当 $a:A$ 已知时，我们把
+$c_\idsym(A,a,b)$ 写作 $\id[A] a b$，把 $c_{\refl{}}(A,a)$ 写作 $\refl a$：
+%
+\begin{itemize}
+\item 若 $A : \UU_n$、$a:A$ 且 $b:A$，则 $\id[A] a b : \UU_n$。\item 若 $a:A$，则 $\refl a :\id[A] a a $。\end{itemize}
+%
+给定 $a:A$，如果 $y:A, z:\id[A] a y \vdash C : \UU_m$ 且
+$\vdash d:C[a,\refl{a}/y,z]$，那么可以引入一个定义常量
+\[
+  f:\tprd{y:A}{z:\id[A] a y} C
+\]
+其定义方程为
+\[
+  f(a,\refl{a})\defeq d.
+\]
+
+\section{第二种表述}
+\label{sec:syntax-more-formally}
+
+在本节中，有三类判断
+\begin{mathpar}
+\wfctx\Gamma
+\and
+\oftp\Gamma{a}{A}
+\and
+\jdeqtp\Gamma{a}{a'}{A}
+\end{mathpar}
+我们将通过给出推出它们的推理规则来规定这些判断。一个典型的\define{推理规则}
+\indexsee{inference rule}{rule}%
+\indexdef{rule}%
+具有如下形式
+%
+\begin{equation*}
+  \inferrule*[right=\textsc{Name}]
+  {\mathcal{J}_1 \\ \cdots \\ \mathcal{J}_k}
+  {\mathcal{J}}
+\end{equation*}
+%
+它说，只要我们已经推出了\define{前提} $\mathcal{J}_1, \ldots, \mathcal{J}_k$，就可以推出\define{结论} $\mathcal{J}$。（注意，由于这些是判断而不是类型，它们并不是 \cref{sec:types-vs-sets} 意义下
+类型论\emph{内部}的假设；相反，它们是演绎系统中的假设，即元理论中的假设。）
+在右侧我们写出规则的 \textsc{Name}，并且可能还有一些额外的边条件，需要在规则
+可应用之前检查。一个判断的\define{推导}
+\index{derivation}%
+是由这样的推理规则构成的一棵树，该判断位于树根。例如，利用下面给出的规则，以下就是 $\oftp{\emptyctx}{\lamu{x:\unit} x}{\unit\to\unit}$ 的一个推导。%
+\begin{mathpar}
+\inferrule*[right=$\Pi$-\rintro]
+  {\inferrule*[right=$\Vble$]
+    {\inferrule*[right=\ctx-\textsc{ext}]
+      {\inferrule*[right=$\unit$-\rform]
+        {\inferrule*[right=\ctx-\textsc{emp}]
+          {\ }
+          {\wfctx {\emptyctx}}}
+        {\oftp{}{\unit}{\UU_0}}}
+      {\wfctx {\tmtp x\unit}}}
+   {\oftp{\tmtp x\unit}{x}{\unit}}}
+ {\oftp{\emptyctx}{\lamu{x:\unit} x}{\unit\to\unit}}
+\end{mathpar}
+
+\subsection{语境}
+\label{subsec:contexts}
+
+\index{context}%
+语境是一个列表
+%
+\begin{equation*}
+  \tmtp{x_1}{A_1}, \tmtp{x_2}{A_2}, \ldots, \tmtp{x_n}{A_n}
+\end{equation*}
+%
+它表示这些互异变量
+\index{variable}%
+$x_1, \ldots, x_n$ 分别被假定具有类型 $A_1, \ldots, A_n$。该列表可以为空。我们用字母 $\Gamma$ 和 $\Delta$ 缩写语境，并且可以把它们并列来形成更大的语境。判断 $\wfctx{\Gamma}$ 形式地表达 $\Gamma$ 是良构语境这一事实，它由以下推理规则支配
+%
+\begin{mathpar}
+  \inferrule*[right=\ctx-\textsc{emp}]
+  {\ }
+  {\wfctx\emptyctx}
+\and
+  \inferrule*[right=\ctx-\textsc{ext}]
+  {\oftp{\tmtp{x_1}{A_1}, \ldots, \tmtp{x_{n-1}}{A_{n-1}}}{A_n}{\UU_i}}
+  {\wfctx{(\tmtp{x_1}{A_1}, \ldots, \tmtp{x_n}{A_n})}}
+\end{mathpar}
+%
+第二条规则有一个边条件：变量 $x_n$ 必须不同于变量 $x_1, \ldots, x_{n-1}$。注意，$\ctx$-\textsc{ext} 的前提与结论是不同形式的判断：前提说，在变量
+$x_1, \ldots, x_{n-1}$ 的语境中，表达式 $A_n$ 具有类型 $\UU_i$；而结论说，扩展后的语境 $(\tmtp{x_1}{A_1}, \ldots, \tmtp{x_n}{A_n})$ 是良构的。这个系统有一个元理论性质：如果任何形式为 $\oftp{\Gamma}{a}{A}$ 或
+$\jdeqtp\Gamma{a}{a'}{A}$ 的判断可推导，那么判断 $\wfctx\Gamma$，即语境
+$\Gamma$ 良构，也可推导。所有规则的前提都被选择为刚好包含足够的良构性假设，以便这个性质可被证明，但不
+包含更多。例如，$\ctx$-\textsc{ext} 没有必要假设
+$(\tmtp{x_1}{A_1}, \ldots, \tmtp{x_{n-1}}{A_{n-1}})$ 的良构性，因为这会由其前提
+的可推导性推出；但下一节中的 $\Vble$ 规则有必要假设其语境的良构性。这只是精确表述类型论的许多可能方式之一，而对这些问题的详细研究超出了本附录的范围。\subsection{结构规则}
+
+\index{structural!rules|(}%
+\index{rule!structural|(}%
+
+语境持有假设这一事实由如下规则表达：我们可以推出列在语境中的那些定型判断：
+%
+\begin{mathpar}
+  \inferrule*[right=$\Vble$]
+  {\wfctx {(\tmtp{x_1}{A_1}, \ldots, \tmtp{x_n}{A_n})} }
+  {\oftp{\tmtp{x_1}{A_1}, \ldots, \tmtp{x_n}{A_n}}{x_i}{A_i}}
+\end{mathpar}
+%
+与 $\ctx$-\textsc{ext} 一样，规则 $\Vble$ 的前提和结论是不同形式的判断，只是
+现在方向相反：我们从一个良构语境出发，推出一个定型判断。以下重要原则称为\define{替换}
+\indexdef{rule!of substitution}%
+和
+\define{弱化}，\indexdef{rule!of weakening}%
+它们不必被显式假定。相反，可以通过对所有可能推导的结构作归纳来证明：
+只要这些规则的前提可推导，其结论也可推导。\footnote{这样的规则称为
+\define{可容许的}\indexdef{rule!admissible}\indexsee{admissible!rule}{rule, admissible}。}
+对于定型判断，这些原则表现为
+%
+\begin{mathpar}
+  \inferrule*[right=$\Subst_1$]
+  {\oftp\Gamma{a}{A} \\ \oftp{\Gamma,\tmtp xA,\Delta}{b}{B}}
+  {\oftp{\Gamma,\Delta[a/x]}{b[a/x]}{B[a/x]}}
+\and
+  \inferrule*[right=$\Weak_1$]
+  {\oftp\Gamma{A}{\UU_i} \\ \oftp{\Gamma,\Delta}{b}{B}}
+  {\oftp{\Gamma,\tmtp xA,\Delta}{b}{B}}
+\end{mathpar}
+而对于判断相等，它们成为
+\begin{mathpar}
+  \inferrule*[right=$\Subst_2$]
+  {\oftp\Gamma{a}{A} \\ \jdeqtp{\Gamma,\tmtp xA,\Delta}{b}{c}{B}}
+  {\jdeqtp{\Gamma,\Delta[a/x]}{b[a/x]}{c[a/x]}{B[a/x]}}
+\and
+  \inferrule*[right=$\Subst_3$]
+  {\jdeqtp\Gamma{a}{b}{A} \\ \oftp{\Gamma,\tmtp xA,\Delta}{c}{C}}
+  {\jdeqtp{\Gamma,\Delta[a/x]}{c[a/x]}{c[b/x]}{C[a/x]}}
+\and
+  \inferrule*[right=$\Weak_2$]
+  {\oftp\Gamma{A}{\UU_i} \\ \jdeqtp{\Gamma,\Delta}{b}{c}{B}}
+  {\jdeqtp{\Gamma,\tmtp xA,\Delta}{b}{c}{B}}
+\end{mathpar}
+%
+除了为各个类型形成子给出的判断相等规则之外，我们还假定判断相等是一个由定型尊重的等价关系。\begin{mathparpagebreakable}
+  \inferrule*{\oftp\Gamma{a}{A}}{\jdeqtp\Gamma{a}{a}{A}}
+\and
+  \inferrule*{\jdeqtp\Gamma{a}{b}{A}}{\jdeqtp\Gamma{b}{a}{A}}
+\and
+  \inferrule*{\jdeqtp\Gamma{a}{b}{A} \\ \jdeqtp\Gamma{b}{c}{A}}{\jdeqtp\Gamma{a}{c}{A}}
+\and
+  \inferrule*{\oftp\Gamma{a}{A} \\ \jdeqtp\Gamma{A}{B}{\UU_i}}{\oftp\Gamma{a}{B}}
+\and
+  \inferrule*{\jdeqtp\Gamma{a}{b}{A} \\ \jdeqtp\Gamma{A}{B}{\UU_i}}{\jdeqtp\Gamma{a}{b}{B}}
+\end{mathparpagebreakable}
+%
+最后，我们假定判断相等是一个由定型尊重的同余，也就是说，每个类型形成子和项形成子
+都在其每个参数上保持判断相等。例如，除了 $\Pi$-\rintro\ 规则之外，我们还假定规则
+\[
+  \inferrule*[right=$\Pi$-\rintro-eq]
+  {\oftp\Gamma{A}{\UU_i} \\
+   \oftp{\Gamma,\tmtp xA}{B}{\UU_i} \\
+   \jdeqtp{\Gamma,\tmtp xA}{b}{b'}{B}}
+  {\jdeqtp\Gamma{\lamu{x:A} b}{\lamu{x:A'} b'}{\tprd{x:A} B}}
+\]
+补全依赖函数类型的情形时，还要假定两个类似规则
+$\Pi$-\textsc{form-eq}\ 和 $\Pi$-\textsc{elim-eq}。合在一起，这些局部原则（在每个类型处）蕴含上面的全局同余原则
+$\Subst_2$ 和 $\Subst_3$。为简洁起见，我们将省略这些局部规则。\index{rule!structural|)}%
+\index{structural!rules|)}%
+
+\subsection{类型宇宙}
+
+\index{type!universe}%
+
+我们公设一个无限的类型宇宙层级
+%
+\begin{equation*}
+  \UU_0, \quad \UU_1, \quad  \UU_2, \quad \ldots
+\end{equation*}
+%
+每个宇宙包含在下一个宇宙中，并且 $\UU_i$ 中的任何类型也在 $\UU_{i+1}$ 中：
+%
+\begin{mathpar}
+\inferrule*[right=\UU-\textsc{intro}]
+  {\wfctx \Gamma }
+  {\oftp\Gamma{\UU_i}{\UU_{i+1}}}
+\and
+\inferrule*[right=\UU-\textsc{cumul}]
+  {\oftp\Gamma{A}{\UU_i}}
+  {\oftp\Gamma{A}{\UU_{i+1}}}
+\end{mathpar}
+%
+我们将设置类型论的规则，使得 $\oftp\Gamma{a}{A}$ 蕴含对某个 $i$ 有
+$\oftp\Gamma{A}{\UU_i}$。换言之，如果 $A$ 扮演类型的角色，那么它位于某个宇宙中。我们的类型系统的另一个性质是，$\jdeqtp\Gamma{a}{b}{A}$ 蕴含
+$\oftp\Gamma{a}{A}$ 和 $\oftp\Gamma{b}{A}$。\subsection{依赖函数类型（\texorpdfstring{$\Pi$}{Π}-类型）}
+\label{sec:more-formal-pi}
+
+\index{type!dependent function}%
+\index{type!function}%
+
+在 \cref{sec:function-types} 中，我们引入了非依赖函数 $A\to B$，以便把类型族定义为
+函数 $\lam{x:A} B:A\to\UU_i$，进而得到依赖函数的类型 $\tprd{x:A} B$。但有了显式语境之后，我们可以用判断
+%
+\begin{equation*}
+  \oftp{\tmtp xA}{B}{\UU_i}.
+\end{equation*}
+%
+来替代 $\lam{x:A} B:A\to\UU_i$。因此，我们可以直接定义依赖函数，而不必引用非依赖函数。这样做遵循一个一般原则：
+每个类型形成子连同它的常量和规则，都应当独立于所有其他类型形成子来引入。%
+事实上，从现在起，每个类型形成子都将按如下方式系统地引入：
+\begin{itemize}
+\item 一条\define{形成规则}，说明该类型形成子何时可以应用；\index{formation rule}\index{rule!formation}
+\item 一些\define{引入规则}，说明如何给出该类型的元素；\index{introduction rule}\index{rule!introduction}
+\item \define{消去规则}，或一个归纳原理，说明如何使用该类型的一个元素；
+  \index{induction principle}\index{eliminator}
+\item \define{计算规则}，即解释当消去规则应用于引入规则的结果时会发生什么的判断相等；
+  \index{computation rule}
+  \indexsee{rule!computation}{计算规则}
+\item 可选的\define{唯一性原则}，即解释该类型的每个元素如何由把消去规则应用到它的结果唯一决定的判断相等。\index{uniqueness!principle}
+  \indexsee{principle!uniqueness}{uniquenes principle}
+\end{itemize}
+（另见 \cref{rmk:introducing-new-concepts}。）
+
+依赖函数类型的这些规则为：
+%
+\begin{mathparpagebreakable}
+  \def\premise{\oftp{\Gamma}{A}{\UU_i} \and \oftp{\Gamma,\tmtp xA}{B}{\UU_i}}
+  \inferrule*[right=$\Pi$-\rform]
+    \premise
+    {\oftp\Gamma{\tprd{x:A}B}{\UU_i}}
+\and
+  \inferrule*[right=$\Pi$-\rintro]
+  {\oftp{\Gamma,\tmtp xA}{b}{B}}
+  {\oftp\Gamma{\lam{x:A} b}{\tprd{x:A} B}}
+\and
+  \inferrule*[right=$\Pi$-\relim]
+  {\oftp\Gamma{f}{\tprd{x:A} B} \\ \oftp\Gamma{a}{A}}
+  {\oftp\Gamma{f(a)}{B[a/x]}}
+\and
+  \inferrule*[right=$\Pi$-\rcomp]
+  {\oftp{\Gamma,\tmtp xA}{b}{B} \\ \oftp\Gamma{a}{A}}
+  {\jdeqtp\Gamma{(\lam{x:A} b)(a)}{b[a/x]}{B[a/x]}}
+\and
+  \inferrule*[right=$\Pi$-\runiq]
+  {\oftp\Gamma{f}{\tprd{x:A} B}}
+  {\jdeqtp\Gamma{f}{(\lamu{x:A}f(x))}{\tprd{x:A} B}}
+\end{mathparpagebreakable}
+
+表达式 $\lam{x:A} b$ 束缚 $b$ 中 $x$ 的自由出现，$\tprd{x:A} B$ 对 $B$ 也是如此。当 $x$ 不在 $B$ 中自由出现、因而 $B$ 不依赖于 $A$ 时，作为一个特例，我们得到
+普通函数类型 $A\to B \defeq \tprd{x:A} B$。我们把这作为 $\to$ 的\emph{定义}。我们可以把表达式 $\lam{x:A} b$ 缩写为 $\lamu{x:A} b$，理解为被省略的类型 $A$
+应在类型检查之前适当地补上。\subsection{依赖对类型（\texorpdfstring{$\Sigma$}{Σ}-类型）}
+\label{sec:more-formal-sigma}
+
+\index{type!dependent pair}%
+\index{type!product}%
+
+在 \cref{sec:sigma-types} 中，为了定义 $\smsym$ 的引入规则和消去规则，我们需要
+$\to$ 与 $\prdsym$ 类型；与 $\prdsym$ 一样，语境使我们能够独立地陈述
+$\smsym$ 的规则。回忆一下，对于像 $\Sigma$ 这样的正类型，其消去规则称为\emph{归纳}，并记为
+$\ind{}$。%
+\begin{mathparpagebreakable}
+  \def\premise{\oftp{\Gamma}{A}{\UU_i} \and \oftp{\Gamma,\tmtp xA}{B}{\UU_i}}
+  \inferrule*[right=$\Sigma$-\rform]
+    \premise
+    {\oftp\Gamma{\tsm{x:A} B}{\UU_i}}
+  \and
+  \inferrule*[right=$\Sigma$-\rintro]
+    {\oftp{\Gamma, \tmtp x A}{B}{\UU_i} \\
+     \oftp\Gamma{a}{A} \\ \oftp\Gamma{b}{B[a/x]}}
+    {\oftp\Gamma{\tup ab}{\tsm{x:A} B}}
+  \and
+  \inferrule*[right=$\Sigma$-\relim]
+    {\oftp{\Gamma, \tmtp z {\tsm{x:A} B}}{C}{\UU_i} \\
+     \oftp{\Gamma,\tmtp x A,\tmtp y B}{g}{C[\tup x y/z]} \\
+     \oftp\Gamma{p}{\tsm{x:A} B}}
+    {\oftp\Gamma{\ind{\tsm{x:A} B}(z.C,x.y.g,p)}{C[p/z]}}
+  \and
+  \inferrule*[right=$\Sigma$-\rcomp]
+    {\oftp{\Gamma, \tmtp z {\tsm{x:A} B}}{C}{\UU_i} \\
+     \oftp{\Gamma, \tmtp x A, \tmtp y B}{g}{C[\tup x y/z]} \\\\
+     \oftp\Gamma{a}{A} \\ \oftp\Gamma{b}{B[a/x]}}
+    {\jdeqtp\Gamma{\ind{\tsm{x:A} B}(z.C,x.y.g,\tup{a}{b})}{g[a,b/x,y]}{C[\tup {a} {b}/z]}}
+\end{mathparpagebreakable}
+%
+表达式 $\tsm{x:A} B$ 束缚 $B$ 中 $x$ 的自由出现。此外，由于
+$\ind{\tsm{x:A} B}$ 的某些参数含有超出 $\Gamma$ 中变量的自由变量，我们（按照上面
+的变量名）在 $C$ 中束缚 $z$，在 $g$ 中束缚 $x$ 和 $y$。这些束缚写作 $z.C$ 和 $x.y.g$，以指明被束缚变量的名字。\index{variable!bound}%
+特别地，我们把 $\ind{\tsm{x:A} B}$ 当作一个原始符号，其若干参数中有两个含有
+束缚子；这在表面上类似于 $\ind{\tsm{x:A} B}$ 是一个以函数为参数的函数，但实际上不同。当 $B$ 不含 $x$ 的自由出现时，作为一个特例，我们得到笛卡尔积
+$A \times B \defeq \tsm{x:A} B$。我们把这作为笛卡尔积的\emph{定义}。注意，我们没有为 $\Sigma$-类型公设判断唯一性原则，尽管本来可以这样做；关于相应
+命题唯一性原则的证明，见 \cref{thm:eta-sigma}。\subsection{余积类型}
+
+\index{type!coproduct}%
+
+\begin{mathparpagebreakable}
+  \inferrule*[right=$+$-\rform]
+  {\oftp\Gamma{A}{\UU_i} \\ \oftp\Gamma{B}{\UU_i}}
+  {\oftp\Gamma{A+B}{\UU_i}}
+\\
+  \inferrule*[right=$+$-\rintro${}_1$]
+  {\oftp\Gamma{A}{\UU_i} \\ \oftp\Gamma{B}{\UU_i} \\\\ \oftp\Gamma{a}{A}}
+  {\oftp\Gamma{\inl(a)}{A+B}}
+\and
+  \inferrule*[right=$+$-\rintro${}_2$]
+  {\oftp\Gamma{A}{\UU_i} \\ \oftp\Gamma{B}{\UU_i} \\\\ \oftp\Gamma{b}{B}}
+  {\oftp\Gamma{\inr(b)}{A+B}}
+\\
+  \inferrule*[right=$+$-\relim]
+  {\oftp{\Gamma,\tmtp z{(A+B)}}{C}{\UU_i} \\\\
+   \oftp{\Gamma,\tmtp xA}{c}{C[\inl(x)/z]} \\
+   \oftp{\Gamma,\tmtp yB}{d}{C[\inr(y)/z]} \\\\
+   \oftp\Gamma{e}{A+B}}
+  {\oftp\Gamma{\ind{A+B}(z.C,x.c,y.d,e)}{C[e/z]}}
+\and
+  \inferrule*[right=$+$-\rcomp${}_1$]
+  {\oftp{\Gamma,\tmtp z{(A+B)}}{C}{\UU_i} \\
+   \oftp{\Gamma,\tmtp xA}{c}{C[\inl(x)/z]} \\
+   \oftp{\Gamma,\tmtp yB}{d}{C[\inr(y)/z]} \\\\
+   \oftp\Gamma{a}{A}}
+  {\jdeqtp\Gamma{\ind{A+B}(z.C,x.c,y.d,\inl(a))}{c[a/x]}{C[\inl(a)/z]}}
+\and
+  \inferrule*[right=$+$-\rcomp${}_2$]
+  {\oftp{\Gamma,\tmtp z{(A+B)}}{C}{\UU_i} \\
+   \oftp{\Gamma,\tmtp xA}{c}{C[\inl(x)/z]} \\
+   \oftp{\Gamma,\tmtp yB}{d}{C[\inr(y)/z]} \\\\
+   \oftp\Gamma{b}{B}}
+  {\jdeqtp\Gamma{\ind{A+B}(z.C,x.c,y.d,\inr(b))}{d[b/y]}{C[\inr(b)/z]}}
+\end{mathparpagebreakable}
+%
+在 $\ind{A+B}$ 中，$z$ 在 $C$ 中被束缚，$x$ 在 $c$ 中被束缚，而 $y$ 在
+$d$ 中被束缚。\subsection{空类型 \texorpdfstring{$\emptyt$}{0}}
+
+\index{type!empty|(}%
+
+\begin{mathparpagebreakable}
+  \inferrule*[right=$\emptyt$-\rform]
+  {\wfctx\Gamma}
+  {\oftp\Gamma\emptyt{\UU_i}}
+\and
+  \inferrule*[right=$\emptyt$-\relim]
+  {\oftp{\Gamma,\tmtp x\emptyt}{C}{\UU_i} \\ \oftp\Gamma{a}{\emptyt}}
+  {\oftp\Gamma{\ind{\emptyt}(x.C,a)}{C[a/x]}}
+\end{mathparpagebreakable}
+%
+在 $\ind{\emptyt}$ 中，$x$ 在 $C$ 中被束缚。空类型没有引入规则，也没有计算规则。\index{type!empty|)}%
+
+\subsection{单位类型 \texorpdfstring{$\unit$}{1}}
+\label{sec:more-formal-unit}
+
+\index{type!unit|(}%
+
+\begin{mathparpagebreakable}
+  \inferrule*[right=$\unit$-\rform]
+  {\wfctx\Gamma}
+  {\oftp\Gamma\unit{\UU_i}}
+\and
+  \inferrule*[right=$\unit$-\rintro]
+  {\wfctx\Gamma}
+  {\oftp\Gamma{\ttt}{\unit}}
+\and
+  \inferrule*[right=$\unit$-\relim]
+  {\oftp{\Gamma,\tmtp x\unit}{C}{\UU_i} \\
+   \oftp{\Gamma}{c}{C[\ttt/x]} \\
+   \oftp\Gamma{a}{\unit}}
+  {\oftp\Gamma{\ind{\unit}(x.C,c,a)}{C[a/x]}}
+\and
+  \inferrule*[right=$\unit$-\rcomp]
+  {\oftp{\Gamma,\tmtp x\unit}{C}{\UU_i} \\
+   \oftp{\Gamma}{c}{C[\ttt/x]}}
+  {\jdeqtp\Gamma{\ind{\unit}(x.C,c,\ttt)}{c}{C[\ttt/x]}}
+\end{mathparpagebreakable}
+%
+在 $\ind{\unit}$ 中，变量 $x$ 在 $C$ 中被束缚。注意，我们没有为单位类型公设判断唯一性原则；关于相应的命题唯一性陈述的证明，见 \cref{sec:finite-product-types}。\index{type!unit|)}%
+
+\subsection{自然数类型}
+
+\index{natural numbers|(}%
+
+我们按照 \cref{sec:inductive-types} 给出自然数的规则。\begin{mathparpagebreakable}
+  \def\premise{
+     \oftp{\Gamma,\tmtp x{\N}}{C}{\UU_i} \\
+     \oftp\Gamma{c_0}{C[0/x]} \\
+     \oftp{\Gamma,\tmtp{x}\N,\tmtp y C}{c_s}{C[\suc(x)/x]}}
+  %
+  \inferrule*[right=$\N$-\rform]
+  {\wfctx\Gamma}
+  {\oftp\Gamma{\N}{\UU_i}}
+\and
+  \inferrule*[right=$\N$-\rintro${}_1$]
+  {\wfctx\Gamma}
+  {\oftp\Gamma{0}{\N}}
+\and
+  \inferrule*[right=$\N$-\rintro${}_2$]
+  {\oftp\Gamma{n}{\N}}
+  {\oftp\Gamma{\suc(n)}{\N}}
+\and
+  \inferrule*[right=$\N$-\relim]
+  {\premise \\ \oftp\Gamma{n}{\N}}
+  {\oftp\Gamma{\ind{\N}(x.C,c_0,x.y.c_s,n)}{C[n/x]}}
+\and
+  \inferrule*[right=$\N$-\rcomp${}_1$]
+  {\premise}
+  {\jdeqtp\Gamma{\ind{\N}(x.C,c_0,x.y.c_s,0)}{c_0}{C[0/x]}}
+\and
+  \inferrule*[right=$\N$-\rcomp${}_2$]
+  {\premise \\ \oftp\Gamma{n}{\N}}
+  {\Gamma\vdash
+    {\begin{aligned}[t]
+      &\ind{\N}(x.C,c_0,x.y.c_s,\suc(n)) \\
+      &\quad \jdeq c_s[n,\ind{\N}(x.C,c_0,x.y.c_s,n)/x,y] : C[\suc(n)/x]
+    \end{aligned}}}
+\end{mathparpagebreakable}
+%
+在 $\ind{\N}$ 中，$x$ 在 $C$ 中被束缚，而 $x$ 与 $y$ 在 $c_s$ 中被束缚。其他归纳定义的类型遵循同样的一般模式。\index{natural numbers|)}%
+
+\subsection{恒等类型}
+
+\label{sec:more-formal-identity}
+
+\index{type!identity|(}%
+
+这里的表述对应于 \cref{sec:identity-types} 中恒等类型的（无基点的）路径归纳原理。\begin{mathparpagebreakable}
+  \inferrule*[right=$\idsym$-\rform]
+  {\oftp\Gamma{A}{\UU_i} \\ \oftp\Gamma{a}{A} \\ \oftp\Gamma{b}{A}}
+  {\oftp\Gamma{\id[A]{a}{b}}{\UU_i}}
+\and
+  \inferrule*[right=$\idsym$-\rintro]
+  {\oftp\Gamma{A}{\UU_i} \\ \oftp\Gamma{a}{A}}
+  {\oftp\Gamma{\refl a}{\id[A]aa}}
+\and
+  \inferrule*[right=$\idsym$-\relim]
+  {\oftp{\Gamma,\tmtp xA,\tmtp yA,\tmtp p{\id[A]xy}}{C}{\UU_i} \\
+   \oftp{\Gamma,\tmtp zA}{c}{C[z,z,\refl z/x,y,p]} \\
+   \oftp\Gamma{a}{A} \\ \oftp\Gamma{b}{A} \\ \oftp\Gamma{p'}{\id[A]ab}}
+  {\oftp\Gamma{\indid{A}(x.y.p.C,z.c,a,b,p')}{C[a,b,p'/x,y,p]}}
+\and
+  \inferrule*[right=$\idsym$-\rcomp]
+  {\oftp{\Gamma,\tmtp xA,\tmtp yA,\tmtp p{\id[A]xy}}{C}{\UU_i} \\
+   \oftp{\Gamma,\tmtp zA}{c}{C[z,z,\refl z/x,y,p]} \\
+   \oftp\Gamma{a}{A}}
+  {\jdeqtp\Gamma{\indid{A}(x.y.p.C,z.c,a,a,\refl a)}{c[a/z]}{C[a,a,\refl a/x,y,p]}}
+\end{mathparpagebreakable}
+%
+在 $\indid{A}$ 中，$x$、$y$ 和 $p$ 在 $C$ 中被束缚，而 $z$ 在 $c$ 中被束缚。\index{type!identity|)}%
+
+\subsection{定义}
+
+\index{definition}%
+
+虽然到目前为止列出的规则已经允许我们直接构造所需的一切，但为了方便，我们仍然
+希望能够使用带名字的常量，例如 $\isequiv$。非形式地说，可以把这些常量简单看成
+缩写，但在形式化中情形要稍微微妙一些。例如，考虑函数复合，它把 $f:A\to B$ 和 $g:B\to C$ 送到
+$g\circ f:A\to C$。有些出人意料的是，为了使这一点在形式上可行，$\circ$ 不仅必须
+以 $f$ 和 $g$ 为参数，还必须以它们的类型 $A$、$B$、$C$ 为参数：
+%
+\begin{narrowmultline*}
+  {\circ} \defeq \lam{A:\UU_i}{B:\UU_i}{C:\UU_i}
+  \narrowbreak
+  \lam{g:B\to C}{f:A\to B}{x:A} g(f(x)).
+\end{narrowmultline*}
+%
+从实践角度看，我们并不想在 $\circ$ 的每次应用上都标注 $A$、$B$ 和 $C$，因为它们
+通常很容易从周围信息中猜出。我们希望简单地写 $g\circ f$。那么，严格地说，$g \circ f$ 并不是 $\lam{x : A} g(f(x))$ 的缩写，因为它涉及我们
+想要省略的额外\define{隐含参数}。\index{implicit argument}
+
+隐含参数的推断、典型歧义\index{typical ambiguity}（\cref{sec:universes}）、
+确保符号只被定义一次，等等，统称为\define{详述}。\index{elaboration, in type theory}
+详述必须在检查推导之前进行，因此通常不作为核心类型论的一部分来呈现。然而，若一个类型论实现不执行详述，基本上不可能实际使用；进一步讨论见
+\cite{Coq,norell2007towards}。\section{同伦类型论}
+\label{sec:hott-features}
+
+在本节中，我们陈述把同伦类型论与标准 Martin-L\"{o}f 类型论区分开的附加公理：
+函数外延性、单价性公理以及高阶归纳类型。我们将按照第二种表述
+\cref{sec:syntax-more-formally} 的风格来陈述它们，尽管也完全可以使用第一种表述
+\cref{sec:syntax-informally}。\subsection{函数外延性与单价性}
+
+引入不带来新语法或判断相等的公理（函数外延性和单价性属于这种情形）有两种基本方式：
+要么添加一个居留该公理的原始常量，要么在证明所有依赖该公理的定理时假设一个
+居留该公理的变量，参见 \cref{sec:axioms}。虽然二者本质上等价，我们选择前一种方法，因为我们认为同伦类型论的公理是核心理论的
+一个基本组成部分。\index{function extensionality}%
+\cref{axiom:funext} 通过引入一个常量 $\funext$ 来形式化，该常量断言 $\happly$
+是一个等价：
+%
+\begin{mathparpagebreakable}
+  \inferrule*[right=$\Pi$-\textsc{ext}]
+  {\oftp\Gamma{f}{\tprd{x:A} B} \\
+   \oftp\Gamma{g}{\tprd{x:A} B}}
+  {\oftp\Gamma{\funext(f,g)}{\isequiv(\happly_{f,g})}}
+\end{mathparpagebreakable}
+%
+$\happly$ 和 $\isequiv$ 的定义分别见~\eqref{eq:happly} 和
+\cref{sec:concluding-remarks}。\index{univalence axiom}%
+\cref{axiom:univalence} 也以类似方式形式化：
+%
+\begin{mathparpagebreakable}
+  \inferrule*[right=$\UU_i$-\textsc{univ}]
+  {\oftp\Gamma{A}{\UU_i} \\
+   \oftp\Gamma{B}{\UU_i}}
+  {\oftp\Gamma{\univalence(A,B)}{\isequiv(\idtoeqv_{A,B})}}
+\end{mathparpagebreakable}
+%
+$\idtoeqv$ 的定义见~\eqref{eq:uidtoeqv}。\subsection{圆周}
+
+\index{type!circle}%
+
+这里我们给出一个基本高阶归纳类型的例子；其他高阶归纳类型遵循同样的一般模式，尽管还会有一些细化。注意，下面的规则并不精确遵循 \cref{sec:syntax-more-formally} 中普通归纳类型的
+模式：这些规则引用了传送和映射函子性（\cref{sec:functors}）的概念，而且第二条
+计算规则是命题相等，而不是判断相等。这些差异将在 \cref{sec:dependent-paths}
+中讨论。\begin{mathparpagebreakable}
+  \inferrule*[right=$\Sn^1$-\rform]
+  {\wfctx\Gamma}
+  {\oftp\Gamma{\Sn^1}{\UU_i}}
+\and
+  \inferrule*[right=$\Sn^1$-\rintro${}_1$]
+  {\wfctx\Gamma}
+  {\oftp\Gamma{\base}{\Sn^1}}
+\and
+  \inferrule*[right=$\Sn^1$-\rintro${}_2$]
+  {\wfctx\Gamma}
+  {\oftp\Gamma{\lloop}{\id[\Sn^1]{\base}{\base}}}
+\and
+  \inferrule*[right=$\Sn^1$-\relim]
+  {\oftp{\Gamma,\tmtp x{\Sn^1}}{C}{\UU_i} \\
+   \oftp{\Gamma}{b}{C[\base/x]} \\
+   \oftp{\Gamma}{\ell}{\dpath C \lloop b b} \\
+   \oftp\Gamma{p}{\Sn^1}}
+  {\oftp\Gamma{\ind{\Sn^1}(x.C,b,\ell,p)}{C[p/x]}}
+\and
+  \inferrule*[right=$\Sn^1$-\rcomp${}_1$]
+  {\oftp{\Gamma,\tmtp x{\Sn^1}}{C}{\UU_i} \\
+   \oftp{\Gamma}{b}{C[\base/x]} \\
+   \oftp{\Gamma}{\ell}{\dpath C \lloop b b}}
+  {\jdeqtp\Gamma{\ind{\Sn^1}(x.C,b,\ell,\base)}{b}{C[\base/x]}}
+\and
+  \inferrule*[right=$\Sn^1$-\rcomp${}_2$]
+  {\oftp{\Gamma,\tmtp x{\Sn^1}}{C}{\UU_i} \\
+   \oftp{\Gamma}{b}{C[\base/x]} \\
+   \oftp{\Gamma}{\ell}{\dpath C \lloop b b}}
+  {\oftp\Gamma{\Sn^1\text{-}\mathsf{loopcomp}}
+    {\id {\apd{(\lamu{y:\Sn^1} \ind{\Sn^1}(x.C,b,\ell,y))}{\lloop}} {\ell}}}
+\end{mathparpagebreakable}
+%
+在 $\ind{\Sn^1}$ 中，$x$ 在 $C$ 中被束缚。依赖路径记号
+${\dpath C \lloop b b}$ 已在 \cref{sec:dependent-paths} 中引入。\index{rules of type theory|)}%
+
+\section{基本元理论}
+\index{metatheory|(}%
+
+本节讨论 \cref{sec:syntax-informally} 中所呈现的类型论的元理论性质；类似结果也
+适用于 \cref{sec:syntax-more-formally}。当我们加入 \cref{sec:hott-features} 中的
+特性之后，判断这些性质中哪些仍然成立会很快导向开放问题，\index{open!problem}
+正如本节末尾所讨论的那样。回忆，\cref{sec:syntax-informally} 把类型论的项定义为无类型 $\lambda$-演算的扩展。$\lambda$-演算有自己的计算概念，即计算规则\index{computation rule!for function types}：
+\[
+  (\lam{x} t)(u) \defeq t[u/x].
+\]
+这条规则与定义常量的定义方程一起构成\emph{重写规则}\index{rewriting rule}\index{rule!rewriting}，它们确定一个重写系统的归约步骤。这些步骤给出了一种计算概念，因为每条规则都有
+自然的方向：人们通过在参数处求值函数来化简 $(\lam{x} t)(u)$。此外，这个系统是\emph{合流的}\index{confluence}，也就是说，如果 $a$ 经过若干步
+化简分别得到 $a'$ 和 $a''$，那么存在某个 $b$，使得 $a'$ 与 $a''$ 最终都化简到
+b。因此，我们可以定义 $t\conv u$ 表示 $t$ 与 $u$ 化简到同一个项。（\cref{sec:syntax-more-formally} 中的情形类似：虽然那里我们把计算规则呈现为
+无方向的相等 $\jdeq$，但也可以给出一种操作语义，说把消去子应用到引入形式时会
+化简到与其相等的项，而不是反过来。）
+
+使用类型论中的标准技术，可以证明 \cref{sec:syntax-informally} 中的系统具有以下性质：
+
+\begin{thm}\label{thm:conversion-preserves-typing}
+若 $A : \UU$ 且 $A \conv A'$，则 $A' : \UU$。若 $t:A$ 且 $t \conv t'$，则 $t':A$。\end{thm}
+
+我们称一个项是\define{可规范化的}
+\indexdef{term!normalizable}%
+\index{normalization}%
+\indexdef{normalizable term}%
+（相应地，\define{强可规范化的}）
+\indexdef{term!strongly normalizable}%
+\index{normalization!strong}%
+\index{strong!normalization}%
+，如果从该项出发的某个（相应地，每个）重写步骤序列终止。\begin{thm}\label{thm:strong-normalization}
+若 $A : \UU$，则 $A$ 是强可规范化的。若 $t:A$，则 $A$ 和 $t$ 都是强可规范化的。\end{thm}
+
+我们称一个项处于\define{规范形}
+\index{normal form}%
+\index{term!normal form of}%
+，如果它不能再进一步化简；称一个项是\define{闭的}
+\index{closed!term}%
+\index{term!closed}%
+，如果其中没有变量自由出现。一个闭的规范类型必须是一个原始类型，即形如 $c(\vec{v})$，其中 $c$ 是某个原始常量
+（若闭规范项列表 $\vec{v}$ 为空，则可以省略，例如对 $\N$ 就是如此）。事实上，我们可以显式描述所有规范形：
+
+\begin{lem}\label{lem:normal-forms}
+  规范形中的项可以由以下语法描述：
+  % 
+  \begin{align*}
+    v & \production  k \mid \lam{x} v \mid c(\vec{v}) \mid f(\vec{v}), \\
+    k &\production x \mid k(v) \mid f(\vec{v})(k),
+  \end{align*}
+  % 
+  其中 $f(\vec{v})$ 表示定义函数 $f$ 的一个部分应用。特别地，一个规范形中的类型具有形式 $k$ 或 $c(\vec{v})$。\end{lem}
+
+\begin{thm}
+  若 $A$ 处于规范形，则判断 $A : \UU$ 是可判定的。若 $A : \UU$ 且 $t$ 处于
+  规范形，则判断 $t:A$ 是可判定的。\end{thm}
+
+逻辑一致性\index{consistency}（对于 \cref{sec:syntax-informally} 中的系统）立即得到：
+如果我们在空语境中有 $a:\emptyt$，那么由
+\cref{thm:conversion-preserves-typing,thm:strong-normalization}，$a$ 化简为一个
+规范项 $a':\emptyt$。但由 \cref{lem:normal-forms}，不存在这样的项。\begin{cor}
+ \cref{sec:syntax-informally} 中的系统在逻辑上是一致的。\end{cor}
+
+类似地，我们有\emph{规范性}\indexdef{canonicity}性质：如果在空语境中有 $a:\N$，那么 $a$ 会化简为某个数码 $k$ 对应的规范项 $\suc^k(0)$。\begin{cor}
+ \cref{sec:syntax-informally} 中的系统具有规范性性质。\end{cor}
+
+最后，如果 $a,A$ 处于规范形，那么 $a:A$ 是否成立是\emph{可判定的}；换言之，由于类型检查等同于验证一个证明的正确性，这意味着我们总能“在看到一个正确证明时
+识别出它”。\begin{cor}
+\cref{sec:syntax-informally} 中系统的“作为一个证明”这一性质是可判定的。\end{cor}
+
+\mentalpause
+
+上述结果不适用于同伦类型论的扩展系统（即由 \cref{sec:hott-features} 扩展上述系统
+得到的系统），因为单价性公理和高阶归纳类型构造子的出现永不化简，从而破坏了
+\cref{lem:normal-forms}。是否能够化简这些常量的应用以恢复规范性，是一个开放问题
+\index{open!problem}。我们也没有一个模式来描述所有可允许的高阶归纳类型，也不能确定如何正确表述它们的
+规则（例如，高阶构造子上的计算规则是否应为判断相等）。Martin-L\"{o}f 类型论加上单价性与高阶归纳类型之后的一致性\index{consistency}，可以通过发明一个适当
+的规范化过程来证明；但目前这些系统一致性的唯一证明来自语义模型——对于单价性，有 Voevodsky 给出的 Kan\index{Kan complex} 复形中的模型 \cite{klv:ssetmodel}，而对于高阶归纳类型，有 Lumsdaine 和 Shulman 给出的模型 \cite{ls:hits}。其他元理论问题以及我们当前结果的概述，在本书导言的“构造性”和“开放问题”两节中
+有更详细的讨论。\index{metatheory|)}%
+
+\sectionNotes\label{subsec:general-remarks}
+
+% This presentation is strongly inspired by two  Martin-L\"of 1972 and 1973.
+
+这种由引入规则（原始常量）以及消去规则和计算规则（定义常量）组成的规则系统，受到 Gentzen 自然演绎的启发。\cite{howard:pat} 中指出了强化存在量词的消去规则
+的可能性。析取公理的强化见 \cite{Martin-Lof-1972}，荒谬消去和恒等类型的强化见
+\cite{Martin-Lof-1973}。$W$-类型由 \cite{Martin-Lof-1979} 引入。它们推广了
+\cite{Tait-1968} 引入的一种树的概念。\index{Martin-L\"of}%
+
+%inspired from unpublished work of Spector.
+
+自然数和序数的原始递归的一般化形式出现在 \cite{Hilbert-1925} 中。这启发了
+G\"odel 的系统 $T$，\cite{Goedel-T-1958}；该系统由 \cite{Tait-1966} 分析，后者
+沿用 \cite{Goedel-T-1958}，使用术语“定义相等”来表示转换：两个项若能通过一系列
+归约规则的应用归约到共同的项，则它们\emph{判断相等}。de Bruijn
+\cite{deBruijn-1973} 在其 \emph{AUTOMATH} 表述中也使用了这一术语。\index{AUTOMATH}
+
+我们的第二种表述包含了相当标准的内涵 Martin-L\"{o}f 类型论表述，并带有同伦类型论
+所需的一些附加特征。与 \cite{hofmann:syntax-and-semantics} 的一个参考表述相比，本书的类型论有若干非关键差异：
+%
+\begin{itemize}
+\item Russell 风格的宇宙，即
+\cite{martin-lof:bibliopolis} 意义下的宇宙；以及
+\item $\Pi$ 类型的判断 $\eta$ 和函数外延性；
+\end{itemize}
+并且有若干对同伦类型论至关重要的特征：
+\begin{itemize}
+\item 单价性公理；以及
+\item 高阶归纳类型。\end{itemize}
+%
+为方便起见，本书主要使用\emph{模式匹配}定义按归纳给出的函数。\index{pattern matching}%
+\index{definition!by pattern matching}%
+可以像 \cref{sec:syntax-informally} 中那样形式化模式匹配的概念。然而，\cref{sec:syntax-more-formally} 所采用的标准类型论表述，是为每个类型形成子
+引入一个单独的\emph{依赖消去子}，该类型外出的函数都必须由它来定义。这种方法在语法和语义上都更容易形式化，因为它等同于该类型形成子的泛性质。这两种方法是等价的；更长的讨论见 \cref{sec:pattern-matching}。\index{type theory!formal|)}%
+\index{formal!type theory|)}%
+
+
+%%% Local Variables: 
+%%% mode: latex
+%%% TeX-master: "hott-online"
+%%% End: 

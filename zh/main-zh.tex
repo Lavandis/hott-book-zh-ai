@@ -1,0 +1,222 @@
+% Chinese wrapper around the original HoTT main file.
+% The original main.tex is copied structurally with minimal Chinese build support.
+
+\documentclass[\OPTfontsize]{book}
+
+\PassOptionsToPackage{table}{xcolor}
+
+\usepackage{etex}
+\usepackage[papersize={\OPTpagesize},
+            twoside,
+            includehead,
+            top=\OPTtopmargin,
+            bottom=\OPTbottommargin,
+            inner=\OPTinnermargin,
+            outer=\OPToutermargin,
+            bindingoffset=\OPTbindingoffset]{geometry}
+
+\usepackage[backref=page,
+            colorlinks,
+            citecolor=linkcolor,
+            linkcolor=linkcolor,
+            urlcolor=linkcolor,
+            unicode,
+            pdfauthor={Univalent Foundations Program},
+            pdftitle={同伦类型论：数学的单价基础},
+            pdfsubject={Mathematics},
+            pdfkeywords={type theory, homotopy theory, univalence axiom}]{hyperref}
+\renewcommand{\backref}[1]{}
+\renewcommand{\backrefalt}[4]{%
+   \ifcase #1 %
+   (无引用。)
+   \or
+   (引用于第\ #2 页。)
+   \else
+   (引用于第\ #2 页。)
+   \fi}
+
+\usepackage{layout}
+\usepackage[utf8]{inputenc}
+\usepackage{pifont}
+\usepackage{multicol}
+\usepackage{mathpazo}
+\usepackage[scaled=0.95]{helvet}
+\usepackage{courier}
+\usepackage{fontspec}
+\setmainfont[
+  ItalicFont={Source Han Serif CN},
+  BoldItalicFont={Source Han Serif CN}
+]{Source Han Serif CN}
+\setsansfont[
+  ItalicFont={Source Han Sans CN},
+  BoldItalicFont={Source Han Sans CN}
+]{Source Han Sans CN}
+\newfontfamily\zhlatinfont{DejaVu Serif}
+\newfontfamily\zhcjkfont[
+  ItalicFont={Source Han Serif CN},
+  BoldItalicFont={Source Han Serif CN}
+]{Source Han Serif CN}
+\XeTeXlinebreaklocale "zh"
+\XeTeXlinebreakskip = 0pt plus 1pt
+\usepackage{newunicodechar}
+\DeclareTextCommand{\i}{TU}{{\zhlatinfont\symbol{"0131}}}
+\newunicodechar{ı}{{\zhlatinfont ı}}
+\newunicodechar{Ł}{{\zhlatinfont Ł}}
+\newunicodechar{ś}{{\zhlatinfont ś}}
+\newunicodechar{，}{{\zhcjkfont ，}}
+\linespread{1.05}
+\usepackage{ifpdf}
+\usepackage{graphicx}
+\DeclareGraphicsExtensions{.png}
+\ifxetex\else
+  \input{../bmpsize-hack}
+\fi
+\usepackage{comment}
+\usepackage{fancyhdr}
+\usepackage{nextpage}
+\usepackage{amssymb,amsmath,amsthm,stmaryrd,mathrsfs,wasysym}
+\usepackage{enumitem,mathtools,xspace}
+\usepackage{xstring}
+\usepackage{xcolor}
+\usepackage{wallpaper}
+\usepackage{booktabs}
+\usepackage{array}
+\definecolor{linkcolor}{rgb}{\OPTlinkcolor}
+\usepackage{aliascnt}
+\usepackage[capitalize]{cleveref}
+\usepackage[all,2cell,cmtip]{xy}
+\UseAllTwocells
+\usepackage{braket}
+\usepackage{tikz}
+\usetikzlibrary{decorations.pathmorphing,arrows}
+\usepackage{etoolbox}
+\usepackage{mathpartir}
+\usepackage[numbered]{bookmark}
+
+\input{../macros}
+
+\usepackage{makeidx}
+\makeindex
+
+\pagestyle{fancyplain}
+\setlength{\headheight}{15pt}
+\renewcommand{\chaptermark}[1]{\markboth{\textsc{第 \thechapter 章. #1}}{}}
+\renewcommand{\sectionmark}[1]{\markright{\textsc{\thesection\ #1}}}
+
+\lhead[\fancyplain{}{{\thepage}}]%
+      {\fancyplain{}{\nouppercase{\rightmark}}}
+\rhead[\fancyplain{}{\nouppercase{\leftmark}}]%
+      {\fancyplain{}{\thepage}}
+\cfoot[]{}
+\lfoot[]{}
+\rfoot[]{}
+
+\usepackage[raggedright]{titlesec}
+\titleformat{\part}[display]{\fontsize{\OPTpartfont}{\OPTpartfont}\fontseries{m}\fontshape{sc}\selectfont}{\hfil\partname\ \Roman{part}}{\OPTpartskip}{\fontsize{\OPTparttitlefont}{\OPTparttitlefont}\fontseries{b}\fontshape{sc}\selectfont\hfil}
+\titleformat{\chapter}[display]{\fontsize{\OPTchapterfont}{\OPTchapterfont}\fontseries{m}\fontshape{it}\selectfont}{\chaptertitlename\ \thechapter}{\OPTchapterskip}{\fontsize{\OPTchaptertitlefont}{\OPTchaptertitlefont}\fontseries{b}\fontshape{n}\selectfont}
+
+\makeatletter
+\@ifpackagelater{titlesec}{2016/03/21}{}{%
+  \@ifpackagelater{titlesec}{2016/03/15}{%
+    \usepackage{etoolbox}%
+    \patchcmd{\ttlh@hang}{\parindent\z@}{\parindent\z@\leavevmode}{}{}%
+    \patchcmd{\ttlh@hang}{\noindent}{}{}{}%
+  }{}%
+}
+\makeatother
+
+\definecolor{covercolor}{cmyk}{\OPTcovercolor}
+\definecolor{covertext}{cmyk}{\OPTcovertextcolor}
+\pagecolor{white}
+\ifpdf
+\nopagecolor
+\fi
+
+\ifdef{\OPTexerciseperpage}
+  {\BeforeBeginEnvironment{ex}{\newpage}}
+  {}
+
+\begin{document}
+
+\title{同伦类型论：数学的单价基础}
+\author{单价基础项目}
+
+\frontmatter
+\pagestyle{empty}
+
+\include{front}
+\cleartooddpage
+
+\hypertarget{preface}{}
+\bookmark[dest=preface]{前言}
+\pagestyle{fancyplain}
+\include{preface}
+
+\cleartooddpage[\thispagestyle{empty}]
+\hypertarget{toc}{}
+\bookmark[dest=toc]{目录}
+\setcounter{tocdepth}{1}
+\tableofcontents
+\setcounter{tocdepth}{2}
+\cleartooddpage[\thispagestyle{empty}]
+
+\mainmatter
+\pagestyle{fancyplain}
+
+\include{introduction}
+
+\part{基础}
+\label{part:foundations}
+\include{preliminaries}
+\include{basics}
+\include{logic}
+\include{equivalences}
+\include{induction}
+\include{hits}
+\include{hlevels}
+
+\cleartooddpage[\thispagestyle{empty}]
+\part{数学}
+\label{part:mathematics}
+\include{homotopy}
+\include{categories}
+\include{setmath}
+\include{reals}
+
+\cleartooddpage[\thispagestyle{empty}]
+\phantomsection
+\part*{附录}
+\appendix
+
+\renewcommand{\chaptermark}[1]{\markboth{\textsc{附录. \thechapter. #1}}{}}
+\renewcommand{\sectionmark}[1]{\markright{\textsc{\thesection\ #1}}}
+\include{formal}
+
+\nocite{Angiuli13}
+\nocite{BauerAcceptanceVideo}
+
+\bibliographystyle{../halpha}
+\phantomsection
+\addcontentsline{toc}{part}{\bibname}
+\markboth{}{\textsc{参考文献}}
+{\renewcommand{\markboth}[2]{}
+\OPTbibliographyfont
+\bibliography{../references}}
+
+\cleartooddpage[\thispagestyle{empty}]
+\include{symbols}
+\cleartooddpage[\thispagestyle{empty}]
+
+\input{index-see-zh-generated.tex}
+
+\phantomsection
+\addcontentsline{toc}{part}{索引}
+\markboth{}{\textsc{索引}}
+\renewcommand{\markboth}[2]{}
+{\OPTindexfont
+\setlength{\columnsep}{\OPTindexcolumnsep}
+\printindex}
+
+\include{back}
+
+\end{document}

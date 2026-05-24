@@ -1,0 +1,1672 @@
+\chapter{同伦类型论}
+\label{cha:basics}
+
+同伦类型论的核心新思想是：类型可以看作同伦理论中的空间，或范畴论中的高维群胚。\index{classical!homotopy theory|(}
+\index{higher category theory|(}
+我们先简要回顾同伦理论与高维范畴论之间的联系。在经典同伦理论中，空间 $X$ 是带有拓扑的一组点，\indexsee{space!topological}{topological space}
+\index{topological!space}
+而点 $x$ 与 $y$ 之间的一条路径由连续映射 $p : [0,1] \to X$ 表示，其中 $p(0)=x$ 且 $p(1)=y$。\index{path!topological}
+\index{topological!path}
+这个函数可以理解为在每一个“时间瞬间”给出 $X$ 中的一个点。对许多目的而言，路径的严格相等（即逐点相等的函数）过于精细。例如，可以定义路径的连接（若 $p$ 是从 $x$ 到 $y$ 的路径，而 $q$ 是从 $y$ 到 $z$ 的路径，则连接 $p\ct q$ 是从 $x$ 到 $z$ 的路径）和逆（$\opp p$ 是从 $y$ 到 $x$ 的路径）。然而，这些运算之间有一些自然方程并不按严格相等成立：例如，路径 $p\ct\opp p$（随着时间从 $0$ 到 $1$，先从 $x$ 走到 $y$，再沿同一路线返回到 $x$）并不严格等于恒等路径（它在所有时刻都停留在 $x$）。补救办法是考虑一种更粗的路径相等概念，称为\emph{同伦}。\index{homotopy!topological}
+一对连续映射 $f:X_1\to X_2$ 与 $g:X_1\to X_2$ 之间的同伦，是一个连续映射 $H:X_1\times[0,1]\to X_2$，满足 $H(x,0)=f(x)$ 且 $H(x,1)=g(x)$。在从 $x$ 到 $y$ 的路径 $p$ 与 $q$ 这一特殊情形中，同伦是一个连续映射 $H:[0,1]\times[0,1]\rightarrow X$，使得对所有 $s\in[0,1]$ 有 $H(s,0)=p(s)$ 且 $H(s,1)=q(s)$。此时我们还要求对所有 $t\in[0,1]$ 有 $H(0,t)=x$ 且 $H(1,t)=y$，从而对每个 $t$，函数 $H(\blank,t)$ 仍是从 $x$ 到 $y$ 的路径；这种同伦称为\emph{保持端点}的同伦，或\emph{相对于端点}的同伦。在简单情形中，我们可以把 $H$ 下方正方形 $[0,1]\times[0,1]$ 的像想象成“填满” $p$ 与 $q$ 之间的空间，尽管对一般 $X$ 这并不真正有意义；更好的理解是，$H$ 是一个把 $p$ 连续变形为 $q$ 且不移动端点的过程。由于 $[0,1]\times[0,1]$ 是二维的，我们也把 $H$ 称为二维的\emph{路径之间的路径}。\index{path!2-}
+
+例如，因为 $p\ct\opp p$ 是沿同一路线往返，所以可以把 $p\ct\opp p$ 连续收缩到恒等路径；它不会比如被空间中的洞挂住。同伦是一种等价关系，连接、取逆等运算都尊重它。此外，某点 $x_0$ 处环路\index{loop}的同伦等价类（两个环路 $p$ 与 $q$ 在它们之间存在\emph{带基点}同伦时相等；这种同伦是如上所述的 $H$，并额外满足对所有 $t$ 有 $H(0,t)=H(1,t)=x_0$）形成一个群，称为\emph{基本群}。\index{fundamental!group} 这个群是空间的一个\emph{代数不变量}，可用来研究两个空间是否\emph{同伦等价}（存在来回的连续映射，其复合与恒等映射同伦），因为等价空间有同构的基本群。由于同伦本身就是一种二维路径，自然还有三维的\emph{同伦之间的同伦}\index{path!3-}，再往上还有\emph{同伦之间的同伦之间的同伦}，如此继续。这个由点、路径、同伦、同伦之间的同伦，\ldots 组成的无限塔，连同基本群等代数运算，是一种称为（弱）\emph{$\infty$-群胚}的代数结构的实例。一个 $\infty$-群胚\index{.infinity-groupoid@$\infty$-groupoid}由一族对象、对象之间的一族\emph{态射}\indexdef{morphism!in an .infinity-groupoid@in an $\infty$-groupoid}、态射之间的\emph{态射}等等组成，并带有某种复杂的代数结构；第 $k$ 层的态射称为\define{$k$-态射}\indexdef{k-morphism@$k$-morphism}。每一层的态射都有恒等、复合和逆运算；这些运算是弱的，意思是群胚律（复合结合律、恒等元是复合单位、逆相消）只是在下一层态射意义下成立，而这种弱性又产生更多结构。例如，因为态射复合的结合性 $p\ct(q\ct r)=(p\ct q)\ct r$ 本身是一个高维态射，所以还需要一个附加运算来联系结合律的各种证明：把 $p\ct(q\ct(r\ct s))$ 重新结合成 $((p\ct q)\ct r)\ct s$ 的各种方式产生 Mac Lane 五边形\index{pentagon, Mac Lane}。弱性还会造成各层之间的非平凡相互作用。每个拓扑空间 $X$ 都有一个\emph{基本 $\infty$-群胚}
+\index{.infinity-groupoid@$\infty$-groupoid!fundamental}
+\index{fundamental!.infinity-groupoid@$\infty$-groupoid}
+其 $k$-态射就是 $X$ 中的 $k$ 维路径。$\infty$-群胚的弱性直接对应于路径只在同伦意义下形成群这一事实，其中 $(k+1)$-路径充当 $k$-路径之间的同伦。此外，把空间看作 $\infty$-群胚保留了足够多的空间信息来做同伦理论：基本 $\infty$-群胚构造与把 $\infty$-群胚几何\index{geometric realization}实现为空间这一构造互为伴随\index{adjoint!functor}，且这个伴随保持同伦理论（这称为\emph{同伦假设/定理}，\index{hypothesis!homotopy}%
+\index{homotopy!hypothesis}%
+因为它究竟是假设还是定理取决于你如何定义 $\infty$-群胚）。例如，可以很容易定义 $\infty$-群胚的基本群；如果计算某个空间的基本 $\infty$-群胚的基本群，它会与该空间的基本群的经典定义一致。由于这种对应，同伦理论与高维范畴论关系密切。\index{classical!homotopy theory|)}%
+\index{higher category theory|)}%
+
+\mentalpause
+
+现在，在同伦类型论中，每个类型都可以看作具有 $\infty$-群胚的结构。回忆一下，对任意类型 $A$ 以及任意 $x,y:A$，我们有恒等类型 $\id[A]{x}{y}$，也写作 $\idtype[A]{x}{y}$，或简称 $x=y$。在逻辑上，我们可以把 $x=y$ 的元素看作 $x$ 与 $y$ 相等的证据，或把 $x$ 与 $y$ 认同起来的认同。此外，类型论（不同于例如一阶逻辑）允许我们也把 $\id[A]{x}{y}$ 的这些元素看作个体，它们可以成为进一步命题的对象。因此，我们可以\emph{迭代}恒等类型：可以形成认同 $p,q$ 之间的认同类型 $\id[{(\id[A]{x}{y})}]{p}{q}$，以及
+$\id[{(\id[{(\id[A]{x}{y})}]{p}{q})}]{r}{s}$，如此等等。这个恒等类型塔的结构，精确对应于空间中的连续路径以及它们之间的（高阶）同伦，或对应于一个 $\infty$-群胚。\index{.infinity-groupoid@$\infty$-groupoid}
+
+因此，我们常把元素 $p:\id[A]{x}{y}$ 称为从 $x$ 到 $y$ 的一条\define{路径}
+\index{path}
+；称 $x$ 为它的\define{起点}
+\indexdef{start point of a path}
+\indexdef{path!start point of}
+，称 $y$ 为它的\define{终点}。\indexdef{end point of a path}
+\indexdef{path!end point of}
+具有相同起点和终点的两条路径 $p,q:\id[A]{x}{y}$ 称为\define{平行}，\indexdef{parallel paths}
+\indexdef{path!parallel}
+此时元素 $r:\id[{(\id[A]{x}{y})}]{p}{q}$ 可以看作同伦，或态射之间的态射；我们常称它为\define{2-路径}
+\indexdef{path!2-}\indexsee{2-path}{path, 2-}%
+或\define{二维路径}。\index{dimension!of paths}%
+\indexsee{2-dimensional path}{path, 2-}\indexsee{path!2-dimensional}{path, 2-}%
+类似地，$\id[{(\id[{(\id[A]{x}{y})}]{p}{q})}]{r}{s}$ 是两条平行二维路径之间的\define{三维路径}类型，\indexdef{path!3-}\indexsee{3-path}{path, 3-}\indexsee{3-dimensional path}{path, 3-}\indexsee{path!3-dimensional}{path, 3-}%
+如此等等。如果类型 $A$ 是“集合状”的，例如 \nat，那么这些迭代恒等类型将没有什么有趣内容（见 \cref{sec:basics-sets}）；但在一般情形中，它们可以刻画非平凡同伦类型。%% (Obviously, the
+%% notation ``$\id[A]{x}{y}$'' has its limitations here.  The style
+%% $\idtype[A]{x}{y}$ is only slightly better in iterations:
+%% $\idtype[{\idtype[{\idtype[A]{x}{y}}]{p}{q}}]{r}{s}$.)
+
+同伦类型论与经典同伦理论的一个重要区别是，同伦类型论以如下意义给出了空间的一种\emph{综合的}
+\index{synthetic mathematics}%
+\index{geometry, synthetic}%
+\index{Euclid of Alexandria}%
+描述。综合几何是欧几里得风格的几何~\cite{Euclid}：从一些基本概念（点和线）、构造（连接任意两点的线）和公理（所有直角都相等）出发，再逻辑地推出结论。这与解析\index{analytic mathematics}几何形成对比；在解析几何中，点和线等概念用 $\R^n$ 中的笛卡尔坐标具体表示——直线是点集——而基本构造和公理则由这种表示导出。经典同伦理论是解析的（空间和路径由点组成），而同伦类型论是综合的：点、路径、路径之间的路径都是基本的、不可分割的原始概念。此外，同伦类型论令人惊奇的一点是，所有这些基本构造和公理——所有高阶群胚结构——都自动来自恒等类型的归纳原理。回忆，\cref{sec:identity-types} 中的说法：如果
+\begin{itemize}
+\item 对每个 $x,y:A$ 和每个 $p:\id[A]xy$，我们有一个类型 $D(x,y,p)$，并且
+\item 对每个 $a:A$，我们有一个元素 $d(a):D(a,a,\refl a)$，\end{itemize}
+那么
+\begin{itemize}
+\item 对\emph{每}两个元素 $x,y:A$ 和 $p:\id[A]xy$，存在元素 $\indid{A}(D,d,x,y,p):D(x,y,p)$，并且 $\indid{A}(D,d,a,a,\refl a)\jdeq d(a)$。\end{itemize}
+换句话说，给定依赖函数
+\begin{align*}
+D & :\prd{x,y:A} (\id{x}{y}) \to \type\\
+d & :\prd{a:A} D(a,a,\refl{a})
+\end{align*}
+存在依赖函数
+\[\indid{A}(D,d):\prd{x,y:A}{p:\id{x}{y}} D(x,y,p)\]
+使得对每个 $a:A$ 有
+\begin{equation}\label{eq:Jconv}
+\indid{A}(D,d,a,a,\refl{a})\jdeq d(a).
+\end{equation}
+通常，每次应用这个归纳规则时，我们要么不关心所定义的具体函数，要么会立即给它另取一个名字。非形式地说，恒等类型的归纳原理表示：如果我们想构造一个依赖于恒等类型元素 $p:\id[A]xy$ 的对象（或证明一个陈述），那么只需在特殊情形下完成构造（或证明），即 $x$ 与 $y$（判断上）相同，且 $p$ 是自反元素 $\refl{x}:x=x$（判断上）。在非形式书写中，我们可以用“由归纳，只需假设……”这样的说法表达。这种化归到“自反情形”的做法，类似于自然数普通归纳证明中化归到“基例”和“归纳步”，也类似于对不交并或析取作分类讨论时化归到“左情形”和“右情形”。\index{induction principle!for identity type}%
+
+“转换规则”~\eqref{eq:Jconv} 在自然数归纳证明的语境中不太熟悉，但在相关的递归定义概念中有类似现象。如果一个序列\index{sequence} $(a_n)_{n\in \mathbb{N}}$ 通过给出 $a_0$ 并规定 $a_{n+1}$ 如何由 $a_n$ 得到而定义，那么所得序列的第 $0^{\mathrm{th}}$ 项事实上\emph{就是}给定的那一项，而且给定的递推关系对所得序列成立。（这也许显得明显到不值得说，但如果把递归定义看作计算序列值的算法\index{algorithm}，那么这正是执行该算法的过程。）规则~\eqref{eq:Jconv} 类似：它说，如果我们通过指定当 $p$ 为 $\refl{x}:x=x$ 时的值来为所有 $p:x=y$ 定义对象 $f(p)$，那么我们指定的值事实上就是 $f(\refl{x})$ 的值。这个归纳原理赋予每个类型一个 $\infty$-群胚\index{.infinity-groupoid@$\infty$-groupoid}结构，并赋予两个类型之间的每个函数一个这样的群胚之间的 $\infty$-函子\index{.infinity-functor@$\infty$-functor}结构。从数学角度看，这很有意思，因为它给出了一种处理 $\infty$-群胚的新方式。从类型论角度看，这也很有意思，因为它揭示了与每个类型和函数相关联的新运算。在本章余下部分，我们开始探索这种结构。\section{类型是高阶群胚}
+\label{sec:equality}
+
+\index{type!identity|(}%
+\index{path|(}%
+\index{.infinity-groupoid@$\infty$-groupoid!structure of a type|(}%
+我们现在从归纳原理推出高阶群胚结构的开端。先从相等的对称性开始；用拓扑语言说，这意味着“路径可以反向”。\begin{lem}\label{lem:opp}
+  对每个类型 $A$ 和每个 $x,y:A$，存在函数
+  \begin{equation*}
+    (x= y)\to(y= x)
+  \end{equation*}
+  记作 $p\mapsto \opp{p}$，并且对每个 $x:A$ 有 $\opp{\refl{x}}\jdeq\refl{x}$。我们称 $\opp{p}$ 为 $p$ 的\define{逆}。\indexdef{path!inverse}%
+  \indexdef{inverse!of path}%
+  \index{equality!symmetry of}%a
+  \index{symmetry!of equality}%
+\end{lem}
+
+这是我们第一次把某个东西表述为“引理”或“定理”，因此先暂停一下说明这是什么意思。回忆，命题（可被证明的陈述）与类型相认同，而引理和定理（已经被证明的陈述）与\emph{有元素的}类型相认同。因此，一个引理或定理的陈述应当翻译成一个类型，如 \cref{sec:pat} 中那样，而它的证明应翻译成该类型的一个元素。按照全称量词“对每个”的解释，对应于 \cref{lem:opp} 的类型是
+\[ \prd{A:\UU}{x,y:A} (x= y)\to(y= x). \]
+\cref{lem:opp} 的证明将由构造这个类型的一个元素组成，也就是对某个 $f$ 推导出判断 $f:\prd{A:\UU}{x,y:A} (x= y)\to(y= x)$。然后我们为这个元素 $f$ 引入记号 $\opp{(\blank)}$，其中参数 $A$、$x$ 和 $y$ 被省略，并从上下文推断。（如 \cref{sec:types-vs-sets} 所述，附加陈述“对每个 $x:A$ 有 $\opp{\refl{x}}\jdeq\refl{x}$”应看作一个独立判断。）
+
+\begin{proof}[第一种证明]
+  假设给定 $A:\UU$，令 $D:\prd{x,y:A}(x= y) \to \type$ 为由 $D(x,y,p)\defeq (y= x)$ 定义的类型族。换句话说，$D$ 是一个函数，它给任意 $x,y:A$ 和 $p:x=y$ 指派一个类型，即类型 $y=x$。于是我们有元素
+  \begin{equation*}
+    d\defeq \lam{x} \refl{x}:\prd{x:A} D(x,x,\refl{x}).
+  \end{equation*}
+  因此，恒等类型的归纳原理给出元素
+  \narrowequation{ \indid{A}(D,d,x,y,p): (y= x)}
+  对每个 $p:(x= y)$ 成立。我们现在可以把所需函数 $\opp{(\blank)}$ 定义为 $\lam{p} \indid{A}(D,d,x,y,p)$，即令 $\opp{p} \defeq \indid{A}(D,d,x,y,p)$。转换规则~\eqref{eq:Jconv} 给出 $\opp{\refl{x}}\jdeq \refl{x}$，如所需。\end{proof}
+
+我们用一种非常形式化的风格写出了这个证明；当恒等类型上的归纳规则还不熟悉时，这可能有所帮助。若要更形式化，我们可以说 \cref{lem:opp} 及其证明合在一起由如下判断组成
+\begin{narrowmultline*}
+  \lam{A}{x}{y}{p} \indid{A}((\lam{x}{y}{p} (y=x)), (\lam{x} \refl{x}), x, y, p)
+  \narrowbreak : \prd{A:\UU}{x,y:A} (x= y)\to(y= x)
+\end{narrowmultline*}
+（再加上一个额外的相等判断）。不过，最终我们更愿意使用更自然的语言，例如下面这个等价证明。\begin{proof}[第二种证明]
+  我们要对每个 $x,y:A$ 和 $p:x=y$ 构造元素 $\opp{p}:y=x$。由归纳，只需在 $y$ 是 $x$ 且 $p$ 是 $\refl{x}$ 的情形下完成。但在这种情形中，$p$ 所在的类型 $x=y$ 和我们想在其中构造 $\opp{p}$ 的类型 $y=x$ 都只是 $x=x$。因此，在“自反情形”中，我们可以把 $\opp{\refl{x}}$ 简单定义为 $\refl{x}$。一般情形随即由归纳原理得到，而转换规则 $\opp{\refl{x}}\jdeq\refl{x}$ 正是我们在自反情形中给出的证明。\end{proof}
+
+接下来几个证明我们会用两种风格都写出，以帮助读者适应后一种。下面证明相等的传递性，或者等价地说，我们“连接路径”。\begin{lem}\label{lem:concat}
+  对每个类型 $A$ 和每个 $x,y,z:A$，存在函数
+  \begin{equation*}
+  (x= y) \to   (y= z)\to (x=  z),
+  \end{equation*}
+  写作 $p \mapsto q \mapsto p\ct q$，并且对任意 $x:A$ 有 $\refl{x}\ct \refl{x}\jdeq \refl{x}$。我们称 $p\ct q$ 为 $p$ 与 $q$ 的\define{连接}或\define{复合}。\indexdef{path!concatenation}%
+  \indexdef{path!composite}%
+  \indexdef{concatenation of paths}%
+  \indexdef{composition!of paths}%
+  \index{equality!transitivity of}%
+  \index{transitivity!of equality}%
+\end{lem}
+
+注意，我们选择的路径连接记号与函数复合的顺序相反：由 $p:x=y$ 和 $q:y=z$ 得到 $p\ct q:x=z$，而由 $f:A\to B$ 和 $g:B\to C$ 得到 $g\circ f:A\to C$（见 \cref{ex:composition}）。\begin{proof}[第一种证明]
+  所需函数的类型是 $\prd{x,y,z:A} (x= y) \to   (y= z)\to (x=  z)$。我们将改为定义一个等价类型的函数 $\prd{x,y:A} (x= y) \to \prd{z:A} (y= z)\to (x=  z)$，这样可以两次应用路径归纳。令 $D:\prd{x,y:A} (x=y) \to \type$ 为类型族
+  \begin{equation*}
+    D(x,y,p)\defeq \prd{z:A}{q:y=z} (x=z).
+  \end{equation*}
+  注意，$D(x,x,\refl x) \jdeq \prd{z:A}{q:x=z} (x=z)$。因此，为了把恒等类型的归纳原理应用于这个 $D$，我们需要一个类型为
+  \begin{equation}\label{eq:concatD}
+    \prd{x:A} D(x,x,\refl{x})
+  \end{equation}
+  的函数，也就是说，类型为
+  \[ \prd{x,z:A}{q:x=z} (x=z). \]
+  的函数。现在令 $E:\prd{x,z:A}{q:x=z}\type$ 为类型族 $E(x,z,q)\defeq (x=z)$。注意，$E(x,x,\refl x) \jdeq (x=x)$。因此，我们有函数
+  \begin{equation*}
+    e(x) \defeq \refl{x} : E(x,x,\refl{x}).
+  \end{equation*}
+  对 $E$ 应用恒等类型的归纳原理，得到函数
+  \begin{equation*}
+    d : \prd{x,z:A}{q:x=z} E(x,z,q).
+  \end{equation*}
+  但 $E(x,z,q)\jdeq (x=z)$，所以 $d$ 的类型就是~\eqref{eq:concatD}。因此，我们可以使用这个函数 $d$，并对 $D$ 应用恒等类型的归纳原理，得到所需类型
+  \begin{equation*}
+    \prd{x,y:A} (x= y) \to \prd{z:A} (y= z)\to (x=  z)
+  \end{equation*}
+  的函数，从而得到 $\prd{x,y,z:A} (y=z) \to (x=y) \to (x=z)$。两个归纳原理的转换规则给出：对任意 $x:A$，$\refl{x}\ct \refl{x}\jdeq \refl{x}$。\end{proof}
+
+\begin{proof}[第二种证明]
+  我们要对每个 $x,y,z:A$、每个 $p:x=y$ 和 $q:y=z$，构造一个 $x=z$ 的元素。对 $p$ 作归纳，只需假设 $y$ 是 $x$ 且 $p$ 是 $\refl{x}$。在这种情形中，$q$ 的类型 $y=z$ 就是 $x=z$。现在对 $q$ 作归纳，只需再假设 $z$ 是 $x$ 且 $q$ 是 $\refl{x}$。但在这种情形中，$x=z$ 就是 $x=x$，而我们有 $\refl{x}:(x=x)$。\end{proof}
+
+读者很可能觉得我们给出了一个过分曲折的证明。事实上，在对 $p$ 归纳之后就可以停下，因为此时我们要产生的是一个相等 $x=z$，而我们已经有这样的相等，即 $q$。为什么还要继续对 $q$ 作另一次归纳？
+
+答案是，如导论所述，我们正在做\emph{证明相关的}数学。\index{mathematics!proof-relevant}%
+当我们证明一个引理时，我们是在定义某个类型的一个元素；证明过程中定义的是\emph{哪个具体}元素可能重要，而不仅仅是该元素所在的类型（即引理的\emph{陈述}）。\cref{lem:concat} 有三个显然的证明：可以对 $p$ 归纳，可以对 $q$ 归纳，也可以同时对二者归纳。如果我们用三种不同方式证明它，就会得到同一类型的三个不同元素。证明这三个元素相等并不难（见 \cref{ex:basics:concat}），但由于它们并非\emph{定义上}相等，仍可能有理由偏好其中一个。在 \cref{lem:concat} 的情形中，差异取决于计算规则。如果用只对 $p$ 的单次归纳证明该引理，就会得到形如 $\refl{y}\ct q\jdeq q$ 的计算规则。如果只对 $q$ 作单次归纳，则会得到 $p\ct\refl{y}\jdeq p$；而像我们这样作双重归纳，只得到 $\refl{x}\ct\refl{x}\jdeq\refl{x}$。\index{mathematics!formalized}%
+在形式化数学中，非对称的计算规则有时很方便，因为它们允许计算机自动化简更多东西。然而，在非形式数学中，甚至可以说在形式化情形下，拥有一个行为非对称的连接运算，并且必须记住哪一边是“特殊”的，可能令人困惑。对称地处理两边会使证明更稳健；这就是我们给出上述证明的原因。（当然，这确实是一种风格选择。）
+
+下表总结了到目前为止我们所做内容在“相等”“同伦”和“高阶群胚”三种视角下的对应。\begin{center}
+  \medskip
+  \begin{tabular}{ccc}
+    \toprule
+    相等 & 同伦 & $\infty$-群胚\\
+    \midrule
+    自反性\index{equality!reflexivity of} & 常值路径 & 恒等态射\\
+    对称性\index{equality!symmetry of} & 路径取逆 & 逆态射\\
+    传递性\index{equality!transitivity of} & 路径连接 & 态射复合\\
+    \bottomrule
+  \end{tabular}
+  \medskip
+\end{center}
+
+实践中，传递性常用于通过一串中间步骤证明相等。我们会使用常见记号，例如 $a=b=c=d$。如果中间表达式较长，或我们想指定每一步相等的见证，可以写成
+\begin{align*}
+  a &= b & \text{(by $p$)}\\ &= c &\text{(by $q$)} \\ &= d &\text{(by $r$)}.
+\end{align*}
+无论哪种情况，该记号都表示构造元素 $(p\ct q)\ct r:(a=d)$。（为确定起见，我们选择左结合，尽管鉴于下面的 \cref{thm:omg}\ref{item:omg4}，这差别不大。）如果例如 $b$ 和 $c$ 恰好判断相等，我们可以写
+\begin{align*}
+  a &= b & \text{(by $p$)}\\ &\jdeq c \\ &= d &\text{(by $r$)}
+\end{align*}
+来表示构造 $p\ct r:(a=d)$。我们也遵循通常的数学实践，不要求这种记号中的理由（“by $p$” 和 “by $r$”）给出所需的精确见证；相反，我们允许它们只指出构造该见证时最重要（或最不显然）的成分。例如，如果“引理 A”断言对所有 $x$ 和 $y$ 有 $f(x)=g(y)$，那么我们可以把“by 引理 A”写作步骤 $f(a)=g(b)$ 的理由，并相信读者会推断出我们以 $x\defeq a$ 和 $y\defeq b$ 应用引理 A。如果我们相信读者能够猜出理由，也可以完全省略理由。现在，由于证明相关性，我们不能在证明相等的“对称性”和“传递性”之后就停下：我们还需要知道这些相等上的\emph{运算}行为良好。（在集合论中这个问题不可见，因为在那里对称性和传递性只是相等的\emph{性质}，而不是路径上的结构。）从同伦理论观点看，连接和取逆只是高阶群胚结构的“第一层”——我们还需要这些运算上的相干\index{coherence}律，以及高维中的类似运算。例如，我们需要知道连接是\emph{结合的}，并且取逆相对于连接确实给出\emph{逆元}。\begin{lem}\label{thm:omg}%[The $\omega$-groupoid structure of types]
+  \index{associativity!of path concatenation}%
+  \index{unit!law for path concatenation}%
+  设 $A:\type$，$x,y,z,w:A$，并且 $p:x= y$、$q:y = z$、$r:z=w$。我们有如下结论：
+  \begin{enumerate}
+  \item $p= p\ct \refl{y}$ 且 $p = \refl{x} \ct p$。\label{item:omg1}
+  \item $\opp{p}\ct p=  \refl{y}$ 且 $p\ct \opp{p}= \refl{x}$。\label{item:omg2}
+  \item $\opp{(\opp{p})}= p$。\label{item:omg3}
+  \item $p\ct (q\ct r)=  (p\ct q)\ct r$。\label{item:omg4}
+  \end{enumerate}
+\end{lem}
+
+特别注意，\ref{item:omg1}--\ref{item:omg4} 本身是命题相等，位于恒等类型\emph{的}恒等类型中，例如对 $p,q:x=y$ 的 $p=_{x=y}q$。在拓扑上，它们是\emph{路径的路径}，即同伦。拓扑中一个熟悉的事实是，当我们把路径 $p$ 与反向路径 $\opp p$ 连接时，并不会字面上得到常值路径（它在类型论中对应相等 $\refl{}$）——相反，我们有一个从 $p\ct\opp p$ 到常值路径的同伦，或高阶路径。\begin{proof}[证明~\cref{thm:omg}]
+  所有证明都使用相等的归纳原理。\begin{enumerate}
+  \item \emph{第一种证明：} 令 $D:\prd{x,y:A} (x=y) \to \type$ 为如下类型族：
+    \begin{equation*}
+      D(x,y,p)\defeq (p= p\ct \refl{y}).
+    \end{equation*}
+    则 $D(x,x,\refl{x})$ 是 $\refl{x}=\refl{x}\ct\refl{x}$。因为 $\refl{x}\ct\refl{x}\jdeq\refl{x}$，所以 $D(x,x,\refl{x})\jdeq(\refl{x}=\refl{x})$。因而存在函数
+    \begin{equation*}
+      d\defeq\lam{x} \refl{\refl{x}}:\prd{x:A} D(x,x,\refl{x}).
+    \end{equation*}
+    现在恒等类型的归纳原理给出元素 $\indid{A}(D,d,x,y,p):(p= p\ct\refl{y})$，对每个 $p:x= y$ 成立。另一个相等类似证明。    \mentalpause
+
+    \noindent
+    \emph{第二种证明：} 对 $p$ 作归纳，只需假设 $y$ 是 $x$ 且 $p$ 是 $\refl x$。但在这种情形中，我们有 $\refl{x}\ct\refl{x}\jdeq\refl{x}$。\item \emph{第一种证明：} 令 $D:\prd{x,y:A} (x=y) \to \type$ 为如下类型族：
+    \begin{equation*}
+      D(x,y,p)\defeq (\opp{p}\ct p=  \refl{y}).
+    \end{equation*}
+    则 $D(x,x,\refl{x})$ 是 $\opp{\refl{x}}\ct\refl{x}=\refl{x}$。因为 $\opp{\refl{x}}\jdeq\refl{x}$ 且 $\refl{x}\ct\refl{x}\jdeq\refl{x}$，得到 $D(x,x,\refl{x})\jdeq(\refl{x}=\refl{x})$。因而有函数
+    \begin{equation*}
+      d\defeq\lam{x} \refl{\refl{x}}:\prd{x:A} D(x,x,\refl{x}).
+    \end{equation*}
+    现在路径归纳给出元素 $\indid{A}(D,d,x,y,p):\opp{p}\ct p=\refl{y}$，对 $A$ 中每个 $p:x= y$ 成立。另一个相等类似。    \mentalpause
+
+    \noindent \emph{第二种证明：} 由归纳，只需假设 $p$ 是 $\refl x$。但在这种情形中，我们有 $\opp{p}\ct p\jdeq\opp{\refl x}\ct\refl x\jdeq\refl x$。  \item \emph{第一种证明：} 令 $D:\prd{x,y:A} (x=y) \to \type$ 为如下类型族：
+    \begin{equation*}
+      D(x,y,p)\defeq (\opp{(\opp{p})}= p).
+    \end{equation*}
+    则 $D(x,x,\refl{x})$ 是类型 $(\opp{(\opp{\refl x})}=\refl{x})$。但由于对每个 $x:A$ 有 $\opp{\refl{x}}\jdeq\refl{x}$，我们有 $\opp{(\opp{\refl{x}})}\jdeq\opp{\refl{x}}\jdeq\refl{x}$，因此 $D(x,x,\refl{x})\jdeq(\refl{x}=\refl{x})$。因而有函数
+    \begin{equation*}
+      d\defeq\lam{x} \refl{\refl{x}}:\prd{x:A} D(x,x,\refl{x}).
+    \end{equation*}
+    现在路径归纳给出元素 $\indid{A}(D,d,x,y,p):\opp{(\opp{p})}=p$，对每个 $p:x= y$ 成立。    \mentalpause
+
+    \noindent \emph{第二种证明：} 由归纳，只需假设 $p$ 是 $\refl x$。但在这种情形中，我们有 $\opp{(\opp{p})}\jdeq\opp{(\opp{\refl x})}\jdeq\refl x$。  \item \emph{第一种证明：} 令 $D_1:\prd{x,y:A} (x=y) \to \type$ 为如下类型族：
+    \begin{equation*}
+      D_1(x,y,p)\defeq\prd{z,w:A}{q:y= z}{r:z= w} \big(p\ct (q\ct r)=  (p\ct q)\ct r\big).
+    \end{equation*}
+    则 $D_1(x,x,\refl{x})$ 是
+    \begin{equation*}
+      \prd{z,w:A}{q:x= z}{r:z= w} \big(\refl{x}\ct(q\ct r)= (\refl{x}\ct q)\ct r\big).
+    \end{equation*}
+    为构造该类型的元素，令 $D_2:\prd{x,z:A} (x=z) \to \type$ 为类型族
+    \begin{equation*}
+      D_2 (x,z,q) \defeq \prd{w:A}{r:z=w} \big(\refl{x}\ct(q\ct r)= (\refl{x}\ct q)\ct r\big).
+    \end{equation*}
+    则 $D_2(x,x,\refl{x})$ 是
+    \begin{equation*}
+      \prd{w:A}{r:x=w} \big(\refl{x}\ct(\refl{x}\ct r)= (\refl{x}\ct \refl{x})\ct r\big).
+    \end{equation*}
+    为构造\emph{这个}类型的元素，令 $D_3:\prd{x,w:A} (x=w) \to \type$ 为类型族
+    \begin{equation*}
+      D_3(x,w,r) \defeq \big(\refl{x}\ct(\refl{x}\ct r)= (\refl{x}\ct \refl{x})\ct r\big).
+    \end{equation*}
+    则 $D_3(x,x,\refl{x})$ 是
+    \begin{equation*}
+      \big(\refl{x}\ct(\refl{x}\ct \refl{x})= (\refl{x}\ct \refl{x})\ct \refl{x}\big)
+    \end{equation*}
+    它定义上等于类型 $(\refl{x}=\refl{x})$，因此有元素 $\refl{\refl{x}}$。于是三次应用路径归纳规则，我们得到总体所需类型的一个元素。    \mentalpause
+
+    \noindent \emph{第二种证明：} 由归纳，只需假设 $p$、$q$ 和 $r$ 全都是 $\refl x$。但在这种情形中，我们有
+    \begin{align*}
+      p\ct (q\ct r)
+      &\jdeq \refl{x}\ct(\refl{x}\ct \refl{x})\\
+      &\jdeq \refl{x}\\
+      &\jdeq (\refl{x}\ct \refl x)\ct \refl x\\
+      &\jdeq (p\ct q)\ct r.
+    \end{align*}
+    因此，$\refl{\refl{x}}$ 是这个类型的元素。\qedhere
+  \end{enumerate}
+\end{proof}
+
+\begin{rmk}
+  还有其他方式定义这些高阶路径。例如，在 \cref{thm:omg}\ref{item:omg4} 中，我们可以只对一条或两条路径归纳，而不是对三条都归纳。每种可能都会产生一个\emph{定义上}不同的证明，但它们彼此都会相等。任意两个具体证明之间的这种相等，也可以再次由归纳证明，把所有相关路径都化为自反，再观察两个证明本身都化为自反。\end{rmk}
+
+鉴于 \cref{thm:omg}\ref{item:omg4}，我们常把 $(p\ct q)\ct r$ 写作 $p\ct q\ct r$，类似地把 $((p\ct q)\ct r)\ct s$ 写作 $p\ct q\ct r\ct s$，如此等等。为确定起见我们选择左结合，但这没有实质差别。一般我们相信读者会在需要时插入 \cref{thm:omg}\ref{item:omg4} 的实例来重新结合这些表达式。我们事实上还没有真正完成高阶群胚结构：路径~\ref{item:omg1}--\ref{item:omg4} 自身还必须满足它们自己的高阶相干\index{coherence}律，而这些律本身也是更高路径，\index{associativity!of path concatenation!coherence of}%
+\index{globular operad}%
+\index{operad}%
+\index{groupoid!higher}%
+如此“直至无穷”（这可以用例如球状 operad 的概念精确化）。不过，对大多数目的而言，没有必要显式写出整个无限维结构。同伦类型论的好处之一是，所有这些结构都可以仅从恒等类型的归纳性质\emph{证明}出来，因此我们可以按需要显式化其中任意多或任意少的部分。特别地，在本书中我们不需要任何用于精确化“所有高阶层次上的相干结构”之类概念的复杂组合学。除了普通路径之外，我们会使用路径的路径（即类型 $p=_{x=_A y}q$ 的元素），如前所述称为\emph{2-路径}\index{path!2-}或\emph{二维路径}；偶尔也可能使用路径的路径的路径（即类型 $r=_{p=_{x=_A y}q}s$ 的元素），称为\emph{3-路径}\index{path!3-}或\emph{三维路径}。可以定义一般的\emph{$n$ 维路径}概念
+\indexdef{path!n-@$n$-}%
+\indexsee{n-path@$n$-path}{path, $n$-}%
+\indexsee{n-dimensional path@$n$-dimensional path}{path, $n$-}%
+\indexsee{path!n-dimensional@$n$-dimensional}{path, $n$-}%
+（见 \cref{ex:npaths}），但我们不会需要它。不过，我们会使用一个特别重要且简单的高阶路径情形，即起点和终点相同的时候。在集合论中，命题 $a=a$ 完全没有趣味；但在同伦理论中，从一个点到它自身的路径称为\emph{环路}\index{loop}，并带有大量有趣的高阶结构。因此，给定带点 $a:A$ 的类型 $A$，我们定义它的\define{环路空间}
+\index{loop space}%
+$\Omega(A,a)$ 为类型 $\id[A]{a}{a}$。如果点 $a$ 可由上下文理解，我们有时简单写作 $\Omega A$。由于 $\Omega A$ 的任意两个元素都是具有相同起点和终点的路径，它们可以连接；因此我们有运算 $\Omega A\times\Omega A\to\Omega A$。更一般地，$A$ 的高阶群胚结构赋予 $\Omega A$ 类似的“高阶群”结构。考虑 $A$ 的环路空间\index{loop space!iterated}\index{iterated loop space}的环路空间也很有用；它是 $a$ 处恒等环路上的二维环路空间。记作 $\Omega^2(A,a)$，在类型论中由类型 $\id[({\id[A]{a}{a}})]{\refl{a}}{\refl{a}}$ 表示。虽然 $\Omega^2(A,a)$ 作为环路空间仍是一个“高阶群”，但现在还因其元素是 1 维环路之间的 2 维环路而具有一些附加结构。\begin{thm}[Eckmann--Hilton]\label{thm:EckmannHilton}
+  第二环路空间上的复合运算
+  %
+  \begin{equation*}
+    \Omega^2(A)\times \Omega^2(A)\to \Omega^2(A)
+  \end{equation*}
+  是交换的：对任意 $\alpha,\beta:\Omega^2(A)$，有 $\alpha\ct\beta=\beta\ct\alpha$。\index{Eckmann--Hilton argument}%
+\end{thm}
+
+\begin{proof}
+首先观察到，$1$-环路的复合 $\Omega A\times\Omega A\to\Omega A$ 诱导一个运算
+\[
+\star : \Omega^2(A)\times \Omega^2(A)\to \Omega^2(A)
+\]
+如下：考虑元素 $a,b,c:A$ 以及 1-路径和 2-路径
+%
+\begin{align*}
+  p &: a = b,       &       r &: b = c \\
+  q &: a = b,       &       s &: b = c \\
+  \alpha &: p = q,  &   \beta &: r = s
+\end{align*}
+%
+如下面图中所示（路径画作箭头）。% Changed this to xymatrix in the name of having uniform 源 code,
+% maybe the original using xy looked better (I think it was too big).
+% It is commented out below in case you want to reinstate it.
+\[
+ \xymatrix@+5em{
+   {a} \rtwocell<10>^p_q{\alpha}
+   &
+   {b} \rtwocell<10>^r_s{\beta}
+   &
+   {c}
+ }
+\]
+分别复合上方和下方的 1-路径，得到两条路径 $p\ct r,\ q\ct s:a=c$；于是有一个它们之间的“水平复合”
+%
+\begin{equation*}
+  \alpha\hct\beta : p\ct r = q\ct s
+\end{equation*}
+%
+定义如下。首先，通过对 $r$ 作路径归纳定义 $\alpha\rightwhisker r:p\ct r=q\ct r$，使得
+\[ \alpha \rightwhisker \refl{b} \jdeq \opp{\mathsf{ru}_p} \ct \alpha \ct \mathsf{ru}_q \]
+其中 $\mathsf{ru}_p:p=p\ct\refl{b}$ 是 \cref{thm:omg}\ref{item:omg1} 中的右单位律。我们也可以类似地通过对 $\alpha$ 归纳，或对所有可见路径归纳来定义 $\rightwhisker$，从而得到不同的判断相等；但对当前目的而言，对 $r$ 归纳的定义会更简单。类似地，通过对 $q$ 归纳定义 $q\leftwhisker\beta:q\ct r=q\ct s$，使得
+\[ \refl{b} \leftwhisker \beta \jdeq \opp{\mathsf{lu}_r} \ct \beta \ct \mathsf{lu}_s \]
+其中 $\mathsf{lu}_r$ 表示左单位律。运算 $\leftwhisker$ 和 $\rightwhisker$ 称为\define{须化}\indexdef{whiskering}。接着，由于 $\alpha\rightwhisker r$ 和 $q\leftwhisker\beta$ 是可复合的 2-路径，我们可定义\define{水平复合}
+\indexdef{horizontal composition!of paths}%
+\indexdef{composition!of paths!horizontal}%
+为：
+\[
+\alpha\hct\beta\ \defeq\ (\alpha\rightwhisker r) \ct (q\leftwhisker \beta).
+\]
+现在假设 $a\jdeq b\jdeq c$，从而所有 1-路径 $p,q,r,s$ 都是 $\Omega(A,a)$ 的元素；并且再假设 $p\jdeq q\jdeq r\jdeq s\jdeq\refl{a}$，从而 $\alpha:\refl{a}=\refl{a}$ 和 $\beta:\refl{a}=\refl{a}$ 在两个顺序下都可复合。在这种情形中，我们有
+\begin{align*}
+  \alpha\hct\beta
+  &\jdeq (\alpha\rightwhisker\refl{a}) \ct (\refl{a}\leftwhisker \beta)\\
+  &= \opp{\mathsf{ru}_{\refl{a}}} \ct \alpha \ct \mathsf{ru}_{\refl{a}} \ct \opp{\mathsf{lu}_{\refl a}} \ct \beta \ct \mathsf{lu}_{\refl{a}}\\
+  &\jdeq \opp{\refl{\refl{a}}} \ct \alpha \ct \refl{\refl{a}} \ct \opp{\refl{\refl a}} \ct \beta \ct \refl{\refl{a}}\\
+  &= \alpha \ct \beta.
+\end{align*}
+（回忆，由路径归纳的计算规则，$\mathsf{ru}_{\refl{a}}\jdeq\mathsf{lu}_{\refl{a}}\jdeq\refl{\refl{a}}$。）另一方面，我们可以类似地用
+\[
+\alpha\hct'\beta\ \defeq\ (p\leftwhisker \beta)\ct (\alpha\rightwhisker s)
+\]
+定义另一个水平复合，并类似得到
+\[
+\alpha\hct'\beta = \beta\ct\alpha.
+\]
+\index{interchange law}%
+但一般地，两种水平复合的定义相同，即 $\alpha\hct\beta=\alpha\hct'\beta$；这可通过先对 $\alpha$ 与 $\beta$ 归纳，再对剩下的两个 1-路径归纳，把一切化为自反而看出。因此我们有
+\[\alpha \ct \beta = \alpha\hct\beta = \alpha\hct'\beta = \beta\ct\alpha.
+\qedhere
+\]
+\end{proof}
+
+上述事实称为 \emph{Eckmann--Hilton 论证}，来自经典同伦理论；事实上，在下面的 \cref{cha:homotopy} 中它将用于说明一个类型的高阶同伦群总是阿贝尔\index{group!abelian}群。证明中定义的须化和水平复合运算也是类型的 $\infty$-群胚结构的一般组成部分。它们满足自己的律（直到高阶同伦），例如
+\[ \alpha \rightwhisker (p\ct q) = (\alpha \rightwhisker p) \rightwhisker q \]
+等等。从现在起，我们相信读者能在需要时应用路径归纳来定义这类进一步运算并验证其性质。正如这个例子所提示的，高阶路径类型的代数远比每一层上的群胚状结构更复杂；这些层次（记为 $k$ 层）之间相互作用，产生许多进一步运算和律，正如同伦理论中迭代环路空间的研究那样。事实上，如同经典同伦理论中一样，我们可以作如下通用定义：
+
+\begin{defn} \label{def:pointedtype}
+  一个\define{带点类型}
+  \indexsee{pointed!type}{type, 带点}%
+  \indexdef{type!pointed}%
+  $(A,a)$ 是一个类型 $A:\type$ 连同一个点 $a:A$，称为它的\define{基点}。\indexdef{basepoint}%
+  我们写 $\pointed{\type} \defeq \sm{A:\type} A$ 表示宇宙 $\type$ 中带点类型的类型。\end{defn}
+
+\begin{defn} \label{def:loopspace}
+  给定带点类型 $(A,a)$，我们定义 $(A,a)$ 的\define{环路空间}
+  \indexdef{loop space}%
+  为如下带点类型：
+  \[\Omega(A,a)\defeq ((\id[A]aa),\refl a).\]
+  它的元素称为 $a$ 处的\define{环路}\indexdef{loop}。对 $n:\N$，带点类型 $(A,a)$ 的\define{$n$ 重迭代环路空间} $\Omega^{n}(A,a)$
+  \indexdef{loop space!iterated}%
+  \indexsee{loop space!n-fold@$n$-fold}{loop space, iterated}%
+  递归定义为：
+  \begin{align*}
+    \Omega^0(A,a)&\defeq(A,a)\\
+    \Omega^{n+1}(A,a)&\defeq\Omega^n(\Omega(A,a)).
+  \end{align*}
+  它的元素称为 $a$ 处的\define{$n$-环路}
+  \indexdef{loop!n-@$n$-}%
+  \indexsee{n-loop@$n$-loop}{loop, $n$-}%
+  或\define{$n$ 维环路}
+  \indexsee{loop!n-dimensional@$n$-dimensional}{loop, $n$-}%
+  \indexsee{n-dimensional loop@$n$-dimensional loop}{loop, $n$-}%
+。\end{defn}
+
+我们将在 \cref{cha:hlevels,cha:hits,cha:homotopy} 中回到迭代环路空间。\index{.infinity-groupoid@$\infty$-groupoid!structure of a type|)}%
+\index{type!identity|)}
+\index{path|)}%
+
+\section{函数是函子}
+\label{sec:functors}
+
+\index{function|(}%
+\index{functoriality of functions in type theory@``functoriality'' of functions in type theory}%
+现在我们要说明函数 $f:A\to B$ 在路径上函子式地作用。在传统类型论中，这等价于说函数尊重相等。\index{continuity of functions in type theory@``continuity'' of functions in type theory}%
+拓扑上，这对应于说每个函数都是“连续的”，即保持路径。\begin{lem}\label{lem:map}
+  设 $f:A\to B$ 是一个函数。则对任意 $x,y:A$，存在运算
+  \begin{equation*}
+    \apfunc f : (\id[A] x y) \to (\id[B] {f(x)} {f(y)}).
+  \end{equation*}
+  此外，对每个 $x:A$，有 $\apfunc{f}(\refl{x})\jdeq \refl{f(x)}$。\indexdef{application!of function to a path}%
+  \indexdef{path!application of a function to}%
+  \indexdef{function!application to a path of}%
+  \indexdef{action!of a function on a path}%
+\end{lem}
+
+记号 $\apfunc f$ 可以读作把 $f$ \underline{ap}ply 到路径上，也可以读作 $f$ 在 \underline{p}ath 上的 \underline{a}ction。\begin{proof}[第一种证明]
+  令 $D:\prd{x,y:A}(x=y)\to\type$ 为由
+  \[D(x,y,p)\defeq (f(x)= f(y)).\]
+  定义的类型族。于是我们有
+  \begin{equation*}
+    d\defeq\lam{x} \refl{f(x)}:\prd{x:A} D(x,x,\refl{x}).
+  \end{equation*}
+  由路径归纳，得到 $\apfunc f:\prd{x,y:A}(x=y)\to(f(x)=f(y))$。计算规则推出对每个 $x:A$ 有 $\apfunc f({\refl{x}})\jdeq\refl{f(x)}$。\end{proof}
+
+\begin{proof}[第二种证明]
+  要为所有 $p:x=y$ 定义 $\apfunc{f}(p)$，由归纳，只需假设 $p$ 是 $\refl{x}$。在这种情形中，我们可定义 $\apfunc f(p)\defeq\refl{f(x)}:f(x)=f(x)$。\end{proof}
+
+我们常把 $\apfunc f(p)$ 简写为 $\ap f p$。严格说这有歧义，但通常不会造成混淆。它符合范畴论中把同一符号用于函子作用在对象和态射上的常见约定。我们注意到 $\apfunc{}$ 按预期的各种方式都是函子式的。\begin{lem}\label{lem:ap-functor}
+  对函数 $f:A\to B$、$g:B\to C$ 以及路径 $p:\id[A]xy$、$q:\id[A]yz$，有：
+  \begin{enumerate}
+  \item $\apfunc f(p\ct q) = \apfunc f(p) \ct \apfunc f(q)$。\label{item:apfunctor-ct}
+  \item $\apfunc f(\opp p) = \opp{\apfunc f (p)}$。\label{item:apfunctor-opp}
+  \item $\apfunc g (\apfunc f(p)) = \apfunc{g\circ f} (p)$。\label{item:apfunctor-compose}
+  \item $\apfunc {\idfunc[A]} (p) = p$。\end{enumerate}
+\end{lem}
+\begin{proof}
+  留给读者。\end{proof}
+\index{function|)}%
+
+正如 \cref{thm:omg} 中的相等一样，\cref{lem:ap-functor} 中的相等本身也是路径，它们满足自己的相干律（可用同样方式证明），如此等等。\section{类型族是纤维化}
+\label{sec:fibrations}
+
+\index{type!family of|(}%
+\index{transport|(defstyle}%
+由于\emph{依赖类型化}函数在类型论中至关重要，我们还需要 \cref{lem:map} 对它们的版本。不过，这并不那么容易表述，因为若 $f:\prd{x:A}B(x)$ 且 $p:x=y$，则 $f(x):B(x)$ 与 $f(y):B(y)$ 属于不同类型，所以\emph{先验地}我们甚至不能询问它们是否相等。缺失的成分是：$p$ 本身给出了联系类型 $B(x)$ 与 $B(y)$ 的方式。我们已经在 \autoref{sec:identity-types} 中见过这一点，当时称之为“相同者不可分辨”。\index{indiscernibility of identicals}%
+现在我们为它引入一个从此使用的不同名称和记号。\begin{lem}[传输]\label{lem:transport}
+  设 $P$ 是 $A$ 上的一个类型族，并且 $p:\id[A]xy$。则存在函数 $\transf{p}:P(x)\to P(y)$。\end{lem}
+
+\begin{proof}[第一种证明]
+  令 $D:\prd{x,y:A}(\id{x}{y})\to\type$ 为由
+  \[D(x,y,p)\defeq P(x)\to P(y).\]
+  定义的类型族。于是我们有函数
+  \begin{equation*}
+    d\defeq\lam{x} \idfunc[P(x)]:\prd{x:A} D(x,x,\refl{x}),
+  \end{equation*}
+  因而归纳原理给出 $\indid{A}(D,d,x,y,p):P(x)\to P(y)$，对 $p:x= y$ 成立；我们把它定义为 $\transf p$。\end{proof}
+
+\begin{proof}[第二种证明]
+  由归纳，只需假设 $p$ 是 $\refl x$。但在这种情形中，可以取 $\transf{(\refl x)}:P(x)\to P(x)$ 为恒等函数。\end{proof}
+
+有时需要标明传输运算发生在哪个类型族 $P$ 中。这时可写作
+\[\transfib P p \blank : P(x) \to P(y).\]
+
+回忆，一个类型 $A$ 上的类型族 $P$ 可看作 $A$ 的元素的性质：若 $P(x)$ 有元素，则该性质在 $x$ 处成立。传输引理说 $P$ 尊重相等，也就是说，如果 $x$ 等于 $y$，那么 $P(x)$ 成立当且仅当 $P(y)$ 成立。事实上，稍后我们会看到，如果 $x=y$，则 $P(x)$ 与 $P(y)$ 实际上\emph{等价}。从拓扑上看，传输引理可视为纤维化中的“路径提升”运算。\index{fibration}%
+\indexdef{total!space}%
+我们把类型族 $P:A\to\type$ 看作以 $A$ 为基空间的\emph{纤维化}，其中 $P(x)$ 是 $x$ 上方的纤维，而 $\sm{x:A}P(x)$ 是该纤维化的\define{全空间}，第一投影为 $\sm{x:A}(P(x))\to A$。纤维化的定义性质是：给定基空间 $A$ 中的一条路径 $p:x=y$ 以及 $x$ 上方纤维中的点 $u:P(x)$，可以把路径 $p$ 提升为全空间中一条从 $u$ 出发的路径（并且这种提升可以连续完成）。点 $\trans p u$ 可看作这条提升路径的另一个端点。我们也能在类型论中定义这条路径本身：
+
+\begin{lem}[路径提升性质]\label{thm:path-lifting}
+  \indexdef{path!lifting}%
+  \indexdef{lifting!path}%
+  令 $P:A\to\type$ 为 $A$ 上的类型族，并假设对某个 $x:A$ 有 $u:P(x)$。则对任意 $p:x=y$，在 $\sm{x:A}P(x)$ 中有
+  \begin{equation*}
+    \mathsf{lift}(u,p):(x,u)=(y,\trans{p}{u})
+  \end{equation*}
+  并且 $\ap{\proj1}{\mathsf{lift}(u,p)}=p$。\end{lem}
+\begin{proof}
+  留给读者。我们将在 \cref{sec:compute-sigma} 中证明一个更一般的定理。\end{proof}
+
+在经典同伦理论中，纤维化定义为一种映射，路径提升（沿 $p$）\emph{存在}；与此相反，我们刚刚说明在类型论中，每个类型族都带有一个\emph{指定的}“路径提升函数”。这符合构造性数学的哲学：除非展示某物，否则不能证明它存在。\index{continuity of functions in type theory@``continuity'' of functions in type theory}%
+它还自动保证路径提升是“连续地”选择的，因为如我们所见，类型论中的所有函数都是“连续”的。\begin{rmk}
+  虽然可以把类型族 $P:A\to\type$ 想成纤维化，但一般不宜说“纤维化 $P:A\to\type$”之类的话，因为这听起来像是在谈一个以 $\type$ 为基、全空间为 $A$ 的纤维化。再说一次，当类型族 $P:A\to\type$ 被看作纤维化时，基是 $A$，全空间是 $\sm{x:A}P(x)$。  谈论类型族时，我们偶尔也会使用其他拓扑术语。例如，可以把依赖函数 $f:\prd{x:A}P(x)$ 称为纤维化 $P$ 的一个\define{截面}
+  \indexdef{section!of a type family}%
+；如果某事对每个 $P(x)$ 都发生，我们可说它是\define{逐纤维地}
+  \indexdef{fiberwise}%
+  发生。例如，截面 $f:\prd{x:A}P(x)$ 表明 $P$ 是“逐纤维有元素的”。\end{rmk}
+
+\index{function!dependent|(}
+现在可以证明 \cref{lem:map} 的依赖版本。拓扑直观是：给定 $f:\prd{x:A}P(x)$ 和路径 $p:\id[A]xy$，应当能够把 $f$ 作用到 $p$ 上，得到 $P$ 的全空间中一条“位于” $p$ 上方的路径，如下图所示。\begin{center}
+  \begin{tikzpicture}[yscale=.5,xscale=2]
+    \draw (0,0) arc (-90:170:8ex) node[anchor=south east] {$A$} arc (170:270:8ex);
+    \draw (0,6) arc (-90:170:8ex) node[anchor=south east] {$\sm{x:A} P(x)$} arc (170:270:8ex);
+    \draw[->] (0,5.8) -- node[auto] {$\proj1$} (0,3.2);
+    \node[circle,fill,inner sep=1pt,label=left:{$x$}] (b1) at (-.5,1.4) {};
+    \node[circle,fill,inner sep=1pt,label=right:{$y$}] (b2) at (.5,1.4) {};
+    \draw[decorate,decoration={snake,amplitude=1}] (b1) -- node[auto,swap] {$p$} (b2);
+    \node[circle,fill,inner sep=1pt,label=left:{$f(x)$}] (b1) at (-.5,7.2) {};
+    \node[circle,fill,inner sep=1pt,label=right:{$f(y)$}] (b2) at (.5,7.2) {};
+    \draw[decorate,decoration={snake,amplitude=1}] (b1) -- node[auto] {$f(p)$} (b2);
+  \end{tikzpicture}
+\end{center}
+
+我们\emph{确实}能从 \cref{lem:map} 得到这样的东西。给定 $f:\prd{x:A}P(x)$，可以定义非依赖函数 $f':A\to\sm{x:A}P(x)$，令 $f'(x)\defeq(x,f(x))$，然后考虑 $\ap{f'}{p}:f'(x)=f'(y)$。由于 $\proj1\circ f'\jdeq\idfunc[A]$，由 \cref{lem:ap-functor} 有 $\ap{\proj1}{\ap{f'}{p}}=p$；因此在这个意义下 $\ap{f'}{p}$ 确实“位于” $p$ 上方。然而，从 $\ap{f'}{p}$ 的\emph{类型}本身并不明显看出它位于 $A$ 中哪条具体路径（这里是 $p$）上方，而这有时很重要。解决办法是使用传输引理。由 \cref{thm:path-lifting}，我们有一条从 $(x,u)$ 到 $(y,\trans p u)$、位于 $p$ 上方的典范路径 $\mathsf{lift}(u,p)$。因此，任何从 $u:P(x)$ 到 $v:P(y)$ 且位于 $p$ 上方的路径，都应当本质唯一地分解为 $\mathsf{lift}(u,p)$，再接上一条完全位于纤维 $P(y)$ 内、从 $\trans p u$ 到 $v$ 的路径。于是，在等价意义下，把“从 $u$ 到 $v$ 且位于 $p:x=y$ 上方的路径”定义为 $P(y)$ 中的一条路径 $\trans p u=v$ 是合理的。事实上，我们可以证明依赖函数会产生这样的路径。\begin{lem}[依赖映射]\label{lem:mapdep}
+  \indexdef{application!of dependent function to a path}%
+  \indexdef{path!application of a dependent function to}%
+  \indexdef{function!dependent!application to a path of}%
+  \indexdef{action!of a dependent function on a path}%
+  设 $f:\prd{x: A} P(x)$；则有映射
+  \[\apdfunc f : \prd{p:x=y}\big(\id[P(y)]{\trans p{f(x)}}{f(y)}\big).\]
+\end{lem}
+
+\begin{proof}[第一种证明]
+  令 $D:\prd{x,y:A}(\id{x}{y})\to\type$ 为由
+  \begin{equation*}
+    D(x,y,p)\defeq \trans p {f(x)}= f(y).
+  \end{equation*}
+  定义的类型族。则 $D(x,x,\refl{x})$ 是 $\trans{(\refl{x})}{f(x)}=f(x)$。但由于 $\trans{(\refl{x})}{f(x)}\jdeq f(x)$，得到 $D(x,x,\refl{x})\jdeq(f(x)=f(x))$。因此，我们找到函数
+  \begin{equation*}
+    d\defeq\lam{x} \refl{f(x)}:\prd{x:A} D(x,x,\refl{x})
+  \end{equation*}
+  现在路径归纳给出 $\apdfunc f(p):\trans p{f(x)}=f(y)$，对每个 $p:x=y$ 成立。\end{proof}
+
+\begin{proof}[第二种证明]
+  由归纳，只需假设 $p$ 是 $\refl x$。但在这种情形中，所需方程是 $\trans{(\refl{x})}{f(x)}=f(x)$，它判断上成立。\end{proof}
+
+我们一般把这种意义下“位于其他路径上方”的路径称为\emph{依赖路径}。\indexsee{dependent!path}{path, dependent}%
+\index{path!dependent}%
+从 \cref{cha:hits} 开始，它们会发挥越来越重要的作用。在 \cref{sec:computational} 中，我们会看到对几类特殊的类型族，有一些等价的依赖路径表示方式，有时更方便。现在回忆，\cref{sec:pi-types}：非依赖类型化函数 $f:A\to B$ 只是依赖类型化函数 $f:\prd{x:A}P(x)$ 在 $P$ 为常值类型族 $P(x)\defeq B$ 时的特殊情形。在这种情形中，$\apdfunc{f}$ 与 $\apfunc{f}$ 关系密切，因为有如下引理：
+
+\begin{lem}\label{thm:trans-trivial}
+  若 $P:A\to\type$ 由固定的 $B:\type$ 定义为 $P(x)\defeq B$，则对任意 $x,y:A$、$p:x=y$ 和 $b:B$，有路径
+  \[ \transconst Bpb : \transfib P p b = b. \]
+\end{lem}
+\begin{proof}[第一种证明]
+  固定 $b:B$，令 $D:\prd{x,y:A}(\id{x}{y})\to\type$ 为由
+  \[ D(x,y,p) \defeq (\transfib P p b = b). \]
+  定义的类型族。则 $D(x,x,\refl x)$ 是 $(\transfib P{\refl{x}}{b}=b)$，由传输的计算规则，它判断上等于 $(b=b)$。因而有函数
+  \[ d \defeq \lam{x} \refl{b} : \prd{x:A} D(x,x,\refl x). \]
+  现在路径归纳给出
+  \narrowequation{
+    \prd{x,y:A}{p:x=y}(\transfib P p b = b),}
+  的一个元素，如所需。\end{proof}
+\begin{proof}[第二种证明]
+  由归纳，只需假设 $y$ 是 $x$ 且 $p$ 是 $\refl x$。但 $\transfib P{\refl x}b\jdeq b$，所以此时要证明的是 $b=b$，而我们有 $\refl{b}$。\end{proof}
+
+因此，对任意 $x,y:A$、$p:x=y$ 和 $f:A\to B$，通过分别与 $\transconst Bp{f(x)}$ 及其逆连接，我们得到函数
+\begin{align}
+  \big(f(x) = f(y)\big) &\to \big(\trans{p}{f(x)} = f(y)\big)\label{eq:ap-to-apd}
+  \qquad\text{and} \\
+  \big(\trans{p}{f(x)} = f(y)\big) &\to \big(f(x) = f(y)\big).\label{eq:apd-to-ap}
+\end{align}
+事实上，这些函数是互逆等价（其意义将在 \cref{sec:basics-equivalences} 中引入），并且把 $\apfunc f(p)$ 与 $\apdfunc f(p)$ 联系起来。\begin{lem}\label{thm:apd-const}
+  对 $f:A\to B$ 和 $p:\id[A]xy$，有
+  \[ \apdfunc f(p) = \transconst B p{f(x)} \ct \apfunc f (p). \]
+\end{lem}
+\begin{proof}[第一种证明]
+  令 $D:\prd{x,y:A}(\id xy)\to\type$ 为由
+  \[ D(x,y,p) \defeq \big(\apdfunc f (p) = \transconst Bp{f(x)} \ct \apfunc f (p)\big). \]
+  定义的类型族。于是
+  \[D(x,x,\refl x) \jdeq \big(\apdfunc f(\refl x)=\transconst B{\refl x}{f(x)}\ct\apfunc f({\refl x})\big).\]
+  但按定义，此类型中出现的三条路径全都是 $\refl{f(x)}$，所以有
+  \[ \refl{\refl{f(x)}} : D(x,x,\refl x). \]
+  因而路径归纳给出 $\prd{x,y:A}{p:x=y}D(x,y,p)$ 的一个元素，这正是所需。\end{proof}
+\begin{proof}[第二种证明]
+  由归纳，只需假设 $y$ 是 $x$ 且 $p$ 是 $\refl x$。在这种情形中，要证明的是 $\refl{f(x)}=\refl{f(x)}\ct\refl{f(x)}$，它判断上为真。\end{proof}
+
+由于 $\apdfunc{f}$ 和 $\apfunc{f}$ 的类型不同，通常使用不同记号会更清楚。% 我们可以 sometime use a notation $\apd f p$ for $\apdfunc{f}(p)$, which i similar to the notation $\ap f p$ for $\apfunc{f}(p)$.
+
+\index{function!dependent|)}%
+
+到此，我们希望读者已经开始熟悉对恒等类型作归纳的证明。从现在起，我们不再同时给出两种风格的证明，而会采用最清楚和方便的方式（且往往是第二种更简洁的方式）。下面是关于传输的另外几个有用引理；我们把证明（任一风格均可）留给读者。\begin{lem}\label{thm:transport-concat}
+  给定 $P:A\to\type$，其中 $p:\id[A]xy$、$q:\id[A]yz$，并且 $u:P(x)$，有
+  \[ \trans{q}{\trans{p}{u}} = \trans{(p\ct q)}{u}. \]
+\end{lem}
+
+\begin{lem}\label{thm:transport-compose}
+  对函数 $f:A\to B$、类型族 $P:B\to\type$，以及任意 $p:\id[A]xy$ 和 $u:P(f(x))$，有
+  \[ \transfib{P\circ f}{p}{u} = \transfib{P}{\apfunc f(p)}{u}. \]
+\end{lem}
+
+\begin{lem}\label{thm:ap-transport}
+  对 $P,Q:A\to\type$、函数族 $f:\prd{x:A}P(x)\to Q(x)$，以及任意 $p:\id[A]xy$ 和 $u:P(x)$，有
+  \[ \transfib{Q}{p}{f_x(u)} = f_y(\transfib{P}{p}{u}). \]
+\end{lem}
+
+\index{type!family of|)}%
+\index{transport|)}
+
+\section{同伦与等价}
+\label{sec:basics-equivalences}
+
+\index{homotopy|(defstyle}%
+
+到目前为止，我们已经看到恒等类型 $\id[A]xy$ 可以看作类型 $A$ 的两个元素 $x$ 与~$y$ 之间的\emph{认同}、\emph{路径}或\emph{等价}的类型。现在我们研究\emph{函数}之间和\emph{类型}之间合适的“认同”或“相同”概念。在 \cref{sec:compute-pi,sec:compute-universe} 中，我们将看到同伦类型论允许我们把它们识别为恒等类型的实例；但在做到这一点之前，需要先理解它们自身。传统上，如果两个函数在所有输入上取相等值，我们就认为它们相同。在命题即类型解释下，这提示我们：两个函数 $f$ 和 $g$（也许是依赖类型化的）应在类型 $\prd{x:A}(f(x)=g(x))$ 有元素时相同。在同伦解释下，这个依赖函数类型由\emph{连续}路径或\emph{函子式}等价组成，因此可看作\emph{同伦}的类型，或\emph{自然同构}的类型。\index{isomorphism!natural}
+我们将采用拓扑术语。\begin{defn} \label{defn:homotopy}
+  令 $f,g:\prd{x:A}P(x)$ 为类型族 $P:A\to\type$ 的两个截面。从 $f$ 到 $g$ 的一个\define{同伦}是如下类型的依赖函数：
+  \begin{equation*}
+    (f\htpy g) \defeq \prd{x:A} (f(x)=g(x)).
+  \end{equation*}
+\end{defn}
+
+注意，同伦并不等同于认同 $(f=g)$。不过，在 \cref{sec:compute-pi} 中，我们会引入一个公理，使同伦与认同“等价”。下面证明留给读者。\begin{lem}\label{lem:homotopy-props}
+  同伦在每个依赖函数类型 $\prd{x:A}P(x)$ 上是等价关系。也就是说，我们有如下类型的元素：
+  \begin{gather*}
+    \prd{f:\prd{x:A} P(x)} (f\htpy f)\\
+    \prd{f,g:\prd{x:A} P(x)} (f\htpy g) \to (g\htpy f)\\
+    \prd{f,g,h:\prd{x:A} P(x)} (f\htpy g) \to (g\htpy h) \to (f\htpy h).
+  \end{gather*}
+\end{lem}
+
+% This is judgmental and is \cref{ex:composition}.
+% \begin{lem}
+%   Composition is associative and unital up to homotopy.
+%   That is:
+%   \begin{enumerate}
+%   \item If $f:A\to B$ then $f\circ \idfunc[A]\htpy f\htpy \idfunc[B]\circ f$.
+%   \item If $f:A\to B, g:B\to C$ and $h:C\to D$ then $h\circ (g\circ f) \htpy (h\circ g)\circ f$.
+%   \end{enumerate}
+% \end{lem}
+
+\index{functoriality of functions in type theory@``functoriality'' of functions in type theory}%
+\index{continuity of functions in type theory@``continuity'' of functions in type theory}%
+正如类型论中的函数自动是“函子”，同伦也自动是
+\index{naturality of homotopies@``naturality'' of homotopies}%
+“自然变换”。我们只对非依赖函数 $f,g:A\to B$ 陈述并证明这一点；在 \cref{ex:dep-htpy-natural} 中，我们要求读者把它推广到依赖函数。回忆，对 $f:A\to B$ 和 $p:\id[A]xy$，我们可把 $\apfunc{f}(p)$ 写作 $\ap f p$。\begin{lem}\label{lem:htpy-natural}
+  设 $H:f\htpy g$ 是函数 $f,g:A\to B$ 之间的同伦，并令 $p:\id[A]xy$。则有
+  \begin{equation*}
+    H(x)\ct\ap{g}{p}=\ap{f}{p}\ct H(y).
+  \end{equation*}
+  也可把它画成交换图：\index{diagram}
+  \begin{align*}
+    \xymatrix{
+      f(x) \ar@{=}[r]^{\ap fp} \ar@{=}[d]_{H(x)} & f(y) \ar@{=}[d]^{H(y)} \\
+      g(x) \ar@{=}[r]_{\ap gp} & g(y)
+    }
+  \end{align*}
+\end{lem}
+\begin{proof}
+  由归纳，可假设 $p$ 是 $\refl x$。由于 $\apfunc{f}$ 和 $\apfunc g$ 在自反上计算，此时要证明的是
+  \[ H(x)\ct\refl{g(x)}=\refl{f(x)}\ct H(x). \]
+  但这成立，因为两边都等于 $H(x)$。\end{proof}
+
+\begin{cor}\label{cor:hom-fg}
+  令 $H:f\htpy\idfunc[A]$ 为同伦，其中 $f:A\to A$。则对任意 $x:A$，有 \[ H(f(x))=\ap f{H(x)}. \]
+  % The above path will be denoted by $\com{H}{f}{x}$.
+\end{cor}
+\noindent
+这里 $f(x)$ 表示 $f$ 对 $x$ 的普通应用，而 $\ap f{H(x)}$ 表示 $\apfunc{f}(H(x))$。\begin{proof}
+由 $H$ 的自然性，下面的路径图交换：
+\begin{align*}
+\xymatrix@C=3pc{
+ffx \ar@{=}[r]^-{\ap f{Hx}} \ar@{=}[d]_{H(fx)} & fx \ar@{=}[d]^{Hx} \\
+fx \ar@{=}[r]_-{Hx} & x
+}
+\end{align*}
+也就是说，$\ap f{H x}\ct H x=H(f x)\ct H x$。现在可在右边须化 $\opp{(H x)}$ 来消去 $H x$，得到
+\[ \ap f{H x}
+= \ap f{H x} \ct H x \ct \opp{(H x)}
+= H(f x) \ct H x \ct \opp{(H x)}
+= H(f x)
+\]
+如所需（省略了一些结合律路径）。\end{proof}
+
+当然，像函数的函子性（\cref{lem:ap-functor}）一样，\cref{lem:htpy-natural} 中的相等是一条路径，它满足自己的相干律，如此等等。\index{homotopy|)}%
+
+\index{equivalence|(}%
+转向类型，从传统观点看，可说函数 $f:A\to B$ 是\emph{同构}，如果存在函数 $g:B\to A$，使两个复合 $f\circ g$ 与 $g\circ f$ 都逐点等于恒等函数，即 $f\circ g\htpy\idfunc[B]$ 且 $g\circ f\htpy\idfunc[A]$。\indexsee{homotopy!equivalence}{equivalence}%
+同伦观点提示这应称为\emph{同伦等价}；范畴观点则提示它应称为（高阶）群胚的\emph{等价}。然而，在证明相关数学中，\index{mathematics!proof-relevant}%
+相应类型
+\begin{equation}
+  \sm{g:B\to A} \big((f \circ g \htpy \idfunc[B]) \times (g\circ f \htpy \idfunc[A])\big)\label{eq:qinvtype}
+\end{equation}
+行为不佳。例如，对单个函数 $f:A\to B$，类型~\eqref{eq:qinvtype} 可能有多个不相等的元素。（这与高阶范畴论中的一个观察密切相关：常常需要考虑\emph{伴随}等价\index{adjoint!equivalence}，而不是朴素等价。）因此，我们给~\eqref{eq:qinvtype} 一个历史上准确但略带贬义的名称。\begin{defn}\label{defn:quasi-inverse}
+  对函数 $f:A\to B$，$f$ 的一个\define{拟逆}
+  \indexdef{quasi-inverse}%
+  \indexsee{function!quasi-inverse of}{quasi-inverse}%
+  是一个三元组 $(g,\alpha,\beta)$，由函数 $g:B\to A$ 以及同伦
+$\alpha:f\circ g\htpy\idfunc[B]$ 和 $\beta:g\circ f\htpy\idfunc[A]$ 组成。\end{defn}
+
+\symlabel{qinv}
+因此，~\eqref{eq:qinvtype} 是\emph{$f$ 的拟逆的类型}；可记为 $\qinv(f)$。\begin{eg}\label{eg:idequiv}
+  \index{identity!function}%
+  \index{function!identity}%
+  恒等函数 $\idfunc[A]:A\to A$ 有一个拟逆，由 $\idfunc[A]$ 本身给出，并配以由 $\alpha(y)\defeq\refl{y}$ 和 $\beta(x)\defeq\refl{x}$ 定义的同伦。\end{eg}
+
+\begin{eg}\label{eg:concatequiv}
+  对任意 $p:\id[A]xy$ 和 $z:A$，函数
+  \begin{align*}
+    (p\ct \blank)&:(\id[A]yz) \to (\id[A]xz) \qquad\text{and}\\
+    (\blank \ct p)&:(\id[A]zx) \to (\id[A]zy)
+  \end{align*}
+  分别有由 $(\opp p\ct\blank)$ 和 $(\blank\ct\opp p)$ 给出的拟逆；见 \cref{ex:equiv-concat}。\end{eg}
+
+\begin{eg}\label{thm:transportequiv}
+  对任意 $p:\id[A]xy$ 和 $P:A\to\type$，函数
+  \[\transfib{P}{p}{\blank}:P(x)\to P(y)\]
+  有由 $\transfib{P}{\opp p}{\blank}$ 给出的拟逆；这由 \narrowbreak \cref{thm:transport-concat} 得出。\end{eg}
+
+\symlabel{basics-isequiv}\symlabel{basics:iso}
+一般地，我们只在类型 $A$ 和 $B$ “表现得像集合”这一特殊情形中使用词\emph{同构}
+\index{isomorphism!of sets}
+（以及\emph{双射}等类似词和相关记号 $A\cong B$）
+\index{bijection}
+（见 \cref{sec:basics-sets}）。在这种情形中，类型~\eqref{eq:qinvtype} 没有问题。我们把词\emph{等价}保留给一种改良概念 $\isequiv(f)$，它具有如下性质：%
+\begin{enumerate}
+\item 对每个 $f:A\to B$，存在函数 $\qinv(f)\to\isequiv(f)$。\label{item:be1}
+\item 类似地，对每个 $f$，有 $\isequiv(f)\to\qinv(f)$；因此二者逻辑等价（见 \cref{sec:pat}）。\label{item:be2}
+\item 对任意两个元素 $e_1,e_2:\isequiv(f)$，有 $e_1=e_2$。\label{item:be3}
+\end{enumerate}
+在 \cref{cha:equivalences} 中，我们会看到有许多不同的 $\isequiv(f)$ 定义满足这三个性质，而且它们全都等价。现在，为了让读者相信这样的东西存在，我们只提最简单的这种定义：
+\begin{equation}\label{eq:isequiv-invertible}
+  \isequiv(f) \;\defeq\;
+  \Parens{\sm{g:B\to A} (f\circ g \htpy \idfunc[B])}
+  \times
+  \Parens{\sm{h:B\to A} (h\circ f \htpy \idfunc[A])}.
+\end{equation}
+对此定义，\ref{item:be1} 和 \ref{item:be2} 现在即可证明。函数 $\qinv(f)\to\isequiv(f)$ 很容易定义，把 $(g,\alpha,\beta)$ 送到 $(g,\alpha,g,\beta)$。反向地，给定 $(g,\alpha,h,\beta)$，令 $\gamma$ 为复合同伦
+\[ g \overset{\beta}{\htpy} h\circ f\circ g \overset{\alpha}{\htpy} h, \]
+意思是 $\gamma(x)\defeq\opp{\beta(g(x))}\ct\ap{h}{\alpha(x)}$。现在定义 $\beta':g\circ f\htpy\idfunc[A]$ 为 $\beta'(x)\defeq\gamma(f(x))\ct\beta(x)$。于是 $(g,\alpha,\beta'):\qinv(f)$。此定义的性质~\ref{item:be3} 也不太难证明，但需要识别笛卡尔积和依赖对类型的恒等类型，我们将在 \cref{sec:compute-cartprod,sec:compute-sigma} 中讨论。因此我们也推迟它；见 \cref{sec:biinv}。此刻应记住的要点是：存在一个行为良好的类型，可读作“$f$ 是一个等价”，并且我们可以通过展示 $f$ 的拟逆来证明 $f$ 是等价。实践中，这是证明函数是等价的最常用方式。按照证明相关的哲学，\index{mathematics!proof-relevant}%
+从 $A$ 到 $B$ 的\emph{一个等价}定义为函数 $f:A\to B$ 连同 $\isequiv(f)$ 的一个元素，即证明它是等价的证明。我们把从 $A$ 到 $B$ 的等价的类型写作 $(\eqv A B)$，即类型
+\begin{equation}\label{eq:eqv}
+  (\eqv A B) \defeq \sm{f:A\to B} \isequiv(f).
+\end{equation}
+上面的性质~\ref{item:be3} 将保证，如果两个等价作为函数相等（即 $A\to B$ 的底层元素相等），那么它们作为等价也相等（见 \cref{sec:compute-sigma}）。因此，我们常滥用记号，模糊等价与其底层函数之间的区别。例如，如果有函数 $f:A\to B$ 且知道 $e:\isequiv(f)$，我们可写 $f:\eqv A B$，而不是 $\tup{f}{e}$。反过来，如果有等价 $g:\eqv A B$，给定 $a:A$ 时可写 $g(a)$，而不是 $(\proj1 g)(a)$。最后观察：
+
+\begin{lem}\label{thm:equiv-eqrel}
+  类型等价是 \type 上的等价关系。更具体地：
+  \begin{enumerate}
+  \item 对任意 $A$，恒等函数 $\idfunc[A]$ 是等价；因此 $\eqv A A$。\item 对任意 $f:\eqv A B$，有等价 $f^{-1}:\eqv B A$。\item 对任意 $f:\eqv A B$ 和 $g:\eqv B C$，有 $g\circ f:\eqv A C$。\end{enumerate}
+\end{lem}
+\begin{proof}
+  恒等函数显然是它自身的拟逆；因此它是等价。  若 $f:A\to B$ 是等价，则它有拟逆，设为 $f^{-1}:B\to A$。那么 $f$ 也是 $f^{-1}$ 的拟逆，所以 $f^{-1}$ 是等价 $B\to A$。  最后，给定 $f:\eqv A B$ 和 $g:\eqv B C$，设拟逆分别为 $f^{-1}$ 和 $g^{-1}$，则对任意 $a:A$ 有 $f^{-1}g^{-1}gfa=f^{-1}fa=a$，对任意 $c:C$ 有 $gff^{-1}g^{-1}c=gg^{-1}c=c$。因此 $f^{-1}\circ g^{-1}$ 是 $g\circ f$ 的拟逆，故后者是等价。\end{proof}
+
+\index{equivalence|)}%
+
+\section{类型构造子的高阶群胚结构}
+\label{sec:computational}
+
+在 \cref{cha:typetheory} 中，我们引入了许多形成新类型的方式：笛卡尔积、不交并、依赖积、依赖和等等。在 \cref{sec:equality,sec:functors,sec:fibrations} 中，我们看到同伦类型论中的\emph{所有}类型都表现得像空间或高阶群胚。本章余下部分的目标，是明确这种高阶结构在 \cref{cha:typetheory} 中定义的各个具体类型上的表现。事实证明，对许多类型 $A$，恒等类型 $\id[A]xy$ 可以在等价意义下用构造 $A$ 所用的数据来刻画。例如，如果 $A$ 是笛卡尔积 $B\times C$，且 $x\jdeq(b,c)$、$y\jdeq(b',c')$，则有等价
+\begin{equation}\label{eq:prodeqv}
+  \eqv{\big((b,c)=(b',c')\big)}{\big((b=b')\times (c=c')\big)}.
+\end{equation}
+用更传统的话说，两个有序对相等当且仅当它们的分量相等（但等价~\eqref{eq:prodeqv} 说的远不止这一点）。恒等类型的高阶结构也可以通过这些等价表达出来；例如，连接两个关于有序对的相等对应于逐分量连接。类似地，当类型族 $P:A\to\type$ 逐纤维地由 \cref{cha:typetheory} 中的类型形成规则构造时，运算 $\transfib{P}{p}{\blank}$ 可以在同伦意义下用构造 $P$ 的数据上的相应运算来刻画。例如，如果 $P(x)\jdeq B(x)\times C(x)$，则有
+\[\transfib{P}{p}{(b,c)} = \big(\transfib{B}{p}{b},\transfib{C}{p}{c}\big).\]
+
+最后，类型形成规则本身也是函子式的；如果函数 $f$ 由这种函子性构造，则运算 $\apfunc f$ 和 $\apdfunc f$ 可根据进入 $f$ 的数据上的相应运算计算。例如，如果 $g:B\to B'$、$h:C\to C'$，且定义 $f:B\times C\to B'\times C'$ 为 $f(b,c)\defeq(g(b),h(c))$，那么模等价~\eqref{eq:prodeqv}，我们可以把 $\apfunc f$ 识别为“$(\apfunc g,\apfunc h)$”。接下来的几节（\crefrange{sec:compute-cartprod}{sec:compute-nat}）将逐一针对所有基本类型形成规则陈述并证明这类定理，每个基本类型构造子占一节。这里我们会遇到当前可用类型论的某种表面缺陷；正如后续章节会变得清楚的，如果这些关于恒等类型、传输等的刻画是\emph{判断相等}\index{judgmental equality}，似乎会更加方便且直观。然而，在 \cref{cha:typetheory} 所呈现的理论中，恒等类型由其归纳原理统一地对所有类型定义，因此我们不能把它们“重新定义”为在不同类型上是不同东西。因此，本章将讨论的特定类型刻画大多是我们必须发现并尽可能证明的\emph{定理}。事实上，\cref{cha:typetheory} 的类型论不足以证明两个类型构造子所需的定理：$\Pi$-类型和宇宙。因此，我们被迫向类型论中引入公理，以使命题中的那些“定理”成立。类型论中，\emph{公理}（参见~\cref{sec:axioms}）是一个被声明为属于某个指定类型的“原子”元素，除了与该类型相关的规则之外，没有任何规则支配其行为。\index{axiom!versus rules}%
+
+\index{function extensionality}%
+\indexsee{extensionality, of functions}{函数外延性}
+\index{univalence axiom}%
+$\Pi$-类型的公理（\cref{sec:compute-pi}）是类型论研究者熟悉的：它称为\emph{函数外延性}，大意是说，如果两个函数在 \cref{sec:basics-equivalences} 的意义下同伦，那么它们相等。宇宙的公理（\cref{sec:compute-universe}）则是 Voevodsky 对同伦类型论的新贡献：它称为\emph{单价性公理}，大意是说，如果两个类型在 \cref{sec:basics-equivalences} 的意义下等价，那么它们相等。我们已经在导论中提到这个公理；它将在本书中发挥非常重要的作用。%
+\footnote{我们选择把这些原则作为公理引入，但可能还有其他方式来表述一个使它们成立的类型论。见本章注记。}
+
+重要的是，并非\emph{所有}恒等类型都能通过对类型构造作归纳而“确定”。反例包括大多数非平凡高阶归纳类型（见 \cref{cha:hits,cha:homotopy}）。例如，计算类型 $\Sn^n$（见 \cref{sec:circle}）的恒等类型等价于计算球面的高阶同伦群，这是代数拓扑中的一个深刻且重要的研究领域。\section{笛卡尔积类型}
+\label{sec:compute-cartprod}
+
+\index{type!product|(}%
+给定类型 $A$ 和 $B$，考虑笛卡尔积类型 $A\times B$。对任意元素 $x,y:A\times B$ 和路径 $p:\id[A\times B]{x}{y}$，由函子性可以抽取路径 $\ap{\proj1}p:\id[A]{\proj1(x)}{\proj1(y)}$ 和 $\ap{\proj2}p:\id[B]{\proj2(x)}{\proj2(y)}$。因此我们有函数
+\begin{equation}\label{eq:path-prod}
+  (\id[A\times B]{x}{y}) \to (\id[A]{\proj1(x)}{\proj1(y)}) \times (\id[B]{\proj2(x)}{\proj2(y)}).
+\end{equation}
+
+\begin{thm}\label{thm:path-prod}
+  对任意 $x$ 和 $y$，函数~\eqref{eq:path-prod} 是等价。\end{thm}
+
+按逻辑来读，这说两个对相等当且仅当它们逐分量相等。按范畴论来读，这说积群胚中的态射是态射对。按同伦理论来读，这说积空间中的路径是路径对。\begin{proof}
+  我们需要反方向的函数：
+  \begin{equation}
+    (\id[A]{\proj1(x)}{\proj1(y)}) \times (\id[B]{\proj2(x)}{\proj2(y)}) \to (\id[A\times B]{x}{y}). \label{eq:path-prod-inverse}
+  \end{equation}
+  由笛卡尔积的归纳规则，可假设 $x$ 和 $y$ 都是对，即 $x\jdeq(a,b)$ 且 $y\jdeq(a',b')$，其中 $a,a':A$、$b,b':B$。在这种情形中，所需的是函数
+  \begin{equation*}
+    (\id[A]{a}{a'}) \times (\id[B]{b}{b'}) \to \big(\id[A\times B]{(a,b)}{(a',b')}\big).
+  \end{equation*}
+  现在由定义域中笛卡尔积的归纳，可假设给定 $p:a=a'$ 和 $q:b=b'$。再由两次路径归纳，可假设 $a\jdeq a'$、$b\jdeq b'$，且 $p$ 与 $q$ 都是自反。但在这种情形中，$(a,b)\jdeq(a',b')$，所以输出也可取为自反。  还需证明~\eqref{eq:path-prod-inverse} 是~\eqref{eq:path-prod} 的拟逆。这是一串简单归纳，但必须按正确顺序进行。  一个方向上，先取 $r:\id[A\times B]{x}{y}$。首先对 $r$ 作路径归纳，假设 $x\jdeq y$ 且 $r$ 是自反。在这种情形中，由于 $\apfunc{\proj1}$ 和 $\apfunc{\proj2}$ 由路径归纳定义，~\eqref{eq:path-prod} 把 $r\jdeq\refl{x}$ 送到对 $(\refl{\proj1x},\refl{\proj2x})$。现在对 $x$ 归纳，可假设 $x\jdeq(a,b)$，于是这是 $(\refl a,\refl b)$。因此，~\eqref{eq:path-prod-inverse} 按定义把它送到 $\refl{(a,b)}$，在当前假设下也就是 $r$。  另一个方向上，若从 $s:(\id[A]{\proj1(x)}{\proj1(y)})\times(\id[B]{\proj2(x)}{\proj2(y)})$ 出发，则先对 $x$ 和 $y$ 归纳，假设它们是对 $(a,b)$ 和 $(a',b')$；再对 $s:(\id[A]{a}{a'})\times(\id[B]{b}{b'})$ 归纳，将其化为一对 $(p,q)$，其中 $p:a=a'$、$q:b=b'$。现在对 $p$ 和 $q$ 作归纳，可假设它们是自反 $\refl a$ 和 $\refl b$；此时~\eqref{eq:path-prod-inverse} 给出 $\refl{(a,b)}$，随后~\eqref{eq:path-prod} 把我们带回 $(\refl a,\refl b)\jdeq(p,q)\jdeq s$。\end{proof}
+
+特别地，我们已经说明~\eqref{eq:path-prod} 有一个逆~\eqref{eq:path-prod-inverse}，可记为
+\symlabel{defn:pairpath}
+\[
+\pairpath : (\id{\proj{1}(x)}{\proj{1}(y)}) \times (\id{\proj{2}(x)}{\proj{2}(y)}) \to (\id x y).
+\]
+注意，它的一个特殊情形给出积的命题唯一性原理\index{uniqueness!principle, propositional!for product types}：$z=(\proj1(z),\proj2(z))$。把 \pairpath 看作 $\id x y$ 的一个\emph{构造子}或\emph{引入规则}会很有帮助，类似于 $A\times B$ 本身的“配对”构造子：给定 $a:A$ 和 $b:B$，它引入对 $(a,b)$。从这个角度，~\eqref{eq:path-prod} 的两个分量：
+\begin{align*}
+  \projpath{1} &: (\id{x}{y}) \to (\id{\proj{1}(x)}{\proj{1} (y)})\\
+  \projpath{2} &: (\id{x}{y}) \to (\id{\proj{2}(x)}{\proj{2} (y)})
+\end{align*}
+是\emph{消去}规则。类似地，见证~\eqref{eq:path-prod-inverse} 是~\eqref{eq:path-prod} 拟逆的两个同伦，分别由\emph{命题计算规则}：
+\index{computation rule!propositional!for identities between pairs}%
+\begin{align*}
+  {\projpath{1}{(\pairpath(p, q)})}
+  &= %_{(\id{\proj{1} x}{\proj{1} y})}
+  {p} \\
+  {\projpath{2}{(\pairpath(p,q)})}
+  &= %_{(\id{\proj{2} x}{\proj{2} y})}
+  {q}
+\end{align*}
+（其中 $p:\id{\proj{1}x}{\proj{1}y}$、$q:\id{\proj{2}x}{\proj{2}y}$）以及一个\emph{命题唯一性原理}组成：
+\index{uniqueness!principle, propositional!for identities between pairs}%
+\[
+\id{r}{\pairpath(\projpath{1} (r), \projpath{2} (r)) }
+\qquad\text{for } r : \id[A \times B] x y.
+\]
+
+我们还可以逐分量刻画 $A\times B$ 中路径的自反、逆和复合：
+\begin{align*}
+  {\refl{(z : A \times B)}}
+  &= {\pairpath (\refl{\proj{1} z},\refl{\proj{2} z})} \\
+  {\opp{p}}
+  &= {\pairpath \big(\opp{\projpath{1} (p)},\, \opp{\projpath{2} (p)}\big)} \\
+  {{p \ct q}}
+  &= {\pairpath \big({\projpath{1} (p)} \ct {\projpath{1} (q)},\,{\projpath{2} (p)} \ct {\projpath{2} (q)}\big)}.
+\end{align*}
+或换一种写法：
+\begin{alignat*}{2}
+  \projpath{i}(\refl{(z : A \times B)}) &= \refl{\proj{i} z} &\qquad (i=1,2)\\
+  \pairpath(\opp p, \opp q) &= \opp{\pairpath(p,q)}\\
+  \pairpath(p\ct q, p'\ct q') &= \pairpath(p,p') \ct \pairpath(q,q').
+\end{alignat*}
+所有这些方程都可通过对给定路径作路径归纳、然后返回自反而导出。对 \cref{sec:equality} 中考虑的其余高阶群胚结构也一样，尽管为了让方程通过类型检查而插入足够多的其他相干路径会开始变得繁琐。例如，如果把 \cref{thm:omg}\ref{item:omg4} 中路径的逆记为 $\ctassoc(p,q,r)$，把上面最后显示的路径记为 $\pairct(p,q,p',q')$，则对任意 $u,v,z,w:A\times B$ 以及适当类型的 $p,q,r,p',q',r'$，有
+\begin{equation*}
+  \begin{array}{l}
+    \pairct(p\ct q, r, p'\ct q', r') \\
+    \ct\;  (\pairct(p,q,p',q') \rightwhisker \pairpath(r,r')) \\
+    \ct\;  \ctassoc(\pairpath(p,p'),\pairpath(q,q'),\pairpath(r,r'))\\
+    =
+    \begin{array}[t]{l}
+      \apfunc{\pairpath}({\pairpath(\ctassoc(p,q,r),\ctassoc(p',q',r'))})\\
+      \ct\; \pairct(p, q\ct r, p', q'\ct r')\\
+      \ct\; (\pairpath(p,p') \leftwhisker \pairct(q,r,q',r')).
+    \end{array}
+  \end{array}
+\end{equation*}
+幸运的是，我们永远不必使用任何这样的高维相干。\index{transport!in product types}%
+现在考虑类型族的逐点积中的传输。给定类型族 $A,B:Z\to\type$，我们滥用记号写 $A\times B:Z\to\type$，表示由 $(A\times B)(z)\defeq A(z)\times B(z)$ 定义的类型族。现在给定 $p:\id[Z]{z}{w}$ 和 $x:A(z)\times B(z)$，可沿 $p$ 传输 $x$，得到 $A(w)\times B(w)$ 的元素。\begin{thm}\label{thm:trans-prod}
+  在上述情形中，有
+  \[
+  \id[A(w) \times B(w)]
+  {\transfib{A\times B}px}
+  {(\transfib{A}{p}{\proj{1}x}, \transfib{B}{p}{\proj{2}x})}.
+  \]
+\end{thm}
+\begin{proof}
+  由路径归纳，可假设 $p$ 是自反，此时有
+  \begin{align*}
+    \transfib{A\times B}px&\jdeq x\\
+    \transfib{A}{p}{\proj{1}x}&\jdeq \proj1x\\
+    \transfib{B}{p}{\proj{2}x}&\jdeq \proj2x.
+  \end{align*}
+  因而只需证明 $x=(\proj1x,\proj2x)$。但这正是积类型的命题唯一性原理，如上所述，它由 \cref{thm:path-prod} 得出。\end{proof}
+
+最后，考虑 $\apfunc{}$ 在笛卡尔积下的函子性。设给定类型 $A,B,A',B'$ 以及函数 $g:A\to A'$、$h:B\to B'$；则可定义函数 $f:A\times B\to A'\times B'$ 为 $f(x)\defeq(g(\proj1x),h(\proj2x))$。\begin{thm}\label{thm:ap-prod}
+  在上述情形中，给定 $x,y:A\times B$ 以及 $p:\proj1x=\proj1y$ 和 $q:\proj2x=\proj2y$，有
+  \[ \id[(f(x)=f(y))]{\ap{f}{\pairpath(p,q)}} {\pairpath(\ap{g}{p},\ap{h}{q})}. \]
+\end{thm}
+\begin{proof}
+  首先注意上式类型良好。一方面，由于 $\pairpath(p,q):x=y$，有 $\ap{f}{\pairpath(p,q)}:f(x)=f(y)$。另一方面，由于 $\proj1(f(x))\jdeq g(\proj1x)$ 且 $\proj2(f(x))\jdeq h(\proj2x)$，也有 $\pairpath(\ap{g}{p},\ap{h}{q}):f(x)=f(y)$。  现在由归纳，可假设 $x\jdeq(a,b)$ 且 $y\jdeq(a',b')$，此时有 $p:a=a'$ 和 $q:b=b'$。因此，由路径归纳，可假设 $p$ 和 $q$ 都是自反；此时所需方程判断上成立。\end{proof}
+
+\index{type!product|)}%
+
+\section{\texorpdfstring{$\Sigma$}{Σ}-类型}
+\label{sec:compute-sigma}
+
+\index{type!dependent pair|(}%
+令 $A$ 为类型，$P:A\to\type$ 为类型族。回忆，$\Sigma$-类型，或依赖对类型 $\sm{x:A}P(x)$，是笛卡尔积类型的推广。因此，我们预期它的高阶群胚结构也会推广上一节。特别地，它的路径应当是路径对，但要给出这些路径的正确类型需要稍作思考。假设在 $\sm{x:A}P(x)$ 中有路径 $p:w=w'$。那么得到 $\ap{\proj{1}}{p}:\proj{1}(w)=\proj{1}(w')$。然而，不能直接询问 $\proj{2}(w)$ 是否与 $\proj{2}(w')$ 相同，因为它们不一定在同一类型中。但可以沿路径 $\ap{\proj{1}}{p}$ 传输\index{transport} $\proj{2}(w)$，这样确实得到与 $\proj{2}(w')$ 同类型的元素。由路径归纳，我们事实上得到路径 $\trans{\ap{\proj{1}}{p}}{\proj{2}(w)}=\proj{2}(w')$。回忆，\cref{lem:mapdep} 之前的讨论，\narrowequation{
+  \trans{\ap{\proj{1}}{p}}{\proj{2}(w)}=\proj{2}(w')
+}
+可看作从 $\proj2(w)$ 到 $\proj2(w')$、位于 $A$ 中路径 $\ap{\proj1}{p}$ 上方的路径类型。\index{fibration}%
+\index{total!space}%
+因此，我们是在说，全空间中的路径 $w=w'$ 决定（并由）$A$ 中路径 $p:\proj1(w)=\proj1(w')$ 以及位于 $p$ 上方的从 $\proj2(w)$ 到 $\proj2(w')$ 的路径决定，这是合理的。\begin{rmk}\label{rmk:sigma-equality-extraction}
+  注意，若有 $x:A$ 和 $u,v:P(x)$ 使得 $(x,u)=(x,v)$，并不能推出 $u=v$——反例见 \cref{ex:sigma-eq-components-neq}。我们只能得出存在 $p:x=x$ 使得 $\trans p u=v$。这是类型论新手常见困惑的来源，但从拓扑观点看是合理的：纤维化全空间中两个恰好位于同一纤维中的点之间存在路径 $(x,u)=(x,v)$，并不蕴含存在一条完全位于该纤维\emph{内部}的路径 $u=v$。\end{rmk}
+
+下一个定理说明我们也能反转这个过程。由于它是 \cref{thm:path-prod} 的直接推广，我们会更简洁。\begin{thm}\label{thm:path-sigma}
+设 $P:A\to\type$ 是类型 $A$ 上的类型族，并令 $w,w':\sm{x:A}P(x)$。则存在等价
+\begin{equation*}
+\eqvspaced{(w=w')}{\dsm{p:\proj{1}(w)=\proj{1}(w')} \trans{p}{\proj{2}(w)}=\proj{2}(w')}.
+\end{equation*}
+\end{thm}
+
+\begin{proof}
+我们通过路径归纳定义函数
+\begin{equation*}
+f : \prd{w,w':\sm{x:A}P(x)} (w=w') \to \dsm{p:\proj{1}(w)=\proj{1}(w')} \trans{p}{\proj{2}(w)}=\proj{2}(w')
+\end{equation*}
+并令
+\begin{equation*}
+f(w,w,\refl{w})\defeq(\refl{\proj{1}(w)},\refl{\proj{2}(w)}).
+\end{equation*}
+我们要证明 $f$ 是等价。反方向，定义
+\begin{narrowmultline*}
+  g : \prd{w,w':\sm{x:A}P(x)}
+      \Parens{\sm{p:\proj{1}(w)=\proj{1}(w')}\trans{p}{\proj{2}(w)}=\proj{2}(w')}
+      \to
+      \narrowbreak
+      (w=w')
+\end{narrowmultline*}
+的方法是先对 $w$ 和 $w'$ 归纳，分别把它们拆成 $(w_1,w_2)$ 和 $(w_1',w_2')$，所以只需证明
+\begin{equation*}
+\Parens{\sm{p:w_1 = w_1'}\trans{p}{w_2}=w_2'} \to ((w_1,w_2)=(w_1',w_2')).
+\end{equation*}
+接着，给定一对 $\sm{p:w_1=w_1'}\trans{p}{w_2}=w_2'$，可用 $\Sigma$-归纳得到 $p:w_1=w_1'$ 和 $q:\trans{p}{w_2}=w_2'$。对 $p$ 归纳后，有 $q:\trans{(\refl{w_1})}{w_2}=w_2'$，并只需证明 $(w_1,w_2)=(w_1,w_2')$。但 $\trans{(\refl{w_1})}{w_2}\jdeq w_2$，所以对 $q$ 归纳把目标化为 $(w_1,w_2)=(w_1,w_2)$，可用 $\refl{(w_1,w_2)}$ 证明。接下来证明对所有 $w$、$w'$ 和 $r$ 有 $f(g(r))=r$，其中 $r$ 的类型是
+\[\dsm{p:\proj{1}(w)=\proj{1}(w')} (\trans{p}{\proj{2}(w)}=\proj{2}(w')).\]
+首先如 $g$ 的定义中那样，对 $w$、$w'$ 和 $r$ 作对归纳拆开它们，再用两次路径归纳把 $r$ 的两个分量都化为 \refl{}。于是只需证明
+$f(g(\refl{w_1},\refl{w_2}))=(\refl{w_1},\refl{w_2})$，这按定义为真。类似地，为证明对所有 $w$、$w'$ 和 $p:w=w'$ 有 $g(f(p))=p$，可对 $p$ 作路径归纳，然后对 $w$ 作对归纳拆开它；此时只需证明
+$g(f(\refl{(w_1,w_2)}))=\refl{(w_1,w_2)}$，这按定义为真。因此，$f$ 有拟逆，所以是等价。\end{proof}
+
+如同笛卡尔积的情形，我们可推出一个命题唯一性原理作为特殊情形。\begin{cor}\label{thm:eta-sigma}
+  \index{uniqueness!principle, propositional!for dependent pair types}%
+  对 $z:\sm{x:A}P(x)$，有 $z=(\proj1(z),\proj2(z))$。\end{cor}
+\begin{proof}
+  我们有 $\refl{\proj1(z)}:\proj1(z)=\proj1(\proj1(z),\proj2(z))$，所以由 \cref{thm:path-sigma}，只需给出路径 $\trans{(\refl{\proj1(z)})}{\proj2(z)}=\proj2(\proj1(z),\proj2(z))$。但两边都判断上等于 $\proj2(z)$。\end{proof}
+
+与二元笛卡尔积一样，可把 \cref{thm:path-sigma} 的反方向看作引入形式（\pairpath{}{}），正方向看作消去形式（\projpath{1} 和 \projpath{2}），而该等价则给出这些形式的命题计算规则和唯一性原理。注意，\cref{thm:path-lifting} 中定义的 $p:x=y$ 在 $u:P(x)$ 处的提升路径 $\mathsf{lift}(u,p)$ 可与引入形式的特殊情形
+\[\pairpath(p,\refl{\trans p u}):(x,u) = (y,\trans p u)\]
+相识别。\index{transport!in dependent pair types}%
+这出现在 $\Sigma$-类型上传输作用的陈述中，它也是二元笛卡尔积作用的推广：
+
+\begin{thm}\label{transport-Sigma}
+  假设有类型族
+  %
+  \begin{equation*}
+    P:A\to\type
+    \qquad\text{and}\qquad
+    Q:\Parens{\sm{x:A} P(x)}\to\type.
+  \end{equation*}
+  %
+  则可构造 $A$ 上的类型族
+  \begin{equation*}
+    x \mapsto \sm{u:P(x)} Q(x,u).
+  \end{equation*}
+  对任意路径 $p:x=y$ 和任意 $(u,z):\sm{u:P(x)}Q(x,u)$，有
+  \begin{equation*}
+    \trans{p}{u,z}=\big(\trans{p}{u},\,\trans{\pairpath(p,\refl{\trans pu})}{z}\big).
+  \end{equation*}
+\end{thm}
+
+\begin{proof}
+由路径归纳立即得到。\end{proof}
+
+我们把陈述并证明 \cref{thm:ap-prod} 从笛卡尔积到 $\Sigma$-类型的推广留给读者（见 \cref{ex:ap-sigma}），也把逐分量刻画 $\Sigma$-类型的自反、逆和复合留给读者。\index{type!dependent pair|)}%
+
+\section{单位类型}
+\label{sec:compute-unit}
+
+\index{type!unit|(}%
+平凡情形有时很重要，所以简要提到单位类型~\unit 的情形。\begin{thm}\label{thm:path-unit}
+  对任意 $x,y:\unit$，有 $\eqv{(x=y)}{\unit}$。\end{thm}
+
+也许会想用对 $x$ 和 $y$ 作 $\unit$-归纳来开始这个证明，把问题化为 $\eqv{(\ttt=\ttt)}{\unit}$。然而，此时会卡住，因为无法对 $p:\ttt=\ttt$ 作路径归纳。因此，我们改为尽可能长时间地保持一般的 $x$ 和 $y$，只在最后一刻才用归纳把它们化为 $\ttt$。\begin{proof}
+  函数 $(x=y)\to\unit$ 很容易定义，把一切送到 \ttt。反过来，对任意 $x,y:\unit$，可由归纳假设 $x\jdeq\ttt\jdeq y$。此时有 $\refl{\ttt}:x=y$，给出常值函数 $\unit\to(x=y)$。  为证明它们互为逆，先考虑元素 $u:\unit$。可假设 $u\jdeq\ttt$，而这也正是复合 $\unit\to(x=y)\to\unit$ 的结果。  另一方面，假设给定 $p:x=y$。由路径归纳，可假设 $x\jdeq y$ 且 $p$ 是 $\refl x$。再假设 $x$ 是 \ttt，此时复合 $(x=y)\to\unit\to(x=y)$ 把 $p$ 送到 $\refl x$，即送到~$p$。\end{proof}
+
+特别地，$\unit$ 的任意两个元素都相等。我们把用引入、消去、计算和唯一性规则表述这个等价留给读者。\index{transport!in unit type}%
+\unit 的传输引理就是常值类型族的传输引理（\cref{thm:trans-trivial}）。\index{type!unit|)}%
+
+\section{\texorpdfstring{$\Pi$}{Π}-类型与函数外延性公理}
+\label{sec:compute-pi}
+
+\index{type!dependent function|(}%
+\index{type!function|(}%
+\index{homotopy|(}%
+给定类型 $A$ 和类型族 $B:A\to\type$，考虑依赖函数类型 $\prd{x:A}B(x)$。我们预期 $\prd{x:A}B(x)$ 中从 $f$ 到 $g$ 的路径类型 $f=g$ 等价于逐点路径的类型：\index{pointwise!equality of functions}
+\begin{equation}
+  \eqvspaced{(\id{f}{g})}{\Parens{\prd{x:A} (\id[B(x)]{f(x)}{g(x)})}}.\label{eq:path-forall}
+\end{equation}
+从传统观点看，这说若两个函数在每一点相等，则它们作为函数相等。\index{continuity of functions in type theory@``continuity'' of functions in type theory}%
+从拓扑观点看，它说函数空间中的路径与连续同伦相同。\index{functoriality of functions in type theory@``functoriality'' of functions in type theory}%
+从范畴观点看，它说函子范畴中的同构是自然的同构族。不过，与前几节不同，\cref{cha:typetheory} 中呈现的基本类型论不足以证明~\eqref{eq:path-forall}。我们能说的只是存在一个函数
+\begin{equation}\label{eq:happly}
+  \happly : (\id{f}{g}) \to \prd{x:A} (\id[B(x)]{f(x)}{g(x)})
+\end{equation}
+它很容易由路径归纳定义。因此，暂时我们假设：
+
+\begin{axiom}[函数外延性]\label{axiom:funext}
+  \indexsee{axiom!function extensionality}{函数外延性}%
+  \indexdef{function extensionality}%
+  对任意 $A$、$B$、$f$ 和 $g$，函数~\eqref{eq:happly} 是等价。\end{axiom}
+
+在后续章节中我们会看到，这个公理既可由单价性推出（见 \cref{sec:compute-universe,sec:univalence-implies-funext}），也可由区间类型推出（见 \cref{sec:interval} 和 \cref{ex:funext-from-interval}）。特别地，\cref{axiom:funext} 蕴含~\eqref{eq:happly} 有拟逆
+\[
+\funext : \Parens{\prd{x:A} (\id{f(x)}{g(x)})} \to {(\id{f}{g})}.
+\]
+这个函数也称为“函数外延性”。如同 \cref{sec:compute-cartprod} 中对 $\pairpath$ 所做的，我们可把 $\funext$ 看作类型 $\id f g$ 的\emph{引入规则}。从这个角度看，$\happly$ 是\emph{消去规则}，而见证 $\funext$ 为 $\happly$ 拟逆的同伦成为命题计算规则\index{computation rule!propositional!for identities between functions}
+\[
+\id{\happly({\funext{(h)}},x)}{h(x)} \qquad\text{for }h:\prd{x:A} (\id{f(x)}{g(x)})
+\]
+以及命题唯一性原理\index{uniqueness!principle!for identities between functions}：
+\[
+\id{p}{\funext (x \mapsto \happly(p,{x}))} \qquad\text{for } p: \id f g.
+\]
+
+我们也可以计算 $\Pi$-类型中的恒等、逆和复合；它们只是逐点给出的运算：\index{pointwise!operations on functions}
+\begin{align*}
+\refl{f} &= \funext(x \mapsto \refl{f(x)}) \\
+\opp{\alpha} &= \funext (x \mapsto \opp{\happly (\alpha,x)})  \\
+{\alpha} \ct \beta &= \funext (x \mapsto {\happly({\alpha},x) \ct \happly({\beta},x)}).
+\end{align*}
+第一个相等来自 $\happly$ 的定义，而第二和第三个是容易的路径归纳。由于非依赖函数类型 $A\to B$ 是依赖函数类型 $\prd{x:A}B(x)$ 在 $B$ 与 $x$ 无关时的特殊情形，上面所说的一切也适用于非依赖情形。\index{transport!in function types}%
+不过，非依赖情形下的传输规则稍微简单一些。给定类型 $X$、路径 $p:\id[X]{x_1}{x_2}$、类型族 $A,B:X\to\type$ 以及函数 $f:A(x_1)\to B(x_1)$，有
+\begin{align}\label{eq:transport-arrow}
+  \transfib{A\to B}{p}{f} &=
+  \Big(x \mapsto \transfib{B}{p}{f(\transfib{A}{\opp p}{x})}\Big)
+\end{align}
+其中 $A\to B$ 滥用地表示由
+\[(A\to B)(x)\defeq(A(x)\to B(x)).\]
+定义的类型族 $X\to\type$。换句话说，当沿路径 $p:x_1=x_2$ 传输函数 $f:A(x_1)\to B(x_1)$ 时，我们得到函数 $A(x_2)\to B(x_2)$，它先把参数沿 $p$ 反向传输（在类型族 $A$ 中），再应用 $f$，最后把结果沿 $p$ 正向传输（在类型族 $B$ 中）。这可由路径归纳容易证明。\index{transport!in dependent function types}%
+传输依赖函数类似，但更复杂。设给定如前的 $X$ 和 $p$，类型族 $A:X\to\type$ 与 $B:\prd{x:X}(A(x)\to\type)$，以及依赖函数 $f:\prd{a:A(x_1)}B(x_1,a)$。则对 $a:A(x_2)$，有
+\begin{narrowmultline*}
+  \transfib{\Pi_A(B)}{p}{f}(a) = \narrowbreak
+  \Transfib{\widehat{B}}{\opp{(\pairpath(\opp{p},\refl{ \trans{\opp p}{a} }))}}{f(\transfib{A}{\opp p}{a})}
+\end{narrowmultline*}
+其中 $\Pi_A(B)$ 与 $\widehat{B}$ 分别表示类型族
+\begin{equation}\label{eq:transport-arrow-families}
+\begin{array}{rclcl}
+\Pi_A(B) &\defeq& \big(x\mapsto \prd{a:A(x)} B(x,a) \big) &:& X\to \type\\
+\widehat{B} &\defeq& \big(w \mapsto B(\proj1w,\proj2w) \big) &:& \big(\sm{x:X} A(x)\big) \to \type.
+\end{array}
+\end{equation}
+如果这些公式看起来有些吓人，不必担心细节。基本思想与非依赖函数类型相同：把参数反向传输，应用函数，再把结果正向传输回来。现在回忆，对一般类型族 $P:X\to\type$，在 \cref{sec:functors} 中我们把从 $u:P(x)$ 到 $v:P(y)$ 且位于 $p:\id[X]xy$ 上方的\emph{依赖路径}类型定义为 $\id[P(y)]{\trans{p}{u}}{v}$。当 $P$ 是函数类型族时，有一种等价表示方式，常常更方便。\index{path!dependent!in function types}
+
+\begin{lem}\label{thm:dpath-arrow}
+  给定类型族 $A,B:X\to\type$ 和 $p:\id[X]xy$，以及 $f:A(x)\to B(x)$ 和 $g:A(y)\to B(y)$，有等价
+  \[ \eqvspaced{ \big(\trans{p}{f} = {g}\big) } { \prd{a:A(x)}  (\trans{p}{f(a)} = g(\trans{p}{a})) }. \]
+  此外，若 $q:\trans{p}{f}={g}$ 在此等价下对应于 $\widehat q$，则对 $a:A(x)$，路径
+  \[ \happly(q,\trans p a) : (\trans p f)(\trans p a) = g(\trans p a)\]
+  等于连接路径 $i\ct j\ct k$，其中
+  \begin{itemize}
+  \item $i:(\trans p f)(\trans p a)=\trans p{f(\trans{\opp p}{\trans p a})}$ 来自~\eqref{eq:transport-arrow}，\item $j:\trans p{f(\trans{\opp p}{\trans p a})}=\trans p{f(a)}$ 来自 \cref{thm:transport-concat,thm:omg}，并且
+  \item $k:\trans p{f(a)}=g(\trans p a)$ 是 $\widehat{q}(a)$。\end{itemize}
+\end{lem}
+\begin{proof}
+  由路径归纳，可假设 $p$ 是自反；此时所需等价化为函数外延性。第二个陈述随后由函数外延性的计算规则得到。\end{proof}
+
+一般地，我们经常想考虑一串路径的连接，而其中每条路径都来自某些先前证明的引理或假设对象；如果像上面第二个陈述那样给连接中的每条路径命名，会相当繁琐。因此，我们约定用熟悉的“带理由的等式链”数学风格来书写这类连接，并允许省略读者容易补上的理由。例如，\cref{thm:dpath-arrow} 中从路径 $i\ct j\ct k$ 可写作：
+  \begin{align*}
+    (\trans p f)(\trans p a)
+    &= \trans p {f (\trans {\opp p}{\trans p a})}
+    \tag{by~\eqref{eq:transport-arrow}}\\
+    &= \trans p {f(a)}\\
+    &= g(\trans p a).
+    \tag{by $\widehat{q}$}
+  \end{align*}
+在普通数学中，这样一串等式只是在证明两件东西相等。我们将其增强为用来描述它们之间的一条\emph{特定}路径。像往常一样，\cref{thm:dpath-arrow} 对依赖函数也有一个类似但更复杂的版本。\index{path!dependent!in dependent function types}
+
+\begin{lem}\label{thm:dpath-forall}
+  给定类型族 $A:X\to\type$、$B:\prd{x:X}A(x)\to\type$ 和 $p:\id[X]xy$，以及 $f:\prd{a:A(x)}B(x,a)$ 和 $g:\prd{a:A(y)}B(y,a)$，有等价
+  \[ \eqvspaced{ \big(\trans{p}{f} = {g}\big) } { \Parens{\prd{a:A(x)}  \transfib{\widehat{B}}{\pairpath(p,\refl{\trans pa})}{f(a)} = g(\trans{p}{a}) } } \]
+  其中 $\widehat{B}$ 如~\eqref{eq:transport-arrow-families}。\end{lem}
+
+我们把此结论的证明以及合适计算规则的表述留给读者。\index{homotopy|)}%
+\index{type!dependent function|)}%
+\index{type!function|)}%
+
+\section{宇宙与单价性公理}
+\label{sec:compute-universe}
+
+\index{type!universe|(}%
+\index{equivalence|(}%
+给定两个类型 $A$ 和 $B$，可把它们看作某个宇宙类型 \type 的元素，从而形成恒等类型 $\id[\type]AB$。如导论所述，\emph{单价性}就是把 $\id[\type]AB$ 与从 $A$ 到 $B$ 的等价类型 $(\eqv AB)$ 相识别；后者已在 \cref{sec:basics-equivalences} 中描述。我们通过下面的典范函数来实现这种识别。\begin{lem}\label{thm:idtoeqv}
+  对类型 $A,B:\type$，存在某个函数
+  \begin{equation}\label{eq:uidtoeqv}
+    \idtoeqv : (\id[\type]AB) \to (\eqv A B),
+  \end{equation}
+  在证明中定义。\end{lem}
+\begin{proof}
+  我们可以直接对相等归纳来构造它，但下面的描述更方便。\index{identity!function}%
+  \index{function!identity}%
+  注意恒等函数 $\idfunc[\type]:\type\to\type$ 可看作由宇宙 \type 索引的类型族；它把每个类型 $X:\type$ 指派到类型 $X$ 自身。（当看作纤维化时，它的全空间是“带点类型”的类型 $\sm{A:\type}A$；也见 \cref{sec:object-classification}。）
+  因此，给定路径 $p:A=_\type B$，有传输\index{transport}函数 $\transf{p}:A\to B$。我们声称 $\transf{p}$ 是等价。但由归纳，只需假设 $p$ 是 $\refl A$；此时 $\transf{p}\jdeq\idfunc[A]$，它由 \cref{eg:idequiv} 是等价。因此，可把 $\idtoeqv(p)$ 定义为 $\transf{p}$（连同上述证明它是等价的证明）。\end{proof}
+
+我们希望说 \idtoeqv 是等价。然而，与函数类型上的 $\happly$ 一样，\cref{cha:typetheory} 中描述的类型论不足以保证这一点。因此，像对函数外延性所做的那样，我们把这个性质表述为一个公理：Voevodsky 的\emph{单价性公理}。\begin{axiom}[单价性]\label{axiom:univalence}
+  \indexdef{univalence axiom}%
+  \indexsee{axiom!univalence}{单价性公理}%
+  对任意 $A,B:\type$，函数~\eqref{eq:uidtoeqv} 是等价。\end{axiom}
+
+特别地，因此有
+  \[
+\eqv{(\id[\type]{A}{B})}{(\eqv A B)}.
+\]
+
+严格说，单价性公理是关于一个特定宇宙类型 $\UU$ 的陈述。若宇宙 $\UU$ 满足此公理，我们称它是\define{单价的}。\indexdef{type!universe!univalent}%
+\indexdef{univalent universe}%
+除非另有说明（例如在 \cref{sec:univalence-implies-funext} 中），我们会假设\emph{所有}宇宙都是单价的。\begin{rmk}
+  对单价性公理而言，重要的是我们按照 \cref{sec:basics-equivalences} 所述，用“好的” $\isequiv$ 版本来定义 $\eqv AB$，而不是例如把 $\eqv AB$ 定义为 $\sm{f:A\to B}\qinv(f)$。见 \cref{ex:qinv-univalence}。\end{rmk}
+
+特别地，单价性意味着\emph{等价类型可以被识别}。如前几节一样，把这个等价分解成如下部分很有用：
+%
+\symlabel{ua}
+\begin{itemize}
+\item {(\id[\type]{A}{B})} 的引入规则，记为 $\ua$，表示“单价性公理”：
+  \[
+  \ua : ({\eqv A B}) \to (\id[\type]{A}{B}).
+  \]
+\item 消去规则，即 $\idtoeqv$：
+  \[
+  \idtoeqv \jdeq \transfibf{X \mapsto X} : (\id[\type]{A}{B}) \to (\eqv A B).
+  \]
+\item 命题计算规则\index{computation rule!propositional!for univalence}：
+  \[
+  \transfib{X \mapsto X}{\ua(f)}{x} = f(x).
+  \]
+\item 命题唯一性原理：\index{uniqueness!principle, propositional!for univalence}
+  对任意 $p:\id A B$，\[
+  \id{p}{\ua(\transfibf{X \mapsto X}(p))}.
+  \]
+\end{itemize}
+%
+我们还可以把宇宙中相等的自反、连接和逆与等价上的相应运算相识别：
+\begin{align*}
+  \refl{A} &= \ua(\idfunc[A]) \\
+  \ua(f) \ct \ua(g) &= \ua(g\circ f) \\
+  \opp{\ua(f)} &= \ua(f^{-1}).
+\end{align*}
+第一个来自 $\idtoeqv$ 的定义：$\idfunc[A]=\idtoeqv(\refl{A})$，而 \ua 是 \idtoeqv 的逆。第二个中，若定义 $p\defeq\ua(f)$ 和 $q\defeq\ua(g)$，则由 \cref{thm:transport-concat} 和 $\idtoeqv$ 的定义，有
+\[ \ua(g\circ f) = \ua(\idtoeqv(q) \circ \idtoeqv(p)) = \ua(\idtoeqv(p\ct q)) = p\ct q.\]
+第三个类似。下面的观察是 \cref{thm:transport-compose} 的一个特殊情形，在应用单价性公理时常常有用。\begin{lem}\label{thm:transport-is-ap}
+  对任意类型族 $B:A\to\type$、$x,y:A$、路径 $p:x=y$ 和 $u:B(x)$，有
+  \begin{align*}
+    \transfib{B}{p}{u} &= \transfib{X\mapsto X}{\apfunc{B}(p)}{u}\\
+    &= \idtoeqv(\apfunc{B}(p))(u).
+  \end{align*}
+\end{lem}
+
+\index{equivalence|)}%
+\index{type!universe|)}%
+
+\section{恒等类型}
+\label{sec:compute-paths}
+
+\index{type!identity|(}%
+正如类型 \id[A]{a}{a'} 只能分别对每个 $A$ 在同构意义下刻画一样，路径之间的路径类型 \id[{\id[A]{a}{a'}}]{p}{q}（其中 $p,q:\id[A]{a}{a'}$）也没有简单的统一刻画。不过，我们其他几类一般定理确实可推广到恒等类型，例如它们尊重等价这一事实。\begin{thm}\label{thm:paths-respects-equiv}
+  若 $f:A\to B$ 是等价，则对所有 $a,a':A$，\[\apfunc{f} : (\id[A]{a}{a'}) \to (\id[B]{f(a)}{f(a')})\]
+  也是等价。\end{thm}
+\begin{proof}
+  令 $\opp f$ 为 $f$ 的拟逆，带有同伦
+  %
+  \begin{equation*}
+    \alpha:\prd{b:B} (f(\opp f(b))=b)
+    \qquad\text{and}\qquad
+    \beta:\prd{a:A} (\opp f(f(a)) = a).
+  \end{equation*}
+  %
+  $\apfunc{f}$ 的拟逆本质上是
+  \[\apfunc{\opp f} : (\id{f(a)}{f(a')}) \to (\id{\opp f(f(a))}{\opp f(f(a'))}).\]
+  不过，为了从 $\apfunc{\opp f}(q)$ 得到 $\id[A]{a}{a'}$ 的元素，必须在两侧与路径 $\opp{\beta_a}$ 和 $\beta_{a'}$ 连接。为证明这给出 $\apfunc{f}$ 的拟逆，一方面需要证明对任意 $p:\id[A]{a}{a'}$ 有
+  \[ \opp{\beta_a} \ct \apfunc{\opp f}(\apfunc{f}(p)) \ct \beta_{a'} = p. \]
+  这由 $\apfunc{}$ 的函子性和同伦自然性 \cref{lem:ap-functor,lem:htpy-natural} 得出。另一方面，需要证明对任意 $q:\id[B]{f(a)}{f(a')}$ 有
+  \[ \apfunc{f}\big( \opp{\beta_a} \ct \apfunc{\opp f}(q) \ct \beta_{a'} \big) = q. \]
+  证明稍微复杂一些，但每一步同样是应用 \cref{lem:ap-functor,lem:htpy-natural}（或只是消去逆路径）：
+  \begin{align*}
+    \apfunc{f}\big( \narrowamp\opp{\beta_a} \ct \apfunc{\opp f}(q) \ct \beta_{a'} \big) \narrowbreak
+    &= \opp{\alpha_{f(a)}} \ct {\alpha_{f(a)}} \ct
+    \apfunc{f}\big( \opp{\beta_a} \ct \apfunc{\opp f}(q) \ct \beta_{a'} \big)
+    \ct \opp{\alpha_{f(a')}} \ct {\alpha_{f(a')}}\\
+    &= \opp{\alpha_{f(a)}} \ct
+    \apfunc f \big(\apfunc{\opp f}\big(\apfunc{f}\big( \opp{\beta_a} \ct \apfunc{\opp f}(q) \ct \beta_{a'} \big)\big)\big)
+    \ct {\alpha_{f(a')}}\\
+    &= \opp{\alpha_{f(a)}} \ct
+    \apfunc f \big(\beta_a \ct \opp{\beta_a} \ct \apfunc{\opp f}(q) \ct \beta_{a'} \ct \opp{\beta_{a'}} \big)
+    \ct {\alpha_{f(a')}}\\
+    &= \opp{\alpha_{f(a)}} \ct
+    \apfunc f (\apfunc{\opp f}(q))
+    \ct {\alpha_{f(a')}}\\
+    &= q.\qedhere
+  \end{align*}
+\end{proof}
+
+因此，如果对某个类型 $A$ 已经有 $\id[A]{a}{a'}$ 的完整刻画，则类型 $\id[{\id[A]{a}{a'}}]{p}{q}$ 也随之确定。例如：
+\begin{itemize}
+\item 路径 $p=q$，其中 $p,q:\id[A\times B]{w}{w'}$，等价于路径对
+  \[\id[{\id[A]{\proj{1} w}{\proj{1} w'}}]{\projpath{1}{p}}{\projpath{1}{q}}
+  \quad\text{且}\quad
+  \id[{\id[B]{\proj{2} w}{\proj{2} w'}}]{\projpath{2}{p}}{\projpath{2}{q}}.
+  \]
+\item 路径 $p=q$，其中 $p,q:\id[\prd{x:A}B(x)]{f}{g}$，等价于同伦
+  \[\prd{x:A} (\id[f(x)=g(x)] {\happly(p)(x)}{\happly(q)(x)}).\]
+\end{itemize}
+
+\index{transport!in identity types}%
+接着考虑路径族中的传输，即在 $C:A\to\type$ 中传输，其中每个 $C(x)$ 是一个恒等类型。最简单的情形是 $C(x)$ 是 $A$ 自身中的路径类型，或许固定了一个端点。\begin{lem}\label{cor:transport-path-prepost}
+  对任意 $A$ 和 $a:A$，若 $p:x_1=x_2$，则有
+  %
+  \begin{align*}
+    \transfib{x \mapsto (\id{a}{x})} {p} {q} &= q \ct p
+    & &\text{for $q:a=x_1$,}\\
+    \transfib{x \mapsto (\id{x}{a})} {p} {q} &= \opp {p} \ct q
+    & &\text{for $q:x_1=a$,}\\
+    \transfib{x \mapsto (\id{x}{x})} {p} {q} &= \opp{p} \ct q \ct p
+    & &\text{for $q:x_1=x_1$.}
+  \end{align*}
+\end{lem}
+\begin{proof}
+  对 $p$ 作路径归纳，然后使用复合的单位律。\end{proof}
+
+换句话说，沿 ${x\mapsto\id{c}{x}}$ 的传输是后复合，沿 ${x\mapsto\id{x}{c}}$ 的传输是反变前复合。这可能让人想起范畴论中协变和反变 hom 函子 $\hom(c,{\blank})$ 与 $\hom({\blank},c)$ 的函子作用。类似地，可以证明 \cref{cor:transport-path-prepost} 的如下更一般形式，它与 \cref{thm:transport-compose} 相关。\begin{thm}\label{thm:transport-path}
+  对 $f,g:A\to B$，以及 $p:\id[A]{a}{a'}$ 和 $q:\id[B]{f(a)}{g(a)}$，有
+  \begin{equation*}
+    \id[f(a') = g(a')]{\transfib{x \mapsto \id[B]{f(x)}{g(x)}}{p}{q}}
+    {\opp{(\apfunc{f}{p})} \ct q \ct \apfunc{g}{p}}.
+  \end{equation*}
+\end{thm}
+
+由于 $\apfunc{(x\mapsto x)}$ 是恒等函数，而 $\apfunc{(x\mapsto c)}$（其中 $c$ 是常量）是 $p\mapsto\refl{c}$，\cref{cor:transport-path-prepost} 是一个特殊情形。还有更一般的版本，其中 $B$ 可为由 $A$ 索引的类型族：
+
+\begin{thm}\label{thm:transport-path2}
+  令 $B:A\to\type$ 且 $f,g:\prd{x:A}B(x)$，给定 $p:\id[A]{a}{a'}$ 和 $q:\id[B(a)]{f(a)}{g(a)}$。则有
+  \begin{equation*}
+    \transfib{x \mapsto \id[B(x)]{f(x)}{g(x)}}{p}{q} =
+    \opp{(\apdfunc{f}(p))} \ct \apfunc{(\transfibf{B}{p})}(q) \ct \apdfunc{g}(p).
+  \end{equation*}
+\end{thm}
+
+最后，如 \cref{sec:compute-pi} 中那样，对恒等类型族，依赖路径还有另一个等价刻画。\index{path!dependent!in identity types}
+
+\begin{thm}\label{thm:dpath-path}
+  对 $p:\id[A]a{a'}$，以及 $q:a=a$、$r:a'=a'$，有
+  \[ \eqvspaced{ \big(\transfib{x\mapsto (x=x)}{p}{q} = r \big) }{ \big( q \ct p = p \ct r \big). } \]
+\end{thm}
+\begin{proof}
+  对 $p$ 作路径归纳，然后使用与单位相等 $q\ct 1=q$ 和 $r=1\ct r$ 复合是等价这一事实。\end{proof}
+
+还有一些涉及函数应用的更一般等价，类似于 \cref{thm:transport-path,thm:transport-path2}。\index{type!identity|)}%
+
+\section{余积}
+\label{sec:compute-coprod}
+
+\index{type!coproduct|(}%
+\index{encode-decode method|(}%
+到目前为止，我们考虑的大多数类型构造子都是所谓的\emph{负的}。\index{type!negative}\index{negative!type}%
+\index{polarity}%
+直观地说，这意味着它们的元素由其在消去规则下的行为决定：一个（依赖）对由其投影决定，一个（依赖）函数由其取值决定。负类型的恒等类型几乎总能直接刻画，连同所有高阶结构，正如我们在 \crefrange{sec:compute-cartprod}{sec:compute-pi} 中所做的。宇宙并不完全是负类型，但其恒等类型行为相似：我们有一个直接刻画（单价性）以及高阶结构的描述。当然，恒等类型本身是一个特殊情形。现在考虑第一个\emph{正}类型构造子的例子。\index{type!positive}\index{positive!type}%
+同样非形式地说，正类型是由若干构造子“呈现”的类型，其呈现\index{presentation!of a positive type by its constructors}的泛性质由消去规则表达。（范畴地说，正类型有“映出”的泛性质，而负类型有“映入”的泛性质。）由于一般而言，对呈现进行计算是不可计算的问题，对正类型不能总是期待恒等类型有直接刻画。不过，在许多具体情形中，确实存在刻画或部分刻画，并可由我们通过这个例子引入的一般方法得到。（严格说，我们选择的笛卡尔积和 $\Sigma$-类型的呈现也是正的。不过，由于这些类型也承认一个只略有不同的负呈现，它们的恒等类型有直接刻画，不需要这里要描述的方法。）
+
+考虑余积类型 $A+B$，它由嵌入 $\inl:A\to A+B$ 和 $\inr:B\to A+B$ “呈现”。直观上，我们预期 $A+B$ 不交地包含 $A$ 和 $B$ 的精确副本，因此应有
+\begin{align}
+  {(\inl(a_1)=\inl(a_2))}&\eqvsym {(a_1=a_2)} \label{eq:inlinj}\\
+  {(\inr(b_1)=\inr(b_2))}&\eqvsym {(b_1=b_2)}\\
+  {(\inl(a)= \inr(b))} &\eqvsym {\emptyt}. \label{eq:inlrdj}
+\end{align}
+证明如下。固定元素 $a_0:A$；我们将刻画类型族
+\begin{equation}
+  (x\mapsto (\inl(a_0)=x)) : A+B \to \type.\label{eq:sumcodefam}
+\end{equation}
+类似论证可对任意 $b_0:B$ 刻画类似的类型族 $x\mapsto(x=\inr(b_0))$。这些刻画合起来蕴含~\eqref{eq:inlinj}--\eqref{eq:inlrdj}。为刻画~\eqref{eq:sumcodefam}，我们将定义类型族 $\code:A+B\to\type$，并证明 $\prd{x:A+B}(\eqv{(\inl(a_0)=x)}{\code(x)})$。由于希望由此推出~\eqref{eq:inlinj}，应有 $\code(\inl(a))=(a_0=a)$；又由于希望推出~\eqref{eq:inlrdj}，应有 $\code(\inr(b))=\emptyt$。关键洞见是可以用 $A+B$ 的递归原理按这两个方程\emph{定义} $\code:A+B\to\type$：
+\begin{align*}
+  \code(\inl(a)) &\defeq (a_0=a),\\
+  \code(\inr(b)) &\defeq \emptyt.
+\end{align*}
+这是在同伦类型论中做同伦理论时经常使用的一种证明技术的非常简单的例子；见例如 \cref{sec:pi1-s1-intro,sec:general-encode-decode}。%
+现在可以证明：
+
+\begin{thm}\label{thm:path-coprod}
+  对所有 $x:A+B$，有 $\eqv{(\inl(a_0)=x)}{\code(x)}$。\end{thm}
+\begin{proof}
+  以下证明的关键是对所有点 $x$ 一起进行，从而可使用余积的消去原理。首先定义函数
+  \[ \encode : \prd{x:A+B}{p:\inl(a_0)=x} \code(x) \]
+  通过沿 $p$ 传输自反：
+  \[ \encode(x,p) \defeq \transfib{\code}{p}{\refl{a_0}}. \]
+  注意，$\refl{a_0}:\code(\inl(a_0))$，因为按 \code 的定义，$\code(\inl(a_0))\jdeq(a_0=a_0)$。接着定义函数
+  \[ \decode : \prd{x:A+B}{c:\code(x)} (\inl(a_0)=x). \]
+  为定义 $\decode(x,c)$，可先使用 $A+B$ 的消去原理，按 $x$ 是 $\inl(a)$ 形式还是 $\inr(b)$ 形式分类讨论。  第一种情形，$x\jdeq\inl(a)$，则 $\code(x)\jdeq(a_0=a)$，所以 $c$ 是 $a_0$ 与 $a$ 之间的认同。于是 $\apfunc{\inl}(c):(\inl(a_0)=\inl(a))$，可把它定义为 $\decode(\inl(a),c)$。  第二种情形，$x\jdeq\inr(b)$，则 $\code(x)\jdeq\emptyt$，所以 $c$ 是空类型中的元素。因此，$\emptyt$ 的消去规则给出 $\decode(\inr(b),c)$ 的值。  这完成了 \decode 的定义；现在证明对所有 $x$，$\encode(x,{\blank})$ 和 $\decode(x,{\blank})$ 互为拟逆。一方面，设给定 $x:A+B$ 和 $p:\inl(a_0)=x$；要证明
+  \narrowequation{
+    \decode(x,\encode(x,p)) = p.
+  }
+  但现在由（带基点）路径归纳，只需考虑 $x\jdeq\inl(a_0)$ 且 $p\jdeq\refl{\inl(a_0)}$：
+  \begin{align*}
+    \decode(x,\encode(x,p))
+    &\jdeq \decode(\inl(a_0),\encode(\inl(a_0),\refl{\inl(a_0)}))\\
+    &\jdeq \decode(\inl(a_0),\transfib{\code}{\refl{\inl(a_0)}}{\refl{a_0}})\\
+    &\jdeq \decode(\inl(a_0),\refl{a_0})\\
+    &\jdeq \apfunc{\inl}(\refl{a_0})\\
+    &\jdeq \refl{\inl(a_0)}\\
+    &\jdeq p.
+  \end{align*}
+  另一方面，令 $x:A+B$ 且 $c:\code(x)$；要证明 $\encode(x,\decode(x,c))=c$。可再次按 $x$ 分类讨论。若 $x\jdeq\inl(a)$，则 $c:a_0=a$ 且 $\decode(x,c)\jdeq\apfunc{\inl}(c)$，所以
+  \begin{align}
+    \encode(x,\decode(x,c))
+    &\jdeq \transfib{\code}{\apfunc{\inl}(c)}{\refl{a_0}}
+    \notag\\
+    &= \transfib{a\mapsto (a_0=a)}{c}{\refl{a_0}}
+    \tag{by \cref{thm:transport-compose}}\\
+    &= \refl{a_0} \ct c
+    \tag{by \cref{cor:transport-path-prepost}}\\
+    &= c. \notag
+  \end{align}
+  最后，若 $x\jdeq\inr(b)$，则 $c:\emptyt$，因此可以推出任何想要的结论。\end{proof}
+
+\noindent
+当然，如果固定的是 $b_0:B$ 而不是 $a_0:A$，也有对应的定理。特别地，\cref{thm:path-coprod} 蕴含对任意 $a:A$ 和 $b:B$ 有函数
+%
+\[ \encode(\inl(a), {\blank}) : (\inl(a_0)=\inl(a)) \to (a_0=a)\]
+%
+以及
+%
+\[ \encode(\inr(b), {\blank}) : (\inl(a_0)=\inr(b)) \to \emptyt. \]
+%
+后者表示“$\inl(a_0)$ 不等于 $\inr(b)$”，即 \inl 与 \inr 的像不交。第一个的传统读法（把恒等类型看作命题时）就是 $\inl$ 的单射性。\cref{thm:path-coprod} 的完整同伦陈述给出更多信息：类型 $\inl(a_0)=\inl(a)$ 与 $a_0=a$ 实际上等价，$\inr(b_0)=\inr(b)$ 与 $b_0=b$ 也一样。\begin{rmk}\label{rmk:true-neq-false}
+特别地，由于二元类型 $\bool$ 等价于 $\unit+\unit$，我们有 $\bfalse\neq\btrue$。\end{rmk}
+
+这个证明展示了一种描述路径空间的一般方法，我们会经常使用。刻画路径空间的第一步，是定义一个比较纤维化“$\code$”，给出路径的更显式描述。证明这种比较纤维化与路径等价有几种不同方法（在 \cref{sec:pi1-s1-intro} 中，我们会给同一结果展示几种不同证明）。这里所用的方法称为\define{编码-解码方法}：
+\indexdef{encode-decode method}
+关键思想是对纤维化的所有实例一般地定义 $\decode$（即作为函数 $\prd{x:A+B}\code(x)\to(\inl(a_0)=x)$），从而可用路径归纳分析 $\decode(x,\encode(x,p))$。\index{transport!in coproduct types}%
+像往常一样，也可以刻画余积类型中的传输作用。给定类型~$X$、路径 $p:\id[X]{x_1}{x_2}$ 和类型族 $A,B:X\to\type$，有
+\begin{align*}
+  \transfib{A+B}{p}{\inl(a)} &= \inl (\transfib{A}{p}{a}),\\
+  \transfib{A+B}{p}{\inr(b)} &= \inr (\transfib{B}{p}{b}),
+\end{align*}
+其中如往常一样，上标中的 $A+B$ 滥用地表示类型族 $x\mapsto A(x)+B(x)$。证明是容易的路径归纳。\index{encode-decode method|)}%
+\index{type!coproduct|)}%
+
+\section{自然数}
+\label{sec:compute-nat}
+
+\index{natural numbers|(}%
+\index{encode-decode method|(}%
+我们用编码-解码方法刻画自然数的路径空间；自然数也是正类型。在这种情形中，与其固定一个端点，不如一次性刻画双端路径空间。因此，恒等的编码是类型族
+\[\code:\N\to\N\to\type,\]
+通过对 \N 的双重递归定义如下：
+\begin{align*}
+  \code(0,0) &\defeq \unit\\
+  \code(\suc(m),0) &\defeq \emptyt\\
+  \code(0,\suc(n)) &\defeq \emptyt\\
+  \code(\suc(m),\suc(n)) &\defeq \code(m,n).
+\end{align*}
+我们还通过递归定义依赖函数 $r:\prd{n:\N}\code(n,n)$：
+\begin{align*}
+  r(0) &\defeq \ttt\\
+  r(\suc(n)) &\defeq r(n).
+\end{align*}
+
+\begin{thm}\label{thm:path-nat}
+  对所有 $m,n:\N$，有 $\eqv{(m=n)}{\code(m,n)}$。\end{thm}
+\begin{proof}
+  定义
+  \[ \encode : \prd{m,n:\N} (m=n) \to \code(m,n) \]
+  为传输，$\encode(m,n,p)\defeq\transfib{\code(m,{\blank})}{p}{r(m)}$。（也可以直接通过路径归纳定义 $\encode$，但用传输定义常使后续计算更容易。）
+  并通过对 $m,n$ 的双重归纳定义
+  \[ \decode : \prd{m,n:\N} \code(m,n) \to (m=n). \]
+  当 $m$ 和 $n$ 都是 $0$ 时，需要函数 $\unit\to(0=0)$，定义为把一切送到 $\refl{0}$。当 $m$ 是后继而 $n$ 是 $0$，或反过来时，定义域 $\code(m,n)$ 是 \emptyt，所以 \emptyt 的消去子足够。当两者都是后继时，可把 $\decode(\suc(m),\suc(n))$ 定义为复合
+  %
+  \begin{narrowmultline*}
+    \code(\suc(m),\suc(n))\jdeq\code(m,n)
+    \xrightarrow{\decode(m,n)} \narrowbreak
+    (m=n)
+    \xrightarrow{\apfunc{\suc}}
+    (\suc(m)=\suc(n)).
+  \end{narrowmultline*}
+  %
+  接着证明对所有 $m,n$，$\encode(m,n)$ 和 $\decode(m,n)$ 互为拟逆。  一方面，若从 $p:m=n$ 出发，则由对 $p$ 归纳，只需证明
+  \[\decode(n,n,\encode(n,n,\refl{n}))=\refl{n}.\]
+  但 $\encode(n,n,\refl{n})\jdeq r(n)$，所以只需证明 $\decode(n,n,r(n))=\refl{n}$。这可对 $n$ 归纳证明。若 $n\jdeq0$，则由 \decode 的定义，$\decode(0,0,r(0))=\refl{0}$。在后继情形中，由归纳假设有 $\decode(n,n,r(n))=\refl{n}$，所以只需观察 $\apfunc{\suc}(\refl{n})\jdeq\refl{\suc(n)}$。  另一方面，若从 $c:\code(m,n)$ 出发，则对 $m$ 和 $n$ 作双重归纳。若二者都是 $0$，则 $\decode(0,0,c)\jdeq\refl{0}$，而 $\encode(0,0,\refl{0})\jdeq r(0)\jdeq\ttt$。因而只需回忆，\cref{sec:compute-unit}：$\unit$ 的每个元素都等于 \ttt。若 $m$ 是 $0$ 而 $n$ 是后继，或反过来，则 $c:\emptyt$，所以完成。在两个都是后继的情形中，有
+  \begin{multline*}
+    \encode(\suc(m),\suc(n),\decode(\suc(m),\suc(n),c))\\
+    \begin{aligned}
+    &= \encode(\suc(m),\suc(n),\apfunc{\suc}(\decode(m,n,c)))\\
+    &= \transfib{\code(\suc(m),{\blank})}{\apfunc{\suc}(\decode(m,n,c))}{r(\suc(m))}\\
+    &= \transfib{\code(\suc(m),\suc({\blank}))}{\decode(m,n,c)}{r(\suc(m))}\\
+    &= \transfib{\code(m,{\blank})}{\decode(m,n,c)}{r(m)}\\
+    &= \encode(m,n,\decode(m,n,c))\\
+    &= c
+  \end{aligned}
+  \end{multline*}
+  其中使用了归纳假设。（事实上这个证明比必要的更长；见 \cref{ex:n-set}。）
+\end{proof}
+
+特别地，我们有
+\begin{equation}\label{eq:zero-not-succ}
+  \encode(\suc(m),0) : (\suc(m)=0) \to \emptyt
+\end{equation}
+这说明“$0$ 不是任何自然数的后继”。我们还有复合
+\begin{narrowmultline}\label{eq:suc-injective}
+  (\suc(m)=\suc(n))
+  \xrightarrow{\encode} \narrowbreak
+  \code(\suc(m),\suc(n))
+  \jdeq \code(m,n) \xrightarrow{\decode} (m=n)
+\end{narrowmultline}
+这说明函数 $\suc$ 是单射。\index{successor}%
+
+我们将在 \cref{cha:induction,cha:hits} 中研究更一般的正类型。在 \cref{cha:homotopy} 中，我们会看到这里用于刻画余积和 \nat 的恒等类型的同一技术，也可用于计算球面的同伦群。\index{encode-decode method|)}%
+\index{natural numbers|)}%
+
+\section{例子：结构的相等}
+\label{sec:equality-of-structures}
+
+现在考虑一个例子，以说明类型上的群胚结构与类型构造子之间的相互作用。在导论中我们提到，单价性的一个优势是两个同构的东西可以互换，意思是涉及其中一个的每个性质或构造也适用于另一个。常见的“记号滥用”\index{abuse!of notation} 由此变得形式上真实。单价性本身说等价类型相等，因而可互换，这包括例如把同构集合相识别的常见做法。此外，当我们把其他数学对象定义为带有结构或性质的集合，甚至一般类型时，可以从单价性导出它们正确的相等概念。我们将在 \cref{cha:category-theory} 中用一个重要例子说明这一点：在那里我们会以一种方式定义范畴论的基本概念，使得范畴的相等是等价，函子的相等是自然同构，等等。特别见 \cref{sec:sip}。在本节中，我们描述一个来自代数的非常简单的例子。为简单起见，我们用\emph{半群}作例子；半群是一个带有结合“乘法”运算的类型。同样思想适用于其他代数结构，例如幺半群、群和环。回忆，\cref{sec:sigma-types,sec:pat}，一种数学结构的定义应解释为把这种结构的类型定义为某个迭代 $\Sigma$-类型。对半群来说，这给出如下定义。\begin{defn}
+给定类型 $A$，其上的\define{半群结构}类型 \semigroupstr{A}
+\indexdef{semigroup!structure}%
+\index{structure!semigroup}%
+\index{associativity!of semigroup operation}%
+以 $A$ 为载体\index{carrier}，定义为
+\[
+\semigroupstr{A} \defeq \sm{m:A \to A \to A} \prd{x,y,z:A} m(x,m(y,z)) = m(m(x,y),z).
+\]
+%
+一个\define{半群}
+\indexdef{semigroup}%
+是一个类型连同这样的结构：
+%
+\[
+\semigroup \defeq \sm{A:\type} \semigroupstr A
+\]
+\end{defn}
+
+\noindent
+在接下来的两个小节中，我们描述单价性使这类半群更容易处理的两种方式。\subsection{提升等价}
+
+\index{lifting!equivalences}%
+在非严格工作中，人们可能会说集合 $A$ 与 $B$ 之间的双射“显然”诱导 $A$ 上半群结构与 $B$ 上半群结构之间的同构。有了单价性，这确实是显然的，因为给定类型 $A$ 与 $B$ 之间的等价，我们可以自动从 $A$ 上的半群结构导出 $B$ 上的半群结构，并进一步证明这种导出是半群结构的等价。原因是 \semigroupstrsym\ 是一个类型族，因此通过 $\mathsf{transport}$ 在类型之间的路径上有作用：
+\[
+\transfibf{\semigroupstrsym}{(\ua(e))} : \semigroupstr{A} \to \semigroupstr{B}.
+\]
+此外，这个映射是等价，因为 $\transfibf{C}(\alpha)$ 总是等价，其逆为 $\transfibf{C}{(\opp \alpha)}$；见 \cref{thm:transport-concat,thm:omg}。虽然单价性公理\index{univalence axiom}保证这个映射存在，但为了计算它实际做了什么，需要使用前几节证明的关于 $\mathsf{transport}$ 的事实。令 $(m,a)$ 为 $A$ 上的半群结构，我们考察由
+\[
+\transfib{\semigroupstrsym}{\ua(e)}{(m,a)}
+\]
+给出的 $B$ 上诱导半群结构。首先，因为 \semigroupstr{X} 定义为 $\Sigma$-类型，由 \cref{transport-Sigma}，\[
+\transfib{\semigroupstrsym}{\ua(e)}{(m,a)} = (m',a')
+\]
+其中 $m'$ 是 $B$ 上诱导的乘法运算
+\begin{flalign*}
+& m' : B \to B \to B \\
+& m'(b_1,b_2) \defeq \transfib{X \mapsto (X \to X \to X)}{\ua(e)}{m}(b_1,b_2)
+\end{flalign*}
+而 $a'$ 是 $m'$ 结合的诱导证明。再次由 \cref{transport-Sigma}，\begin{equation}\label{eq:transport-semigroup-step1}
+  \begin{aligned}
+{}&a' :     \mathsf{Assoc}(B,m')\\
+  &a' \defeq \transfib{(X,m) \mapsto \mathsf{Assoc}(X,m)}{(\pairpath(\ua(e),\refl{m'}))}{a},
+  \end{aligned}
+\end{equation}
+其中 $\mathsf{Assoc}(X,m)$ 是类型 $\prd{x,y,z:X}m(x,m(y,z))=m(m(x,y),z)$。由函数外延性，只需考察 $m'$ 作用于参数 $b_1,b_2:B$ 时的行为。两次应用 \eqref{eq:transport-arrow}，可知 $m'(b_1,b_2)$ 等于
+%
+\begin{narrowmultline*}
+  \transfibf{X \mapsto X}\big(
+      \ua(e), \narrowbreak
+      m(\transfib{X \mapsto X}{\opp{\ua(e)}}{b_1},
+        \transfib{X \mapsto X}{\opp{\ua(e)}}{b_2}
+       )
+   \big).
+\end{narrowmultline*}
+%
+然后，由于 $\ua$ 是 $\transfibf{X\mapsto X}$ 的拟逆，这等于
+\[
+e(m(\opp{e}(b_1), \opp{e}(b_2))).
+\]
+因此，给定 $B$ 的两个元素，诱导乘法 $m'$ 用等价 $e$ 把它们送到 $A$，在 $A$ 中相乘，再由 $e$ 把结果带回 $B$，正如人们所预期的。此外，虽然不展示证明，但可计算出诱导的 $m'$ 结合性证明（见 \eqref{eq:transport-semigroup-step1}）等于一个函数，它把 $b_1,b_2,b_3:B$ 送到由以下步骤给出的一条路径：
+\begin{equation}
+  \label{eq:transport-semigroup-assoc}
+  \begin{aligned}
+    m'(m'(b_1,b_2),b_3)
+    &= e(m(\opp{e}(m'(b_1,b_2)),\opp{e}(b_3))) \\
+    &= e(m(\opp{e}(e(m(\opp{e}(b_1),\opp{e}(b_2)))),\opp{e}(b_3))) \\
+    &= e(m(m(\opp{e}(b_1),\opp{e}(b_2)),\opp{e}(b_3))) \\
+    &= e(m(\opp{e}(b_1),m(\opp{e}(b_2),\opp{e}(b_3)))) \\
+    &= e(m(\opp{e}(b_1),\opp{e}(e(m(\opp{e}(b_2),\opp{e}(b_3)))))) \\
+    &= e(m(\opp{e}(b_1),\opp{e}(m'(b_2,b_3)))) \\
+    &= m'(b_1,m'(b_2,b_3)).
+\end{aligned}
+\end{equation}
+这些步骤使用了 $m$ 结合的证明 $a$ 以及~$e$ 的逆律。从代数角度看，研究某个运算结合性证明的身份可能显得奇怪；但如果把 $A$ 和 $B$ 看作一般空间，在路径之间有非平凡同伦，这就是合理的。在 \cref{cha:logic} 中，我们会引入\emph{集合}的概念，即只有平凡同伦的类型；如果考虑集合上的半群结构，则任意两个这样的结合性证明自动相等。\subsection{半群的相等}
+\label{sec:equality-semigroups}
+
+利用前几节讨论的路径空间方程，可以研究两个半群何时相等。给定半群 $(A,m,a)$ 和 $(B,m',a')$，由 \cref{thm:path-sigma}，路径类型
+\narrowequation{
+  (A,m,a) =_\semigroup (B,m',a')
+}
+等于由如下数据组成的对的类型：
+\begin{align*}
+p_1 &: A =_{\type} B \qquad\text{and}\\
+p_2 &: \transfib{\semigroupstrsym}{p_1}{(m,a)} = {(m',a')}.
+\end{align*}
+由单价性，$p_1$ 是某个等价 $e$ 的 $\ua(e)$。由 \cref{thm:path-sigma}、函数外延性以及上面对类型族 $\semigroupstrsym$ 中传输的分析，$p_2$ 等价于一对证明，其中第一个表明
+\begin{equation} \label{eq:equality-semigroup-mult}
+\prd{y_1,y_2:B} e(m(\opp{e}(y_1), \opp{e}(y_2))) = m'(y_1,y_2)
+\end{equation}
+而第二个表明 $a'$ 等于由 $a$ 在 \eqref{eq:transport-semigroup-assoc} 中构造出的诱导结合性证明。通过消去逆，\eqref{eq:equality-semigroup-mult} 等价于
+\[
+\prd{x_1,x_2:A} e(m(x_1, x_2)) = m'(e(x_1),e(x_2)).
+\]
+这说 $e$ 与二元运算交换，意思是它把 $A$ 中的乘法（即 $m$）带到 $B$ 中的乘法（即 $m'$）。对联系 $a$ 与 $a'$ 的方程也可作类似重排。因此，半群的一个相等恰好由载体类型上的一个等价组成，并且该等价与半群结构交换。对一般类型而言，结合性的证明被看作半群结构的一部分。然而，如果限制到集合状类型（再次见 \cref{cha:logic}），联系 $a$ 与 $a'$ 的方程平凡为真。此外，在这种情形中，集合之间的等价正是双射。因此，我们得到了\emph{半群同构}\index{isomorphism!semigroup}的标准定义：载体集合上的双射，且保持乘法运算。也可以使用范畴论中的同构定义，把\emph{半群同态}\index{homomorphism!semigroup}定义为保持乘法的映射，并得出半群相等与两个互逆同态相同的结论；但这里不展示细节，见 \cref{sec:sip}。结论是，借助单价性，半群恰在它们作为代数结构同构时相等。正如将在 \cref{sec:sip} 中看到的，这个结论更普遍地成立：在同伦类型论中，所有数学结构的构造都会自动尊重同构，而不需要冗长证明或记号滥用。\section{泛性质}
+\label{sec:universal-properties}
+
+\index{universal!property|(}%
+把前几节描述的路径计算规则结合起来，可以说明各种类型形成运算满足预期的泛性质，并以同伦方式解释为等价。例如，给定类型 $X,A,B$，有函数
+\index{type!product}%
+\begin{equation}\label{eq:prod-ump-map}
+  (X\to A\times B) \to (X\to A)\times (X\to B)
+\end{equation}
+定义为 $f\mapsto(\proj1\circ f,\proj2\circ f)$。\begin{thm}\label{thm:prod-ump}
+  \index{universal!property!of cartesian product}%
+  \eqref{eq:prod-ump-map} 是等价。\end{thm}
+\begin{proof}
+  定义拟逆，把 $(g,h)$ 送到 $\lam{x}(g(x),h(x))$。（严格说，我们已经使用了笛卡尔积 $(X\to A)\times(X\to B)$ 的归纳原理，把问题化为一对的情形。从现在起，我们常不显式提及地应用这个原理。）
+
+  现在给定 $f:X\to A\times B$，往返复合得到函数
+  \begin{equation}
+    \lam{x} (\proj1(f(x)),\proj2(f(x))).\label{eq:prod-ump-rt1}
+  \end{equation}
+  由 \cref{thm:path-prod}，对任意 $x:X$，有 $(\proj1(f(x)),\proj2(f(x)))=f(x)$。因此，由函数外延性，函数~\eqref{eq:prod-ump-rt1} 等于 $f$。  另一方面，给定 $(g,h)$，往返复合得到对 $(\lam{x}g(x),\lam{x}h(x))$。由函数的唯一性原理，这判断上等于 $(g,h)$。\end{proof}
+
+事实上，我们还有这个泛性质的依赖类型化版本。设给定类型 $X$ 和类型族 $A,B:X\to\type$。则有函数
+\begin{equation}\label{eq:prod-umpd-map}
+  \Parens{\prd{x:X} (A(x)\times B(x))} \to \Parens{\prd{x:X} A(x)} \times \Parens{\prd{x:X} B(x)}
+\end{equation}
+像之前一样定义为 $f\mapsto(\proj1\circ f,\proj2\circ f)$。\begin{thm}\label{thm:prod-umpd}
+  \eqref{eq:prod-umpd-map} 是等价。\end{thm}
+\begin{proof}
+  留给读者。\end{proof}
+
+正如 $\Sigma$-类型是笛卡尔积的推广，它们也满足这个泛性质的推广版本。直接给出依赖类型化版本：设有类型 $X$、类型族 $A:X\to\type$ 和 $P:\prd{x:X}A(x)\to\type$。则有函数
+\index{type!dependent pair}%
+\begin{equation}
+  \label{eq:sigma-ump-map}
+  \Parens{\prd{x:X}\dsm{a:A(x)} P(x,a)} \to
+  \Parens{\sm{g:\prd{x:X} A(x)} \prd{x:X} P(x,g(x))}.
+\end{equation}
+注意，如果对某个 $B:X\to\type$ 有 $P(x,a)\defeq B(x)$，则~\eqref{eq:sigma-ump-map} 化为~\eqref{eq:prod-umpd-map}。\begin{thm}\label{thm:ttac}
+  \index{universal!property!of dependent pair type}%
+  \eqref{eq:sigma-ump-map} 是等价。\end{thm}
+\begin{proof}
+  如前，定义拟逆，把 $(g,h)$ 送到函数 $\lam{x}(g(x),h(x))$。现在给定 $f:\prd{x:X}\sm{a:A(x)}P(x,a)$，往返复合得到函数
+  \begin{equation}
+    \lam{x} (\proj1(f(x)),\proj2(f(x))).\label{eq:prod-ump-rt2}
+  \end{equation}
+  现在对任意 $x:X$，由 \cref{thm:eta-sigma}（$\Sigma$-类型的唯一性原理），有
+  %
+  \begin{equation*}
+    (\proj1(f(x)),\proj2(f(x))) = f(x).
+  \end{equation*}
+  %
+  因此，由函数外延性，~\eqref{eq:prod-ump-rt2} 等于 $f$。另一方面，给定 $(g,h)$，往返复合得到 $(\lam{x}g(x),\lam{x}h(x))$，如前它判断上等于 $(g,h)$。\end{proof}
+
+\index{axiom!of choice!type-theoretic}
+这值得注意，因为~\eqref{eq:sigma-ump-map} 的命题即类型解释就是“选择公理”。如果把 $\Sigma$ 读作“存在”，把 $\Pi$（有时）读作“对所有”，可读作：
+\begin{itemize}
+\item $\prd{x:X}\sm{a:A(x)}P(x,a)$ 为“对所有 $x:X$，存在 $a:A(x)$ 使得 $P(x,a)$”，并且
+\item $\sm{g:\prd{x:X}A(x)}\prd{x:X}P(x,g(x))$ 为“存在选择函数 $g:\prd{x:X}A(x)$，使得对所有 $x:X$ 有 $P(x,g(x))$”。\end{itemize}
+因此，\cref{thm:ttac} 说选择公理不仅“为真”，而且它的前件实际上等价于其结论。（另一方面，经典\index{mathematics!classical}数学家可能会觉得~\eqref{eq:sigma-ump-map} 并不承载选择公理通常的意义，因为我们已经指定了 $g$ 的值，没有选择余地。我们将在 \cref{sec:axiom-choice} 中回到这一点。）
+
+上述关于对类型的泛性质是“映入”的，这与范畴论中的积概念相熟悉。然而，对类型也有一个“映出”的泛性质，可能看起来较不熟悉。对笛卡尔积，非依赖版本只是表达笛卡尔闭伴随\index{adjoint!functor}：
+\[ \eqvspaced{\big((A\times B) \to C\big)}{\big(A\to (B\to C)\big)}.\]
+其依赖版本对类型族 $C:A\times B\to\type$ 表述为：
+\[ \eqvspaced{\Parens{\prd{w:A\times B} C(w)}}{\Parens{\prd{x:A}{y:B} C(x,y)}}. \]
+这里从右到左的函数只是 $A\times B$ 的归纳原理，而从左到右是对一对求值。我们把证明它们互为拟逆留给读者。对 $\Sigma$-类型也有一个版本：
+\begin{equation}
+  \eqvspaced{\Parens{\prd{w:\sm{x:A} B(x)} C(w)}}{\Parens{\prd{x:A}{y:B(x)} C(x,y)}}.\label{eq:sigma-lump}
+\end{equation}
+同样，从右到左的函数是归纳原理。某些其他归纳原理也是这类泛性质的一部分。例如，路径归纳是如下等价的从右到左方向：
+\index{type!identity}%
+\index{universal!property!of identity type}%
+\begin{equation}
+  \label{eq:path-lump}
+  \eqvspaced{\Parens{\prd{x:A}{p:a=x} B(x,p)}}{B(a,\refl a)}
+\end{equation}
+其中 $a:A$，且 $B:\prd{x:A}(a=x)\to\type$ 为类型族。然而，带递归的归纳类型（例如自然数）有更复杂的泛性质；见 \cref{cha:induction}。\index{type!limit}%
+\index{type!colimit}%
+\index{limit!of types}%
+\index{colimit!of types}%
+由于 \cref{thm:prod-ump} 表达了笛卡尔积的通常泛性质（在适当的同伦理论意义下），倾向范畴论的读者可能会想知道类型的其他极限和余极限如何。在 \cref{ex:coprod-ump} 中，我们要求读者证明余积类型 $A+B$ 也有预期的泛性质，而零元情形 $\unit$（终对象）和 $\emptyt$（始对象）很容易。\index{type!empty}%
+\index{type!unit}%
+\indexsee{initial!type}{type, empty}%
+\indexsee{terminal!type}{type, unit}%
+
+\indexdef{pullback}%
+对拉回，预期的显式构造可行：给定 $f:A\to C$ 和 $g:B\to C$，定义
+\begin{equation}
+  A\times_C B \defeq \sm{a:A}{b:B} (f(a)=g(b)).\label{eq:defn-pullback}
+\end{equation}
+在 \cref{ex:pullback} 中，我们要求读者验证这一点。一些更一般的同伦极限可用类似方式构造，但余极限需要一个新成分；见 \cref{cha:hits}。\index{universal!property|)}%
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\sectionNotes
+
+恒等类型及其归纳原理的定义源于 Martin-L\"of \cite{Martin-Lof-1973}。\index{intensional type theory}%
+\index{extensional!type theory}%
+\index{type theory!intensional}%
+\index{type theory!extensional}%
+\index{reflection rule}%
+如 \cref{cha:typetheory} 的注记中所说，我们的恒等类型属于\emph{内涵}类型论，而不是\emph{外延}类型论。一般地，一个相等概念若根据对象的具体定义来区分对象，则称为“内涵的”；若不区分具有相同“外延”或“可观察行为”的对象，则称为“外延的”。用 Frege 的术语，内涵相等比较\emph{意义}，而外延相等只比较\emph{指称}。也可说一种相等比另一种“更”或“更少”外延，意思是它分别考虑对象更少或更多的内涵方面。\emph{内涵}类型论之所以得名，是因为它的\emph{判断}相等 $x\jdeq y$ 是非常内涵的相等：本质上，它说在展开函数的定义方程后，$x$ 和 $y$ “有相同定义”。相比之下，即使在 \cref{cha:typetheory} 的无公理内涵类型论中，命题相等类型 $\id xy$ 也更外延：例如，可由归纳证明对所有 $m,n:\N$ 有 $n+m=m+n$，但不能说对所有 $m,n:\N$ 有 $n+m\jdeq m+n$，因为加法的\emph{定义}非对称地处理其参数。通过加入函数外延性（若两个函数在所有输入上行为相同，则它们相等，不管如何定义）和单价性（可看作宇宙的外延性性质：若两个类型在所有语境中行为相同，则它们相等）等公理，可以使内涵类型论的恒等类型更加外延。函数外延性公理，以及单纯命题特殊情形下的单价性（“命题外延性”），已经出现在 Russell 和 Church 最早的类型论中。如前所述，\emph{外延}类型论还包括一条“反射规则”，它说如果 $p:x=y$，则事实上 $x\jdeq y$。因此，外延类型论得名，是因为它\emph{不}允许任何纯粹\emph{内涵}的相等：反射规则迫使判断相等与更外延的恒等类型一致。此外，从反射规则可推出函数外延性（至少在存在函数的判断唯一性原理时）。然而，反射规则也蕴含所有高阶群胚结构塌缩（见 \cref{ex:equality-reflection}），因而与单价性公理不相容（见 \cref{thm:type-is-not-a-set}）。因此，若把单价性看作一种外延性性质，可以说内涵类型论允许比外延类型论“更加外延”的恒等类型。相等的对称性（取逆）和传递性（连接）的证明在类型论中众所周知。这些证明使每个类型成为一个 1-群胚（直到同伦）的事实，在~\cite{hs:gpd-typethy} 中被用来给出类型论的第一个“同伦”风格语义。真正的同伦解释，即把恒等类型解释为路径空间、把类型族解释为纤维化，源于 \cite{AW}，他们使用 Quillen 模型范畴的形式体系。论文 \cite{mw:thesis} 中还给出了在（严格）$\infty$-群胚\index{.infinity-groupoid@$\infty$-groupoid}中的解释。关于在类型论中构造 $\infty$-群胚的\emph{所有}高阶运算和相干，见~\cite{pll:wkom-type} 和~\cite{bg:type-wkom}。\index{proof!assistant!Coq@\textsc{Coq}}%
+诸如 $\transfib{P}{p}{\blank}$ 和 $\apfunc{f}$ 的运算，以及一个良好的等价概念，最早由 Voevodsky 使用证明助理 \Coq 在类型论中系统研究。随后，人们发现了许多等价的等价定义，这些会在 \cref{cha:equivalences} 中比较。\cref{sec:computational} 中描述的恒等类型、传输等的“计算”解释由~\cite{lh:canonicity} 强调。他们还描述了一种“1-截断”类型论（见 \cref{cha:hlevels}），其中这些规则是判断相等。把它扩展到完整的未截断理论，是当前研究主题。\index{function extensionality}%
+函数外延性的朴素形式，即“若两个函数逐点相等，则它们相等”，是类型论中的常见公理，可一直追溯到 \cite{PM2}。一些更强的函数外延性形式在~\cite{garner:depprod} 中被考虑。我们使用的版本把函数类型的恒等类型在等价意义下识别出来，最早由 Voevodsky 研究；他还证明它由朴素版本推出（也由单价性推出；见 \cref{sec:univalence-implies-funext}）。\index{univalence axiom}%
+单价性公理也源于 Voevodsky。它最初由单纯集合模型中的语义考虑所激发；见~\cite{klv:ssetmodel}。Hofmann 和 Streicher~\cite{hs:gpd-typethy} 受群胚模型启发，提出过一个类似公理，名为“宇宙外延性”。它使用拟逆~\eqref{eq:qinvtype} 而不是良好的“等价”概念，因此只对 1-类型宇宙正确（并等价于单价性）（见 \cref{defn:1type}）。在本书使用的类型论中，函数外延性和单价性必须作为公理假设，即断言属于某个类型但并非按该类型规则构造的元素。这虽然可用，但有一些缺点。例如，如果类型论完全基于规则而不是断言公理，形式性质会更好。另外，\crefrange{sec:compute-cartprod}{sec:compute-nat} 的定理只是命题相等（路径）或等价，这有时也不方便，因为那样每次来回经过它们时都必须显式提及。同伦类型论当前研究的一个方向，是描述一种类型系统，使这些规则成为\emph{判断}相等，从而同时解决这两个问题。迄今这只在一些简单情形中完成，尽管~\cite{lh:canonicity} 等初步结果很有前景。还有其他潜在方式把单价性和函数外延性引入类型论，例如拥有足够强大的“高阶商”或“高阶归纳-递归类型”概念。\crefrange{sec:compute-coprod}{sec:compute-nat} 中“$\inl$ 和 $\inr$ 单射且不交”等简单结论在类型论中众所周知，而构造函数 \encode 是证明它们的通常方式。我们描述的更精细方法，即刻画正类型的整个恒等类型（直到等价），是较近期的发展；见例如~\cite{ls:pi1s1}。\index{axiom!of choice!type-theoretic}%
+类型论选择公理~\eqref{eq:sigma-ump-map} 由 William Howard 在关于命题即类型对应的原始论文~\cite{howard:pat} 中注意到，并随着 Martin-L\"of 引入其依赖类型论而得到进一步研究。它在 Bourbaki 集合论 \cite{Bourbaki} 中被作为“分配律”提及。\index{Bourbaki}%
+
+关于同伦类型论中拉回和更一般同伦极限的更全面（且形式化）讨论，见~\cite{AKL13}。有向图\index{graph}上图式的极限\index{limit!of types}是最容易形式化的一般极限；范畴上（或更一般 $(\infty,1)$-范畴上）
+\index{.infinity1-category@$(\infty,1)$-category}%
+\indexsee{category!.infinity1-@$(\infty,1)$-}{$(\infty,1)$-category}%
+图式的问题在于，一般而言，（同伦相干）图式\index{diagram}的概念涉及无限多个相干条件。解决这个问题是同伦类型论中的一个重要开放问题\index{open!problem}。\sectionExercises
+
+\begin{ex}\label{ex:basics:concat}
+  证明 \cref{lem:concat} 的三个显然证明两两相等。\end{ex}
+
+\begin{ex}\label{ex:eq-proofs-commute}
+  证明前一习题中构造的三个证明相等形成一个交换三角形。换句话说，若把连接的三个定义记为 $(p \mathbin{\ct_1} q)$、$(p\mathbin{\ct_2} q)$ 和 $(p\mathbin{\ct_3} q)$，则连接后的相等
+  \[(p\mathbin{\ct_1} q) = (p\mathbin{\ct_2} q) = (p\mathbin{\ct_3} q)\]
+  等于相等 $(p\mathbin{\ct_1} q) = (p\mathbin{\ct_3} q)$。\end{ex}
+
+\begin{ex}\label{ex:fourth-concat}
+  给出 \cref{lem:concat} 的第四个不同证明，并证明它等于其他证明。\end{ex}
+
+\begin{ex}\label{ex:npaths}
+  通过对 $n$ 归纳，在类型 $A$ 中定义一般的\define{$n$ 维路径}\index{path!n-@$n$-}概念，并同时定义这类路径的边界类型。\end{ex}
+
+\begin{ex}\label{ex:ap-to-apd-equiv-apd-to-ap}
+  证明函数~\eqref{eq:ap-to-apd} 和~\eqref{eq:apd-to-ap} 互为逆等价。% and that they take $\apfunc f(p)$ to $\apdfunc f (p)$ and vice versa. (that wa \cref{thm:apd-const})
+\end{ex}
+
+\begin{ex}\label{ex:equiv-concat}
+  证明若 $p:x=y$，则函数 $(p\ct \blank):(y=z)\to(x=z)$ 是等价。\end{ex}
+
+\begin{ex}\label{ex:ap-sigma}
+  陈述并证明 \cref{thm:ap-prod} 从笛卡尔积到 $\Sigma$-类型的推广。\end{ex}
+
+\begin{ex}\label{ex:ap-coprod}
+  陈述并证明 \cref{thm:ap-prod} 对余积的类似结果。\end{ex}
+
+\begin{ex}\label{ex:coprod-ump}
+  \index{universal!property!of coproduct}%
+  证明余积有预期的泛性质：
+  \[ \eqv{(A+B \to X)}{(A\to X)\times (B\to X)}. \]
+  你能把它推广为涉及依赖函数的等价吗？
+\end{ex}
+
+\begin{ex}\label{ex:sigma-assoc}
+  证明 $\Sigma$-类型是“结合的”，\index{associativity!of Sigma-types@of -types}%
+  即对任意 $A:\UU$ 以及族 $B:A\to\UU$ 和 $C:(\sm{x:A}B(x))\to\UU$，有
+  \[\eqvspaced{\Parens{\sm{x:A}{y:B(x)} C(\pairr{x,y})}}{\Parens{\sm{p:\sm{x:A}B(x)} C(p)}}. \]
+\end{ex}
+
+\begin{ex}\label{ex:pullback}
+  一个（同伦）\define{交换方块}
+  \indexdef{commutative!square}%
+  \begin{equation*}
+  \vcenter{\xymatrix{
+      P\ar[r]^h\ar[d]_k &
+      A\ar[d]^f\\
+      B\ar[r]_g &
+      C
+      }}
+  \end{equation*}
+  由如图所示函数 $f$、$g$、$h$ 和 $k$，以及路径 $f\circ h=g\circ k$ 组成。注意这正是按~\eqref{eq:defn-pullback} 定义的拉回 $(P\to A)\times_{P\to C}(P\to B)$ 的一个元素。一个交换方块称为（同伦）\define{拉回方块}
+  \indexdef{pullback}%
+  若对任意 $X$，诱导映射
+  \[ (X\to P) \to (X\to A) \times_{(X\to C)} (X\to B) \]
+  是等价。证明~\eqref{eq:defn-pullback} 中定义的拉回 $P\defeq A\times_C B$ 是某个拉回方块的角。\end{ex}
+
+\begin{ex}\label{ex:pullback-pasting}
+  假设给定两个交换方块
+  \begin{equation*}
+    \vcenter{\xymatrix{
+        A\ar[r]\ar[d] &
+        C\ar[r]\ar[d] &
+        E\ar[d]\\
+        B\ar[r] &
+        D\ar[r] &
+        F
+      }}
+  \end{equation*}
+  并假设右侧方块是拉回方块。证明左侧方块是拉回方块，当且仅当外侧矩形是拉回方块。\end{ex}
+
+\begin{ex}\label{ex:eqvboolbool}
+  证明 $\eqv{(\eqv\bool\bool)}{\bool}$。\end{ex}
+
+\begin{ex}\label{ex:equality-reflection}
+  假设向类型论加入\emph{相等反射规则}：若存在元素 $p:x=y$，则事实上 $x\jdeq y$。证明对任意 $p:x=x$，有 $p\jdeq\refl{x}$。（这蕴含每个类型都是 \cref{sec:basics-sets} 中将引入意义下的\emph{集合}；见 \cref{sec:hedberg}。）
+\end{ex}
+
+\begin{ex}\label{ex:strengthen-transport-is-ap}
+  证明 \cref{thm:transport-is-ap} 可加强为
+  \[\transfib{B}{p}{{\blank}} =_{B(x)\to B(y)} \idtoeqv(\apfunc{B}(p))\]
+  且不使用函数外延性。（在这里和其他类似情形中，表面较弱的表述是为了可读性和一致性而选择的。）
+\end{ex}
+
+\begin{ex}\label{ex:strong-from-weak-funext}
+  假设我们不采用函数外延性（\cref{axiom:funext}），而只假设存在一个元素
+  \[ \funext : \prd{A:\UU}{B:A\to \UU}{f,g:\prd{x:A} B(x)} (f\htpy g) \to (f=g) \]
+  （不假设它与 $\happly$ 的任何关系）。证明事实上这足以推出整个函数外延性公理（即 $\happly$ 是等价）。这是 Voevodsky 的结果；其证明很巧妙，并可能需要后续章节中的概念。\end{ex}
+
+\begin{ex}\label{ex:equiv-functor-types}\
+  \begin{enumerate}
+  \item 证明若 $\eqv{A}{A'}$ 且 $\eqv{B}{B'}$，则 $\eqv{(A\times B)}{(A'\times B')}$。\item 给出此事实的两个证明，一个使用单价性，一个不使用单价性，并证明这两个证明相等。\item 对其他类型构造子 $\Sigma$、$\to$、$\Pi$ 和 $+$，表述并证明类似结果。\end{enumerate}
+\end{ex}
+
+\begin{ex}\label{ex:dep-htpy-natural}
+  陈述并证明 \cref{lem:htpy-natural} 对依赖函数的版本。\end{ex}
+
+\begin{ex}\label{ex:sigma-eq-components-neq}
+  我们已经看到 $\bfalse\neq\btrue$（\cref{rmk:true-neq-false}）。然而，请证明 $(\bool,\bfalse)=_{\sm{A:\type}A}(\bool,\btrue)$（见 \cref{rmk:sigma-equality-extraction}）。\end{ex}
+
+% Local Variables:
+% TeX-master: "hott-online"
+% End:

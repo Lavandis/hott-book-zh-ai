@@ -1,0 +1,50 @@
+{
+  "bytes": {
+    "source": 3912,
+    "translated": 3525
+  },
+  "extra": {
+    "Cref": [],
+    "autoref": [],
+    "cite": [],
+    "cref": [],
+    "label": [],
+    "ref": []
+  },
+  "missing": {
+    "Cref": [],
+    "autoref": [],
+    "cite": [],
+    "cref": [],
+    "label": [],
+    "ref": []
+  },
+  "ok": true,
+  "source": "preface.tex",
+  "source_commands": {
+    "Cref": [],
+    "autoref": [],
+    "cite": [],
+    "cref": [],
+    "label": [
+      "cha:preface"
+    ],
+    "ref": []
+  },
+  "structure": {
+    "bracket_errors": [],
+    "environment_errors": [],
+    "math_errors": []
+  },
+  "translated": "zh/preface.tex",
+  "translated_commands": {
+    "Cref": [],
+    "autoref": [],
+    "cite": [],
+    "cref": [],
+    "label": [
+      "cha:preface"
+    ],
+    "ref": []
+  }
+}
